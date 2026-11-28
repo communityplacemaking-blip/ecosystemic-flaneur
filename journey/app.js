@@ -51,7 +51,7 @@
   }
   var RING = { path: 0, intro: 0, level: 0, mode: 0, place: 1, magic: 1, challenge: 1, people: 1, forces: 1,
     curiosity: 2, purpose: 2, done: 2, conditions: 3, gconditions: 3, reflect: 3 };
-  var SHORT = { path: 'מאיפה מתחילים', intro: 'להכיר את המשוטט', level: 'דרגת השוטטות', mode: 'שני שבילים',
+  var SHORT = { path: 'מאיפה מתחילים', intro: 'להכיר את המשוטט', level: 'דרגת השוטטות', mode: 'בחירת השביל',
     place: 'המקום', magic: 'הקסם', challenge: 'האתגר', curiosity: 'מה מושך', conditions: 'התנאים',
     people: 'האנשים', forces: 'הכוחות והקשרים', purpose: 'המטרה', done: 'מה כבר נעשה', gconditions: 'התנאים', reflect: 'מה הבנתי' };
 
@@ -189,9 +189,12 @@
       var box = h('div', { 'class': 'q q-door' }, [
         h('p', { 'class': 'q-k', text: 'הכול מתחיל ביכולת לשהות באי־ידיעה' }),
         h('h2', { 'class': 'q-t', id: 'q-t', tabindex: '-1', text: 'איך תרצו לשוטט?' }),
-        h('p', { 'class': 'q-sub', text: 'בחרו שביל אחד. אפשר להחליף בכל רגע.' })
+        h('p', { 'class': 'q-sub', text: 'יש שני שבילים, ושניהם מתחילים כאן. השביל שתבחרו קובע את המשך המסע: עם מי מתנהל הדיאלוג, אילו שאלות יבואו, ואיך תיראה היציאה. אפשר להחליף שביל בכל רגע.' })
       ]);
       var ECO = { solo: 'האקוסיסטם העירוני', group: 'האקוסיסטם הקהילתי' };
+      /* what each path leads to, so the choice explains itself (28.11) */
+      var NEXT = { solo: 'בהמשך: בוחרים מקום, מנסחים שאלה אחת ויוצאים לשוטט. המסע נבנה כיציאה אחת.',
+        group: 'בהמשך: מכינים עם המנחה את המקום, האנשים, הכוחות והמטרה. המסע נבנה כתהליך של מפגש אחד או כמה.' };
       var list = h('div', { 'class': 'modes2' });
       K.MODES.forEach(function (m) {
         var on = S.mode === m.id;
@@ -200,6 +203,7 @@
           h('small', { 'class': 'eco', text: ECO[m.id] }),
           h('b', { text: m.name }), h('span', { text: m.say }),
           h('small', { 'class': 'who', text: m.id === 'group' ? 'למי שמנחה קבוצה או קהילה' : 'לבד, אתם והמקום' }),
+          h('small', { 'class': 'next', text: NEXT[m.id] }),
           h('span', { 'class': 'pick', 'aria-hidden': 'true', text: 'לבחור ←' })
         ]));
       });
@@ -598,7 +602,9 @@
     var names = PHASES.slice(); if (S.mode === 'group') names[2] = 'המטרה';
     prog.appendChild(h('p', { 'class': 'prog-t' }, done
       ? [h('b', { text: 'המסע מוכן' })]
-      : [h('b', { text: SHORT[S.step] }), h('span', { text: ' · שלב ' + (i + 1) + ' מתוך ' + f.length })]));
+      : S.step === 'mode'  /* before the choice the length of the way is still open */
+        ? [h('b', { text: SHORT[S.step] }), h('span', { text: ' · כאן מתחילים' })]
+        : [h('b', { text: SHORT[S.step] }), h('span', { text: ' · צעד ' + (i + 1) + ' מתוך ' + f.length })]));
     var bar = h('div', { 'class': 'prog-bar', role: 'progressbar', 'aria-valuemin': '1', 'aria-valuemax': String(f.length),
       'aria-valuenow': String(Math.min(i + 1, f.length)), 'aria-label': 'ההתקדמות במסע' });
     f.forEach(function (st, k) { bar.appendChild(h('i', { 'class': (k < i ? 'done' : k === i ? 'now' : '') + ' r' + RING[st] })); });
