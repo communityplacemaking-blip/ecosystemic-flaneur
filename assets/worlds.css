@@ -755,7 +755,7 @@ html[data-sky="night"] .wb-app-pop .wap-t { color: var(--gold); }
   html[dir="ltr"] .langs a, html[dir="ltr"] .langs b { padding-inline: 2px; }
 }
 
-/* ---- buttons: "glass" (Tomer chose option C, 28.11.2026), lower and gentler ----
+/* ---- buttons: "glass" (option C, 28.11.2026), lower and gentler ----
    Frosted glass, a thin golden line, soft corners, a light that passes on touch.
    Covers the main button (.btn.go / .btn.primary / .chip.go), the secondary .btn, the header pills,
    and the two equal "לבחור" pills on the journey doors. */
