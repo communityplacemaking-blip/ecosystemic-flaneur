@@ -315,6 +315,45 @@ html[data-sky="night"] .wb-app-pop .wap-t { color: var(--gold); }
   html[dir="ltr"] .langs a, html[dir="ltr"] .langs b { padding-inline: 2px; }
 }
 
+/* ---- buttons: "glass" (Tomer chose option C, 28.11.2026), lower and gentler ----
+   Frosted glass, a thin golden line, soft corners, a light that passes on touch.
+   Covers the main button (.btn.go / .btn.primary / .chip.go), the secondary .btn, the header pills,
+   and the two equal "לבחור" pills on the journey doors. */
+html[data-sky] .btn { min-height: 40px; padding: 0 20px; gap: 8px; font: 400 16px/1.2 var(--f-sans); border-radius: 14px; }
+html[data-sky] .btn:hover { transform: none; }
+html[data-sky] .btn.go, html[data-sky] .btn.primary, html[data-sky] .chip.go, html[data-sky] .wb-share-pop .wsh-wa {
+  position: relative; overflow: hidden; isolation: isolate; font-weight: 500;
+  background: linear-gradient(160deg, rgba(255, 236, 190, .16), rgba(255, 255, 255, .04) 60%); border: 1px solid rgba(240, 198, 106, .7);
+  color: #F6E2AE; -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 8px 24px -16px rgba(0, 0, 0, .8);
+  transition: border-color .4s, box-shadow .4s, color .4s;
+}
+html[data-sky] .btn.go::before, html[data-sky] .btn.primary::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(110%); pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 226, 150, .28) 50%, transparent 80%); transition: transform .9s var(--ease);
+}
+html[data-sky] .btn.go:hover::before, html[data-sky] .btn.primary:hover::before { transform: translateX(-110%); }
+html[data-sky] .btn.go:hover, html[data-sky] .btn.primary:hover, html[data-sky] .chip.go:hover { border-color: #F6D98A; color: #FFF3D2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 0 18px -6px rgba(232, 181, 77, .6); }
+html[data-sky] .btn:not(.go):not(.primary) { border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .04); color: var(--ink-2); font-weight: 400; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html[data-sky] .btn:not(.go):not(.primary):hover { border-color: rgba(240, 198, 106, .6); color: var(--ink); }
+html[data-sky] .sky, html[data-sky] .terr-btn { height: 36px; border-radius: 12px; border-color: rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .05); }
+html[data-sky] .wb-app { border-radius: 10px; border-color: rgba(255, 255, 255, .16); }
+html[data-sky] .sky:hover, html[data-sky] .terr-btn:hover, html[data-sky] .wb-app:hover { border-color: rgba(240, 198, 106, .7); }
+html[data-sky] .wb-share-pop .wsh > * { min-height: 38px; border-radius: 12px; }
+html[data-sky] .mode-b .pick { padding: 4px 14px; font-size: .88rem; font-weight: 500; border-radius: 10px; background: rgba(255, 236, 190, .12); border: 1px solid rgba(240, 198, 106, .7); color: #F6E2AE; }
+html[data-sky] .q-nav .btn { padding: 0 18px; }
+/* day: white glass, navy words, the same golden line */
+html[data-sky="day"] .btn.go, html[data-sky="day"] .btn.primary, html[data-sky="day"] .chip.go, html[data-sky="day"] .wb-share-pop .wsh-wa {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .95), rgba(255, 246, 222, .7)); border-color: #C48F1E; color: #0D1F38;
+  box-shadow: inset 0 1px 0 #fff, 0 8px 20px -16px rgba(13, 31, 56, .5);
+}
+html[data-sky="day"] .btn.go::before, html[data-sky="day"] .btn.primary::before { background: linear-gradient(100deg, transparent 20%, rgba(212, 167, 44, .22) 50%, transparent 80%); }
+html[data-sky="day"] .btn.go:hover, html[data-sky="day"] .btn.primary:hover, html[data-sky="day"] .chip.go:hover { color: #0D1F38; border-color: #A87A14; box-shadow: inset 0 1px 0 #fff, 0 0 14px -6px rgba(196, 143, 30, .6); }
+html[data-sky="day"] .btn:not(.go):not(.primary) { border-color: rgba(13, 31, 56, .2); background: rgba(255, 255, 255, .6); color: var(--ink-2); }
+html[data-sky="day"] .sky, html[data-sky="day"] .terr-btn, html[data-sky="day"] .wb-app { border-color: rgba(13, 31, 56, .16); background: rgba(255, 255, 255, .65); }
+html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; color: #0D1F38; }
+@media (prefers-reduced-motion: reduce) { html[data-sky] .btn.go::before, html[data-sky] .btn.primary::before { transition: none; } }
+
 
 /* ======================================================================
    ONE WORLD. Day and night are two atmospheres of the same place.
@@ -521,3 +560,42 @@ html[data-sky="night"] .wb-app-pop .wap-t { color: var(--gold); }
   html[dir="ltr"] .terr-btn { padding: 0 7px !important; }
   html[dir="ltr"] .langs a, html[dir="ltr"] .langs b { padding-inline: 2px; }
 }
+
+/* ---- buttons: "glass" (Tomer chose option C, 28.11.2026), lower and gentler ----
+   Frosted glass, a thin golden line, soft corners, a light that passes on touch.
+   Covers the main button (.btn.go / .btn.primary / .chip.go), the secondary .btn, the header pills,
+   and the two equal "לבחור" pills on the journey doors. */
+html[data-sky] .btn { min-height: 40px; padding: 0 20px; gap: 8px; font: 400 16px/1.2 var(--f-sans); border-radius: 14px; }
+html[data-sky] .btn:hover { transform: none; }
+html[data-sky] .btn.go, html[data-sky] .btn.primary, html[data-sky] .chip.go, html[data-sky] .wb-share-pop .wsh-wa {
+  position: relative; overflow: hidden; isolation: isolate; font-weight: 500;
+  background: linear-gradient(160deg, rgba(255, 236, 190, .16), rgba(255, 255, 255, .04) 60%); border: 1px solid rgba(240, 198, 106, .7);
+  color: #F6E2AE; -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 8px 24px -16px rgba(0, 0, 0, .8);
+  transition: border-color .4s, box-shadow .4s, color .4s;
+}
+html[data-sky] .btn.go::before, html[data-sky] .btn.primary::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(110%); pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 226, 150, .28) 50%, transparent 80%); transition: transform .9s var(--ease);
+}
+html[data-sky] .btn.go:hover::before, html[data-sky] .btn.primary:hover::before { transform: translateX(-110%); }
+html[data-sky] .btn.go:hover, html[data-sky] .btn.primary:hover, html[data-sky] .chip.go:hover { border-color: #F6D98A; color: #FFF3D2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 0 18px -6px rgba(232, 181, 77, .6); }
+html[data-sky] .btn:not(.go):not(.primary) { border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .04); color: var(--ink-2); font-weight: 400; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html[data-sky] .btn:not(.go):not(.primary):hover { border-color: rgba(240, 198, 106, .6); color: var(--ink); }
+html[data-sky] .sky, html[data-sky] .terr-btn { height: 36px; border-radius: 12px; border-color: rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .05); }
+html[data-sky] .wb-app { border-radius: 10px; border-color: rgba(255, 255, 255, .16); }
+html[data-sky] .sky:hover, html[data-sky] .terr-btn:hover, html[data-sky] .wb-app:hover { border-color: rgba(240, 198, 106, .7); }
+html[data-sky] .wb-share-pop .wsh > * { min-height: 38px; border-radius: 12px; }
+html[data-sky] .mode-b .pick { padding: 4px 14px; font-size: .88rem; font-weight: 500; border-radius: 10px; background: rgba(255, 236, 190, .12); border: 1px solid rgba(240, 198, 106, .7); color: #F6E2AE; }
+html[data-sky] .q-nav .btn { padding: 0 18px; }
+/* day: white glass, navy words, the same golden line */
+html[data-sky="day"] .btn.go, html[data-sky="day"] .btn.primary, html[data-sky="day"] .chip.go, html[data-sky="day"] .wb-share-pop .wsh-wa {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .95), rgba(255, 246, 222, .7)); border-color: #C48F1E; color: #0D1F38;
+  box-shadow: inset 0 1px 0 #fff, 0 8px 20px -16px rgba(13, 31, 56, .5);
+}
+html[data-sky="day"] .btn.go::before, html[data-sky="day"] .btn.primary::before { background: linear-gradient(100deg, transparent 20%, rgba(212, 167, 44, .22) 50%, transparent 80%); }
+html[data-sky="day"] .btn.go:hover, html[data-sky="day"] .btn.primary:hover, html[data-sky="day"] .chip.go:hover { color: #0D1F38; border-color: #A87A14; box-shadow: inset 0 1px 0 #fff, 0 0 14px -6px rgba(196, 143, 30, .6); }
+html[data-sky="day"] .btn:not(.go):not(.primary) { border-color: rgba(13, 31, 56, .2); background: rgba(255, 255, 255, .6); color: var(--ink-2); }
+html[data-sky="day"] .sky, html[data-sky="day"] .terr-btn, html[data-sky="day"] .wb-app { border-color: rgba(13, 31, 56, .16); background: rgba(255, 255, 255, .65); }
+html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; color: #0D1F38; }
+@media (prefers-reduced-motion: reduce) { html[data-sky] .btn.go::before, html[data-sky] .btn.primary::before { transition: none; } }
