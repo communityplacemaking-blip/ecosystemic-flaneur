@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-dir="w" data-sky="night" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><title>הצעת כפתורים · תצוגה מקדימה</title>
+<script>(function(){var h=document.documentElement,s=null;try{s=new URLSearchParams(location.search).get('sky')}catch(e){}if(s==='day'||s==='night'){h.setAttribute('data-sky',s)}})()</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="../../assets/worlds.css">
+<link rel="stylesheet" href="buttons.css">
+<style>
+body{padding:0 var(--gut) 60px}
+.top{max-width:1100px;margin:0 auto;padding:28px 0 8px;display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between}
+.top h1{font:300 clamp(26px,3.4vw,40px)/1.2 var(--f-sans);margin:0} .top p{margin:6px 0 0;color:var(--muted);font-size:16px}
+.skyt{display:flex;gap:6px} .skyt a{font:400 15px var(--f-sans);padding:8px 16px;border-radius:999px;border:1px solid var(--line-2);text-decoration:none}
+html[data-sky=night] .skyt .n, html[data-sky=day] .skyt .d{border-color:var(--gold);color:var(--gold-t)}
+.grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:22px}
+.opt{position:relative;border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--surface);overflow:hidden}
+.opt-h h2{font:500 22px var(--f-sans);margin:0} .opt-h p{margin:6px 0 16px;font-size:15.5px;line-height:1.6;color:var(--ink-2)}
+.mock-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 80%,transparent)}
+.mock-bar .brand{font:300 19px var(--f-sans)} .mock-bar .sp{flex:1}
+.mock-hero{padding:22px 4px 6px;background:radial-gradient(60% 80% at 15% 40%,rgba(232,181,77,.10),transparent 70%)}
+.mock-hero .kick{margin:0} .mock-hero .big{font-size:20px;margin:8px 0 0}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.mode-b{display:grid;gap:5px;align-content:start;padding:16px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--solid);font-family:var(--f-sans)}
+.mode-b b{font-weight:500;font-size:1.1rem} .mode-b small{font-size:.8rem;color:var(--muted);line-height:1.5}
+.mode-b .pick{justify-self:end;margin-top:6px;font-size:.92rem;padding:6px 16px;border-radius:999px;background:var(--gold);color:#0F2D4A;font-weight:700}
+.see{margin:18px 0 0;font-size:14.5px;color:var(--muted)}
+.now{max-width:1100px;margin:14px auto 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--muted)} .now .btns{margin:0}
+@media (max-width:520px){.doors{grid-template-columns:1fr} .opt{padding:16px}}
+</style></head>
+<body>
+<div class="top"><div><h1>ארבע הצעות לכפתורים</h1><p>אותה פלטה ואותו גופן (Heebo). כל הצעה מחליפה את כל הכפתורים באתר: הראשי, המשני, הכפתורים בכותרת, ו"לבחור" בשתי הדלתות (שתיהן תמיד זהות).</p></div>
+<div class="skyt"><a class="n" href="?sky=night">לילה</a><a class="d" href="?sky=day">יום</a></div></div>
+<div class="now">היום באתר: <div class="btns"><a class="btn go" href="#">להיכנס לעולם של המשוטט</a><a class="btn" href="#">לספרייה</a></div></div>
+<div class="grid">
+<section class="opt" data-btn="a" id="opt-a">
+<div class="opt-h"><h2>א · פנס</h2><p>ליבה כהה עם שוליים מוזהבים שנדלקים, ונקודת אור קטנה כמו פנס רחוב. מגע מגביר את הזוהר. ביום הליבה הופכת לנייר.</p></div>
+<div class="mock-bar"><span class="brand">המשוטט</span><span class="sp"></span><button class="wb-app" type="button"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>לשיתוף</span></button><button class="terr-btn" type="button"><span class="tl">נצא לדרך</span></button></div>
+<div class="mock-hero"><p class="kick">לגלות מחדש את אמנות השוטטות</p><p class="big">הוא נראה כאדם ההולך בעולם בלי יעד מוגדר מראש. אבל הוא איננו הולך כדי ללכת לאיבוד.</p>
+<div class="btns"><a class="btn go" href="#opt-a">להיכנס לעולם של המשוטט</a><a class="btn" href="#opt-a">לספרייה</a></div></div>
+<div class="doors"><div class="mode-b"><small class="eco">האקוסיסטם העירוני</small><b>שוטטות אישית</b><small>דיאלוג עם הסביבה: מקומות, סיפורים וגילויים.</small><span class="pick">לבחור</span></div><div class="mode-b"><small class="eco">האקוסיסטם הקהילתי</small><b>שוטטות משתתפת</b><small>דיאלוג עם אנשים: ידע מקומי וחוכמה משותפת.</small><span class="pick">לבחור</span></div></div>
+<p class="see">לראות על עמודים אמיתיים: <a href="the-wanderer/?b=a">המשוטט</a> · <a href="home/?b=a">הבית</a> · <a href="journey/?b=a">לצאת לשוטט</a></p>
+</section>
+<section class="opt" data-btn="b" id="opt-b">
+<div class="opt-h"><h2>ב · זהב משי</h2><p>החרדל נשאר, אבל רך יותר: מעבר עדין של זהב, עומק, וחץ בעיגול כחול שזז קדימה במגע. הכי קרוב למה שיש היום.</p></div>
+<div class="mock-bar"><span class="brand">המשוטט</span><span class="sp"></span><button class="wb-app" type="button"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>לשיתוף</span></button><button class="terr-btn" type="button"><span class="tl">נצא לדרך</span></button></div>
+<div class="mock-hero"><p class="kick">לגלות מחדש את אמנות השוטטות</p><p class="big">הוא נראה כאדם ההולך בעולם בלי יעד מוגדר מראש. אבל הוא איננו הולך כדי ללכת לאיבוד.</p>
+<div class="btns"><a class="btn go" href="#opt-b">להיכנס לעולם של המשוטט</a><a class="btn" href="#opt-b">לספרייה</a></div></div>
+<div class="doors"><div class="mode-b"><small class="eco">האקוסיסטם העירוני</small><b>שוטטות אישית</b><small>דיאלוג עם הסביבה: מקומות, סיפורים וגילויים.</small><span class="pick">לבחור</span></div><div class="mode-b"><small class="eco">האקוסיסטם הקהילתי</small><b>שוטטות משתתפת</b><small>דיאלוג עם אנשים: ידע מקומי וחוכמה משותפת.</small><span class="pick">לבחור</span></div></div>
+<p class="see">לראות על עמודים אמיתיים: <a href="the-wanderer/?b=b">המשוטט</a> · <a href="home/?b=b">הבית</a> · <a href="journey/?b=b">לצאת לשוטט</a></p>
+</section>
+<section class="opt" data-btn="c" id="opt-c">
+<div class="opt-h"><h2>ג · זכוכית</h2><p>זכוכית חלבית עם קו זהב דק ופינות רכות. במגע עובר בה אור. שקט ואלגנטי, מתאים במיוחד ללילה.</p></div>
+<div class="mock-bar"><span class="brand">המשוטט</span><span class="sp"></span><button class="wb-app" type="button"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>לשיתוף</span></button><button class="terr-btn" type="button"><span class="tl">נצא לדרך</span></button></div>
+<div class="mock-hero"><p class="kick">לגלות מחדש את אמנות השוטטות</p><p class="big">הוא נראה כאדם ההולך בעולם בלי יעד מוגדר מראש. אבל הוא איננו הולך כדי ללכת לאיבוד.</p>
+<div class="btns"><a class="btn go" href="#opt-c">להיכנס לעולם של המשוטט</a><a class="btn" href="#opt-c">לספרייה</a></div></div>
+<div class="doors"><div class="mode-b"><small class="eco">האקוסיסטם העירוני</small><b>שוטטות אישית</b><small>דיאלוג עם הסביבה: מקומות, סיפורים וגילויים.</small><span class="pick">לבחור</span></div><div class="mode-b"><small class="eco">האקוסיסטם הקהילתי</small><b>שוטטות משתתפת</b><small>דיאלוג עם אנשים: ידע מקומי וחוכמה משותפת.</small><span class="pick">לבחור</span></div></div>
+<p class="see">לראות על עמודים אמיתיים: <a href="the-wanderer/?b=c">המשוטט</a> · <a href="home/?b=c">הבית</a> · <a href="journey/?b=c">לצאת לשוטט</a></p>
+</section>
+<section class="opt" data-btn="d" id="opt-d">
+<div class="opt-h"><h2>ד · כוכב ומסלול</h2><p>בלי קופסה. כוכב זהב מוביל, ומתחת למילים קו שמתארך במגע, כמו בשמי האתר. הכי שונה מהקיים.</p></div>
+<div class="mock-bar"><span class="brand">המשוטט</span><span class="sp"></span><button class="wb-app" type="button"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>לשיתוף</span></button><button class="terr-btn" type="button"><span class="tl">נצא לדרך</span></button></div>
+<div class="mock-hero"><p class="kick">לגלות מחדש את אמנות השוטטות</p><p class="big">הוא נראה כאדם ההולך בעולם בלי יעד מוגדר מראש. אבל הוא איננו הולך כדי ללכת לאיבוד.</p>
+<div class="btns"><a class="btn go" href="#opt-d">להיכנס לעולם של המשוטט</a><a class="btn" href="#opt-d">לספרייה</a></div></div>
+<div class="doors"><div class="mode-b"><small class="eco">האקוסיסטם העירוני</small><b>שוטטות אישית</b><small>דיאלוג עם הסביבה: מקומות, סיפורים וגילויים.</small><span class="pick">לבחור</span></div><div class="mode-b"><small class="eco">האקוסיסטם הקהילתי</small><b>שוטטות משתתפת</b><small>דיאלוג עם אנשים: ידע מקומי וחוכמה משותפת.</small><span class="pick">לבחור</span></div></div>
+<p class="see">לראות על עמודים אמיתיים: <a href="the-wanderer/?b=d">המשוטט</a> · <a href="home/?b=d">הבית</a> · <a href="journey/?b=d">לצאת לשוטט</a></p>
+</section>
+</div>
+</body></html>
