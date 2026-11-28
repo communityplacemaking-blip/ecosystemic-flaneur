@@ -355,6 +355,7 @@ def p_home(ctx):
 <div class="card rv" style="margin-top:28px"><div class="split top">{inner(mech_t)}</div></div>
 <h3 class="big rv" style="margin:clamp(48px,6vw,80px) 0 22px">{txt(m.select("h3.roots-h")[0])}</h3>
 <div class="split top">{ill.split("</figure>")[0]}</figure>{ill.split("</figure>")[1]}</figure></div>
+{''.join('<div class="rbridge rv">' + ''.join('<p>' + inner(p) + '</p>' for p in b.select('p')) + '</div>' for b in m.select('.views + .rbridge'))}
 <div style="margin-top:28px;max-width:900px">{ill.split("</figure>")[2]}</figure></div>
 <h3 class="big rv" style="margin:clamp(48px,6vw,80px) 0 10px">{txt(m.select("h3.roots-h")[1])}</h3>
 <p class="quiet prose rv">{note5}</p>
