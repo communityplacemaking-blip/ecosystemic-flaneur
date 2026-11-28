@@ -1,3 +1,5 @@
+/* An app installed before 8.11 still opens at /journey/?source=app (its old start page): send it to the home page, with the figure. */
+if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
 /* The adaptive mechanism prototype: the conversation.
    One question at a time. Answers stay in this page's memory only: nothing is stored or sent. */
 (function () {
