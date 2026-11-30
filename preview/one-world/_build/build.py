@@ -68,7 +68,7 @@ def _threshold_min(ctx):
 W.threshold = _threshold_min
 W.threshold = lambda ctx: ''  # no entrance screen: the home page opens straight on the statement and the legend (creator 12.11)
 W.DIRS = {'w': {'name': 'עולם אחד', 'en': 'One World', 'sky': 'night'}}
-W.PAGES = W.PAGES + ['try', 'echoes', 'research', 'en/research'] + ([] if LIVE_BUILD else ['system'])
+W.PAGES = W.PAGES + ['try', 'echoes', 'research', 'en/research', 'research/sources', 'en/research/sources'] + ([] if LIVE_BUILD else ['system'])
 OSIM_FONTS = 'https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap'
 OLD_FONTS = 'https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600;700;800&display=swap'
 
@@ -451,12 +451,12 @@ def p_catalog(col):
 
 
 
-def p_research_en(ctx):
+def p_research_en(ctx, key='en/research'):
     """/en/research/: the research home in English (creator 30.11). Its text is written in English in _source/en/research/;
     only the site's frame (header, map, footer) is Hebrew, and it is translated with the home page's dictionary."""
     from bs4 import BeautifulSoup, Comment
     from i18n_home import HOME, JS
-    html = wrap_site('en/research')(ctx).replace(MARK, '')
+    html = wrap_site(key)(ctx).replace(MARK, '')
     s = BeautifulSoup(html, 'html.parser')
     missing = []
     for t in s.find_all(string=True):
@@ -474,13 +474,15 @@ def p_research_en(ctx):
             if v and v in HOME:
                 el[a] = HOME[v][0]
     if missing:
-        print('en/research untranslated:', missing)
+        print(key, 'untranslated:', missing)
     out = str(s)
     words = json.dumps({k: v[0] for k, v in JS.items()}, ensure_ascii=False)
     return out.replace(f'<script src="{ctx.assets}worlds.js">', f'<script>window.EF_I18N={words};</script>\n<script src="{ctx.assets}worlds.js">', 1)
 
 
 W.BUILDERS = {**W.BUILDERS, 'try': p_try, 'echoes': p_echoes, 'research': wrap_site('research'), 'en/research': p_research_en, 'library': p_library_tools,
+              # the bibliography (creator 30.11): opened only from a link on the research home, not from the nav or the map
+              'research/sources': wrap_site('research/sources'), 'en/research/sources': lambda ctx: p_research_en(ctx, 'en/research/sources'),
               'library/toolbox': p_catalog('toolbox'), 'library/participatory': p_catalog('participatory')}
 
 
@@ -677,7 +679,7 @@ def live_head(html, key):
         html = html.replace(NOINDEX + '\n', '', 1).replace(NOINDEX, '', 1)
     elif NOINDEX not in html:
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + NOINDEX, 1)
-    if key in ('mechanism', 'research', 'en/research', 'architecture'):
+    if key in ('mechanism', 'research', 'en/research', 'research/sources', 'en/research/sources', 'architecture'):
         return html                       # these keep their whole source head
     keep = re.findall(r'<(?:meta (?:property|name)="(?:og:[^"]+|twitter:[^"]+)"[^>]*|link rel="(?:canonical|icon)"[^>]*)>', shead)
     desc = re.search(r'<meta name="description" content="([^"]*)">', shead)
@@ -733,9 +735,10 @@ def main():
         if LIVE_BUILD:  # every page can be added to the home screen; the mechanism page invites it
             html = app_shell(html, ctx, key)
             up = '' if key == '' else '../' * (key.count('/') + 1)  # the home page also speaks English and French (creator 13.11)
-            if key in ('research', 'en/research'):  # the research home has a full English version (creator 30.11)
-                he = '<b aria-current="true">עב</b>' if key == 'research' else f'<a href="{up}research/" hreflang="he" lang="he">עב</a>'
-                en = '<b aria-current="true">EN</b>' if key == 'en/research' else f'<a href="{up}en/research/" hreflang="en" lang="en">EN</a>'
+            if key in ('research', 'en/research', 'research/sources', 'en/research/sources'):  # the research home and its bibliography have full English versions (creator 30.11)
+                he_k = key[3:] if key.startswith('en/') else key
+                he = '<b aria-current="true">עב</b>' if key == he_k else f'<a href="{up}{he_k}/" hreflang="he" lang="he">עב</a>'
+                en = '<b aria-current="true">EN</b>' if key.startswith('en/') else f'<a href="{up}en/{he_k}/" hreflang="en" lang="en">EN</a>'
                 html = html.replace('<button class="sky"', LANGS.format(he=he, en=en, fr=f'<a href="{up}fr/" hreflang="fr" lang="fr">FR</a>') + '<button class="sky"', 1)
             else:
                 html = html.replace('<button class="sky"', LANGS.format(he='<b aria-current="true">עב</b>', en=f'<a href="{up}en/" hreflang="en" lang="en">EN</a>', fr=f'<a href="{up}fr/" hreflang="fr" lang="fr">FR</a>') + '<button class="sky"', 1)
