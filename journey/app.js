@@ -347,10 +347,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       S.mode !== 'group' && K.STOPS[st.role] ? h('p', { 'class': 'stop-at' }, [h('b', { text: 'איפה לעצור: ' }), K.STOPS[st.role]]) : null
     ]);
     if (r.note && (S.mode === 'group' || lv === 'l1')) card.appendChild(h('p', { 'class': 'note' }, [h('b', { text: S.mode === 'group' ? 'למנחה: ' : 'טיפ: ' }), r.note]));
-    if (r.border && S.mode === 'group') card.appendChild(h('p', { 'class': 'small' }, [h('span', { 'class': 'verify', text: 'שיוך למאגר בבדיקה' })]));
     var why = h('details', { 'class': 'why' }, [h('summary', { text: 'למה כאן?' }),
       h('ul', {}, (cur.why.length ? cur.why : ['מתאים לזמן ולמקום שתיארתם']).map(function (w) { return h('li', { text: w }); })),
-      h('p', { 'class': 'src', text: r.credit ? r.credit + ' · מקור: ' + (r.src || '') : 'מקור: ' + (r.src || 'לא צוין') + ' · סוג המקור עוד לא הוכרע' })]);
+      r.credit || r.src ? h('p', { 'class': 'src', text: r.credit ? r.credit + (r.src ? ' · מקור: ' + r.src : '') : 'מקור: ' + r.src }) : null]);
     card.appendChild(why);
     if (st.alts.length) {
       var all = [{ rec: st.rec }].concat(st.alts);
@@ -376,7 +375,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     return h('div', { 'class': 'band7' }, [
       h('ol', {}, K.MOVES.map(function (m, i) {
         var ex = g ? K.MOVES_GROUP[i] : null;
-        return h('li', { 'class': i === 6 ? 'cel' : '' }, [h('b', { text: m }), g ? h('span', { 'class': ex ? '' : 'tbd', text: ex || 'טרם נוסח' }) : null]);
+        return h('li', { 'class': i === 6 ? 'cel' : '' }, [h('b', { text: m }), g && ex ? h('span', { text: ex }) : null]);
       })),
       h('p', { 'class': 'small quiet', text: 'שבע התנועות הן השדרה של כל מסע. הן חוצות אותו כולו, ואינן ממופות אחת לאחת לתחנות' + (g ? ' או למפגשים.' : '.') })
     ]);
@@ -386,7 +385,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var J = S.journey; out.innerHTML = ''; out.hidden = false;
     var lv = J.level, g = J.mode === 'group';
     var head = h('header', { 'class': 'j-head' }, [
-      h('p', { 'class': 'kicker', text: (g ? 'שוטטות בדיאלוג משתתף' : 'מסע שוטטות אישי') + ' · אב-טיפוס' }),
+      h('p', { 'class': 'kicker', text: (g ? 'שוטטות בדיאלוג משתתף' : 'מסע שוטטות אישי') }),
       h('h2', { id: 'j-t', tabindex: '-1', text: 'מסע שוטטות' + (J.place ? ': ' + J.place : '') }),
       h('div', { 'class': 'j-meta' }, [
         h('span', { text: 'דרגה: ' + lv.name }), h('span', { text: g ? J.meetings.length + ' מפגשים' : 'כ-' + J.minutes + ' דקות מתוך ' + J.budget }),
@@ -436,9 +435,12 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         var tf = m.tool.found, t0 = tf[0];
         mt.appendChild(h('article', { 'class': 'stn tool' }, [
           h('div', { 'class': 'stn-h' }, [h('span', { 'class': 'stn-role', text: m.closing ? 'סיום רפלקטיבי וחגיגי' : 'כלי השתתפותי' }),
-            t0 && t0.time ? h('span', { 'class': 'stn-min', text: t0.time }) : (!m.closing && pur.length ? h('span', { 'class': 'stn-min', text: 'לפי המטרה: ' + pur.join(', ') }) : null)]),
-          h('h4', { text: t0 ? t0.name : 'כלי למפגש' }),
-          h('p', { 'class': 'inv', text: t0 ? t0.essence : (m.tool.avail != null && m.tool.avail < 15 ? 'הרעיונות של המפגש ממלאים את רוב הזמן שלו, ולא נשאר מקום לכלי נוסף.' : 'לא מצאתי כלי שמתאים גם למטרה או למילים שכתבתם וגם לזמן שנשאר במפגש. אפשר לבחור כלי מהקטלוג, או להשתמש בכלי שאתם מכירים.') }),
+            t0 && t0.time ? h('span', { 'class': 'stn-min', text: t0.time }) : (m.closing && m.tool.avail > 0 ? h('span', { 'class': 'stn-min', text: 'בזמן שנשאר: כ-' + m.tool.avail + ' דקות' }) : null)]),
+          h('h4', { text: t0 ? t0.name : (m.tool.avail > 0 ? 'לא נמצא כלי שמתאים' : 'בלי כלי נוסף במפגש הזה') }),
+          h('p', { 'class': 'inv', text: t0 ? t0.essence : (m.tool.avail > 0
+            ? 'אף כלי השתתפותי לא נכנס ב-' + m.tool.avail + ' הדקות שנשארו במפגש. אפשר לסיים בשיחה קצרה על מה שעלה, או להשתמש בכלי קצר שאתם מכירים.'
+            : 'הרעיונות של המפגש ממלאים את כל ' + m.minutes + ' הדקות שלו, ולכן לא הוספתי כלי. כך המפגש לא יחרוג מהזמן שהגדרתם.') }),
+          t0 && t0.fallback ? h('p', { 'class': 'note' }, [h('b', { text: 'שימו לב: ' }), 'לא נמצא כלי שמתאים בדיוק למטרה' + (pur.length ? ' שבחרתם (' + pur.join(', ') + ')' : '') + ' או למילים שכתבתם. זה כלי קצר וכללי שנכנס בזמן שנשאר במפגש.']) : null,
           t0 && t0.discover ? h('p', { 'class': 'note' }, [h('b', { text: 'מה הוא יכול לעזור לגלות: ' }), t0.discover]) : null,
           t0 ? h('details', { 'class': 'why' }, [h('summary', { text: 'למה כאן?' }), h('ul', {}, t0.why.map(function (w) { return h('li', { text: w }); }))]) : null,
           h('p', { 'class': 'tool-go' }, [
@@ -453,7 +455,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       });
       out.appendChild(ms);
       out.appendChild(toolBlock(J));
-      out.appendChild(h('p', { 'class': 'small quiet', text: 'שום קציר לא נשמר באתר. כללי בעלות, גישה, הסכמה ושימור עוד לא נקבעו. גם הביטוי של ערך ושחרור בתהליך משתתף עוד פתוח.' }));
+      out.appendChild(h('p', { 'class': 'small quiet', text: 'שום דבר ממה שנכתב כאן לא נשמר באתר. הקציר נשאר אצל המשתתפים ואצל מי שמנחה את התהליך.' }));
     }
 
     var end = h('div', { 'class': 'j-end' }, [
@@ -461,7 +463,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       h('p', { 'class': 'depth' }, [h('span', { 'class': 'small quiet', text: 'השאלה של הדרגה: ' }), h('b', { text: J.depthQ })]),
       h('p', { 'class': 'cel' }, [h('b', { text: 'חגיגה. ' }), J.celebration])
     ]);
-    if (lv.id === 'l4' && (J.magic || J.challenge)) end.appendChild(h('p', { 'class': 'small' }, ['ועוד שאלה לחזרה: מה השתנה בסיפור שלכם על הקסם והאתגר? ', h('span', { 'class': 'verify', text: 'הצעה' })]));
+    if (lv.id === 'l4' && (J.magic || J.challenge)) end.appendChild(h('p', { 'class': 'small' }, ['ועוד שאלה לחזרה: מה השתנה בסיפור שלכם על הקסם והאתגר?']));
     out.appendChild(end);
 
     var act = h('div', { 'class': 'j-act' }, [

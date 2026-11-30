@@ -124,5 +124,49 @@ t('a whole process is offered as a frame, beside the meetings, only when the wor
   assert.ok(G.frame && ['dragon-dreaming', 'appreciative-inquiry', 'art-of-hosting', 'open-space', 'liberating-structures'].includes(G.frame.id));
   assert.equal(E.compose({ level: 'l3', mode: 'group' }, { purpose: 'ים ושקיעה', meetings: 2 }, IDEAS).frame, null);
 });
+/* 30.11 time checks: a journey never runs past the time that was set, even with every swap and every offered tool */
+const mins = (s) => s.rec.min || 5;
+const worst = (sts) => sts.reduce((t, s) => t + Math.max(mins(s), ...s.alts.map(a => a.rec.min || 5)), 0);
+const SAID = ['לשים לב לפרטים קטנים וסיפורים', 'לאסוף סיפורים וידע מקומי, להקשיב לתושבים ולחבר בין ותיקים לחדשים', 'ים ושקיעה', 'חלום משותף ויוזמה של תושבים', ''];
+t('time: a meeting never runs past its length, with its ideas, any swap, and any tool it offers', () => {
+  for (const level of ['l1', 'l2', 'l3', 'l4']) for (const n of [1, 2, 3, 4]) for (const len of [30, 45, 60, 90, 120, 180])
+    for (const p of [[], [0], [1, 4], [2, 3, 5]]) for (const said of SAID) for (const placeType of ['neighborhood', 'city', 'nature', '']) {
+      const G = E.compose({ level, mode: 'group' }, { placeType, purpose: said, meetings: n, meetingMinutes: len, purposes: p }, IDEAS);
+      G.meetings.forEach(m => {
+        const ideas = m.ideas.reduce((t, s) => t + mins(s), 0), tool = Math.max(0, ...m.tool.found.map(t => t.minMinutes || 0));
+        const tag = `${level} n${n} ${len}' p${p} m${m.n}`;
+        assert.ok(ideas <= len, tag + ' ideas ' + ideas);
+        if (!m.closing) assert.ok(worst(m.ideas) + tool <= len, tag + ' worst ' + (worst(m.ideas) + tool));
+        assert.equal(m.tool.avail, len - ideas);
+      });
+    }
+});
+t('time: a personal journey never runs past its minutes, with any swap', () => {
+  for (const level of ['l1', 'l2', 'l3', 'l4']) for (const minutes of [10, 20, 30, 45, 60, 90, 150]) for (const curiosity of SAID)
+    for (const placeType of ['neighborhood', 'city', 'nature', '']) {
+      const J = E.compose({ level, mode: 'solo' }, { placeType, curiosity, minutes }, IDEAS);
+      assert.ok(J.minutes <= minutes, `${level} ${minutes} ${J.minutes}`); assert.ok(worst(J.stations) <= Math.max(minutes, J.minutes), `${level} ${minutes} worst ${worst(J.stations)}`);
+    }
+});
+t('time: a meeting its ideas fill completely gets no further tool, and says why', () => {
+  const full = C.forMeetings('לאסוף סיפורים וידע מקומי', [0, 1], 3, [0, 0, 20]);
+  assert.deepEqual(full[0], []); assert.deepEqual(full[1], []); assert.equal(full[2][0].id, 'four-seasons');
+  const tight = C.forMeetings('לאסוף סיפורים וידע מקומי', [0, 1], 2, [8, 30]);
+  assert.deepEqual(tight[0], [], 'no tool shorter than 10 minutes');
+  // the case the audit found: 3 meetings of 90 minutes, the second meeting full, must not get a tool
+  for (const len of [60, 90, 120]) for (const n of [2, 3, 4]) {
+    const G = E.compose({ level: 'l3', mode: 'group' }, { purpose: 'לאסוף סיפורים וידע מקומי ולהקשיב לתושבים', meetings: n, meetingMinutes: len, purposes: [0, 1] }, IDEAS);
+    G.meetings.filter(m => !m.closing && m.tool.avail <= 0).forEach(m => assert.deepEqual(m.tool.found, []));
+  }
+  const room = (avail) => C.recommend('לאסוף סיפורים וידע מקומי, להקשיב לתושבים', { mode: 'group', minutes: avail }).filter(t => t.collection === 'participatory');
+  assert.deepEqual(room(0), [], 'no participatory tool for a process with no free time');
+});
+t('no tool matches the words: a short general tool that fits, marked as such; otherwise none', () => {
+  const f = C.forMeetings('ים ושקיעה', [], 2, [40, 40]);
+  assert.equal(f[0].length, 1); assert.ok(f[0][0].fallback); assert.ok(f[0][0].minMinutes <= 40);
+  assert.ok(f[0][0].why.some(w => w.includes('לא נמצא כלי שמתאים בדיוק')));
+  assert.equal(C.find(f[0][0].id).scale, 'short');
+  const words = C.forMeetings('לאסוף סיפורים וידע מקומי', [0], 2, [60, 60]); assert.ok(!words[0][0].fallback);
+});
 t('deterministic', () => assert.equal(JSON.stringify(C.recommend('לבחון אתגר מקומי', { mode: 'group' })), JSON.stringify(C.recommend('לבחון אתגר מקומי', { mode: 'group' }))));
 console.log(n + ' tests pass');

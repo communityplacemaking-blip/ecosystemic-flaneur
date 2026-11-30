@@ -215,7 +215,8 @@
     if (x.stageWhy) why.push(x.stageWhy);
     return { id: x.r.id, collection: x.r.collection, name: x.r.name, subtitle: x.r.subtitle, essence: x.r.essence,
       discover: x.r.discover || '', why: why, focus: focusParts(x.r, ws), href: C.COLLECTIONS[x.r.collection].path + '#t-' + x.r.id,
-      scale: x.r.scale ? C.scaleName(x.r.scale) : '', time: x.r.time || '' };
+      scale: x.r.scale ? C.scaleName(x.r.scale) : '', time: x.r.time || '',
+      minMinutes: x.r.minutes && x.r.minutes[0] != null ? x.r.minutes[0] : null };
   }
   C.MIN_WORDS = 2;
   /* text: everything the person wrote. o.mode: 'solo' | 'group'. o.minutes: the length of one meeting.
@@ -256,18 +257,27 @@
         out.push([present({ r: closing, why: [], purposes: [], stageWhy: 'המפגש האחרון בתהליך של כמה מפגשים הוא מפגש רפלקטיבי וחגיגי.' }, ws)]);
         continue;
       }
-      var stage = m === 0 ? 'open' : 'explore', a = (avail && avail[m]) || 60;
-      var list = C.all('participatory').filter(function (r) { return !used[r.id] && fits(r, a); })
+      var stage = m === 0 ? 'open' : 'explore', a = avail && avail[m] != null ? avail[m] : 60;
+      // time (30.11): a full meeting gets no tool at all, and a tool of unknown length is not squeezed into one
+      if (a <= 0) { out.push([]); continue; }
+      var fit = C.all('participatory').filter(function (r) { return !used[r.id] && fits(r, a) && r.minutes && r.minutes[0] != null; })
         .map(function (r, i) {
           var x = scoreTool(r, ws, purposes); x.i = i;
-          if ((r.stage || []).indexOf(stage) > -1 || (stage === 'explore' && (r.stage || []).indexOf('create') > -1)) { x.s += .75; x.stageWhy = 'מתאים ל' + (m === 0 ? 'מפגש פתיחה' : 'מפגש באמצע התהליך') + ', ונכנס בזמן שנשאר במפגש.'; }
+          x.atStage = (r.stage || []).indexOf(stage) > -1 || (stage === 'explore' && (r.stage || []).indexOf('create') > -1);
+          if (x.atStage) { x.s += .75; x.stageWhy = 'מתאים ל' + (m === 0 ? 'מפגש פתיחה' : 'מפגש באמצע התהליך') + ', ונכנס בזמן שנשאר במפגש.'; }
           else x.stageWhy = 'נכנס בזמן שנשאר במפגש.';
           return x;
-        })
-        .filter(function (x) { return x.purposes.length || x.words >= C.MIN_WORDS; })
+        });
+      var list = fit.filter(function (x) { return x.purposes.length || x.words >= C.MIN_WORDS; })
         .sort(function (a, b) { return b.s - a.s || a.i - b.i; });
+      // nothing matched the purpose or the words (30.11): offer one short tool that suits this point of the process
+      // and fits the time, and say plainly that it is a general choice
+      if (!list.length) list = fit.filter(function (x) { return x.atStage && x.r.scale === 'short'; })
+        .sort(function (a, b) { return a.r.minutes[0] - b.r.minutes[0] || a.i - b.i; }).slice(0, 1)
+        .map(function (x) { x.fallback = true; x.why = []; x.purposes = [];
+          x.stageWhy = 'לא נמצא כלי שמתאים בדיוק למטרה או למילים שכתבתם. זה כלי קצר וכללי שמתאים ל' + (m === 0 ? 'מפגש פתיחה' : 'מפגש באמצע התהליך') + ' ונכנס בזמן שנשאר.'; return x; });
       if (list[0]) used[list[0].r.id] = 1;
-      out.push(list.slice(0, 3).map(function (x) { return present(x, ws); }));
+      out.push(list.slice(0, 3).map(function (x) { var t = present(x, ws); if (x.fallback) t.fallback = true; return t; }));
     }
     return out;
   };

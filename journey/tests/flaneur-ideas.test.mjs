@@ -29,8 +29,9 @@ t('additions can be chosen by the engine', () => {
 t('every addition is offered when the wanderer\'s words name it', () => {
   const missed = added.filter(r => {
     const placeType = r.places === 'all' ? 'city' : r.places[0];
-    for (const mode of ['solo', 'group']) for (const l of ['l3', 'l4']) {
-      const J = E.compose({ level: l, mode }, { placeType, curiosity: r.name, minutes: 120, meetings: 2, meetingMinutes: 120 }, IDEAS);
+    // 30.11: a meeting never runs past its length, so a long idea is reached in a long meeting, not by overflowing a short one
+    for (const mode of ['solo', 'group']) for (const l of ['l3', 'l4']) for (const len of [120, 240]) {
+      const J = E.compose({ level: l, mode }, { placeType, curiosity: r.name, minutes: len, meetings: 2, meetingMinutes: len }, IDEAS);
       const st = (J.stations || []).concat(...(J.meetings || []).map(m => m.ideas || []));
       if (st.some(s => s.rec.id === r.id || (s.alts || []).some(a => a.rec.id === r.id))) return false;
     }

@@ -99,6 +99,17 @@
       choose: level === 'l4' }, extra || {});
   }
 
+  /* Time (30.11): swapping a station for one of its alternatives never takes the journey or a meeting past its length.
+     The spare time is shared out evenly, so even swapping every station still fits. */
+  function fitAlts(sts, spare) {
+    var share = sts.length ? Math.max(0, Math.floor(spare / sts.length)) : 0;
+    sts.forEach(function (st) {
+      var cap = (st.rec.min || 5) + share;
+      st.alts = st.alts.filter(function (x) { return (x.rec.min || 5) <= cap; });
+    });
+  }
+  E.fitAlts = fitAlts;
+
   /* Lenses for a personal journey: the ones the person's own words point to, each with the word that pointed to it.
      With no sign in the words, the first lenses of the list (point of view, pace, ...) are offered as they are. */
   E.lenses = function (text, themeIds, n) {
@@ -141,6 +152,7 @@
       });
       J.lenses = E.lenses(said, themes, K.LENS_COUNT[level] || 1);
       J.minutes = J.stations.reduce(function (t, s) { return t + (s.rec.min || 5); }, 0);
+      fitAlts(J.stations, total - J.minutes);
       J.budget = total;
       J.template = 'adaptive-solo';
     } else {
@@ -152,10 +164,11 @@
         var roles = n === 1 ? ['entry', 'move', 'return'] :
           m === 0 ? (n === 2 ? ['entry', 'move', 'discern'] : ['entry', 'move']) : m === n - 1 ? ['return'] : ['move', 'discern'];  // the last meeting is reflective (creator 18.11)
         if (!deep) roles = [n === 1 || m === 0 ? 'move' : m === n - 1 ? 'return' : 'discern'];
-        var ideasHere = [];
+        var ideasHere = [], leftM = len;
+        // time (30.11): each idea fits in what the meeting still has, so a meeting never runs past its length
         roles.forEach(function (role) {
-          var st = station(role, ctx, usedG, Math.round(len / 2), level);
-          if (st) ideasHere.push(st);
+          var st = station(role, ctx, usedG, Math.min(Math.round(len / 2), leftM), level);
+          if (st) { ideasHere.push(st); leftM -= (st.rec.min || 5); }
         });
         J.meetings.push({ n: m + 1, minutes: len, ideas: ideasHere,
           tool: { purposes: (a.purposes || []).slice(), found: [] },
@@ -166,6 +179,11 @@
       var avail = J.meetings.map(function (mt) { return len - mt.ideas.reduce(function (t, st) { return t + (st.rec.min || 5); }, 0); });
       if (CAT) CAT.forMeetings(said, a.purposes || [], n, avail).forEach(function (f, i) { J.meetings[i].tool.found = f; J.meetings[i].tool.avail = avail[i]; });
       if (n > 1) J.meetings[n - 1].closing = true;
+      // an alternative may be longer than the idea it replaces only by its share of the time the meeting leaves
+      J.meetings.forEach(function (mt, i) {
+        var tl = mt.closing ? 0 : mt.tool.found.reduce(function (x, t) { return Math.max(x, t.minMinutes || 0); }, 0);
+        fitAlts(mt.ideas, avail[i] - tl);
+      });
       J.frame = CAT ? CAT.frame(said, a.purposes || []) : null;
       J.template = 'participatory-dialogue';
     }
