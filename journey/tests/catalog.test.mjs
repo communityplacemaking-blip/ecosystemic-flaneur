@@ -161,6 +161,14 @@ t('time: a meeting its ideas fill completely gets no further tool, and says why'
   const room = (avail) => C.recommend('לאסוף סיפורים וידע מקומי, להקשיב לתושבים', { mode: 'group', minutes: avail }).filter(t => t.collection === 'participatory');
   assert.deepEqual(room(0), [], 'no participatory tool for a process with no free time');
 });
+t('time: in a process of several meetings, every later meeting keeps to its length too (the 3- and 4-meeting cases)', () => {
+  for (const n of [3, 4]) for (const len of [45, 60, 90]) {
+    const G = E.compose({ level: 'l4', mode: 'group' }, { placeType: 'neighborhood', purpose: 'לאסוף סיפורים וידע מקומי ולהקשיב לתושבים', meetings: n, meetingMinutes: len, purposes: [0, 1] }, IDEAS);
+    assert.equal(G.meetings.length, n);
+    G.meetings.slice(1).forEach(m => { const used = m.ideas.reduce((t, s) => t + mins(s), 0) + (m.closing ? 0 : Math.max(0, ...m.tool.found.map(t => t.minMinutes || 0)));
+      assert.ok(used <= len, `n${n} ${len}' meeting ${m.n}: ${used}`); });
+  }
+});
 t('no tool matches the words: a short general tool that fits, marked as such; otherwise none', () => {
   const f = C.forMeetings('ים ושקיעה', [], 2, [40, 40]);
   assert.equal(f[0].length, 1); assert.ok(f[0][0].fallback); assert.ok(f[0][0].minMinutes <= 40);
