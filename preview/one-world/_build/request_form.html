@@ -18,7 +18,7 @@
 <label class="rq-f"><span>שם, ודרך לחזור אליכם</span><input name="me"></label>
 <div class="rq-out"><span class="rq-l">הנוסח</span><pre id="rq-text" aria-live="polite"></pre></div>
 <div class="btns"><a class="btn go" id="rq-mail" href="mailto:info@osimkehila.co.il">לשלוח במייל</a><button class="btn" type="button" id="rq-copy">להעתיק את הנוסח</button></div>
-<p class="rq-note" id="rq-done" hidden>הנוסח הועתק. אפשר להדביק אותו בכל מייל או הודעה אל info@osimkehila.co.il</p>
+<p class="rq-note" id="rq-done" role="status" hidden>הנוסח הועתק. אפשר להדביק אותו בכל מייל או הודעה אל info@osimkehila.co.il</p>
 </form>
 <style>
 .rq{display:grid;gap:14px;margin-bottom:18px;max-width:640px;scroll-margin-top:72px}
@@ -44,8 +44,9 @@ function draft(){var k=(f.querySelector('input[name=kind]:checked')||{}).value||
   var t=L.join('\n').trim();out.textContent=t;
   m.href='mailto:info@osimkehila.co.il?subject='+encodeURIComponent('בקשה: '+k)+'&body='+encodeURIComponent(t);return t}
 f.addEventListener('input',draft);f.addEventListener('change',draft);f.addEventListener('submit',function(e){e.preventDefault()});draft();
+m.addEventListener('click',function(){draft();var d=document.getElementById('rq-done');d.textContent='הבקשה נפתחה בתוכנת המייל שלכם. כדי שתגיע אלינו, לחצו שם על "שליחה". אם תוכנת המייל לא נפתחה, אפשר להעתיק את הנוסח ולשלוח אותו אל info@osimkehila.co.il';d.hidden=false});
 document.getElementById('rq-copy').addEventListener('click',function(){var t=draft(),d=document.getElementById('rq-done');
-  function ok(){d.hidden=false}
+  function ok(){d.textContent='הנוסח הועתק. אפשר להדביק אותו בכל מייל או הודעה אל info@osimkehila.co.il';d.hidden=false}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){fb(t);ok()});else{fb(t);ok()}});
 function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
 })()</script>

@@ -604,6 +604,7 @@ h3, html[data-dir="w"] h3 { font-size: clamp(17px, 1.6vw, 22px); font-weight: 50
 /* ---- eyebrow (Osim Kehila flâneur page: 16px Hebrew, .04em, accent) ---- */
 .kick { font: 400 16px/1.4 var(--f-sans); letter-spacing: .04em; text-transform: none; color: var(--gold-t); }
 html[data-sky="night"] .kick { color: var(--gold); }
+html[data-sky="day"] .hero .promise { color: var(--gold-t); }
 .kick .en, .en { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; font-weight: 400; }
 
 /* ---- navigation and buttons (Osim Kehila: nav 400/16, pill 400/17, primary mustard 500) ---- */
