@@ -174,6 +174,7 @@ THESIS_EN = [
     E('Baudelaire, C. (1992). <i>Selected writings on art and literature</i> (P. E. Charvet, Trans.). Penguin.'),
     E('Baudrillard, J. (1988). The system of objects. In M. Poster (Ed.), <i>Jean Baudrillard: Selected writings</i> (pp. 10–29). Stanford University Press. (Original work published 1968)'),
     E('Baudrillard, J. (n.d.). The violence of the global. <i>CTheory</i>.'),
+    E('Barnes, G. (1997). <i>Passages of the cyber-flanuer</i> [Essay]. Otago University. <a href="https://raynbird.com/essays/Passage_Flaneur.html">https://raynbird.com/essays/Passage_Flaneur.html</a>'),
     E('Bauman, Z. (1992). <i>Intimations of postmodernity</i>. Routledge.'),
     E('Bauman, Z. (1994). Desert spectacular. In K. Tester (Ed.), <i>The flâneur</i> (pp. 138–157). Routledge.'),
     E('Benjamin, W. (1989). <i>Charles Baudelaire: A lyric poet in the era of high capitalism</i> (H. Zohn, Trans.). Verso.'),
