@@ -44,8 +44,8 @@ W.open = src_open
 W.TERR = W.TERR + [('try', 'טעימה ראשונה', 'שוטטות של 10 דקות', 54, 92)]
 W.TLINKS = W.TLINKS + [('', 'try'), ('try', 'journey')]
 # the echoes and the methodological introduction are places on the map too, near the method and the academy
-W.TERR = W.TERR + [('echoes', 'הדים', 'הוגים ומסורות', 84, 10), ('methodology', 'המבוא המתודולוגי', 'השיטה בכתיבה אקדמית', 12, 86)]
-W.TLINKS = W.TLINKS + [('method', 'echoes'), ('method', 'methodology'), ('academy', 'methodology')]
+W.TERR = W.TERR + [('echoes', 'הדים', 'הוגים ומסורות', 84, 10), ('research', 'בית המחקר', 'המשוטט האקוסיסטמי כציר מחקרי', 12, 86)]
+W.TLINKS = W.TLINKS + [('method', 'echoes'), ('method', 'research'), ('academy', 'research')]
 # the word field is a place on the map too, before setting out (linked from Osim Kehila since 8.11); it sits right after the five stages in the list
 _i = [k for k, *_ in W.TERR].index('mechanism') + 1
 W.TERR = W.TERR[:_i] + [('field', 'שדה המילים', 'מושגים, מקומות והוגים לשוטט ביניהם', 62, 61)] + W.TERR[_i:]
@@ -68,7 +68,7 @@ def _threshold_min(ctx):
 W.threshold = _threshold_min
 W.threshold = lambda ctx: ''  # no entrance screen: the home page opens straight on the statement and the legend (creator 12.11)
 W.DIRS = {'w': {'name': 'עולם אחד', 'en': 'One World', 'sky': 'night'}}
-W.PAGES = W.PAGES + ['try', 'echoes', 'methodology'] + ([] if LIVE_BUILD else ['system'])
+W.PAGES = W.PAGES + ['try', 'echoes', 'research', 'en/research'] + ([] if LIVE_BUILD else ['system'])
 OSIM_FONTS = 'https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap'
 OLD_FONTS = 'https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600;700;800&display=swap'
 
@@ -450,7 +450,37 @@ def p_catalog(col):
     return build
 
 
-W.BUILDERS = {**W.BUILDERS, 'try': p_try, 'echoes': p_echoes, 'methodology': wrap_site('methodology'), 'library': p_library_tools,
+
+def p_research_en(ctx):
+    """/en/research/: the research home in English (creator 30.11). Its text is written in English in _source/en/research/;
+    only the site's frame (header, map, footer) is Hebrew, and it is translated with the home page's dictionary."""
+    from bs4 import BeautifulSoup, Comment
+    from i18n_home import HOME, JS
+    html = wrap_site('en/research')(ctx).replace(MARK, '')
+    s = BeautifulSoup(html, 'html.parser')
+    missing = []
+    for t in s.find_all(string=True):
+        if isinstance(t, Comment) or t.parent.name in ('script', 'style'):
+            continue
+        x = t.strip()
+        if x and re.search('[\u0590-\u05ff]', x) and not t.find_parent(attrs={'lang': 'he'}):
+            if x in HOME:
+                t.replace_with(t.replace(x, HOME[x][0]))
+            else:
+                missing.append(x)
+    for el in s.find_all(True):
+        for a in ('alt', 'aria-label', 'title', 'placeholder'):
+            v = el.get(a)
+            if v and v in HOME:
+                el[a] = HOME[v][0]
+    if missing:
+        print('en/research untranslated:', missing)
+    out = str(s)
+    words = json.dumps({k: v[0] for k, v in JS.items()}, ensure_ascii=False)
+    return out.replace(f'<script src="{ctx.assets}worlds.js">', f'<script>window.EF_I18N={words};</script>\n<script src="{ctx.assets}worlds.js">', 1)
+
+
+W.BUILDERS = {**W.BUILDERS, 'try': p_try, 'echoes': p_echoes, 'research': wrap_site('research'), 'en/research': p_research_en, 'library': p_library_tools,
               'library/toolbox': p_catalog('toolbox'), 'library/participatory': p_catalog('participatory')}
 
 
@@ -501,7 +531,7 @@ def p_home(ctx):
 DOORS = [('the-wanderer', 'המשוטט', 'הדמות, והאורות שלה', ()),
          ('method', 'הדרך', 'שבע התנועות, ומאיפה הן באות', (('flaneur', 'בקצרה'), ('echoes', 'הדים'))),
          ('journey', 'לצאת לשוטט', 'מסע אישי או משותף', (('field', 'שדה המילים'), ('library', 'הספרייה'))),  # one entrance (19.11): the five stages open from the personal path
-         ('academy', 'אקדמי ומקצועי', 'לעבוד יחד', (('methodology', 'המבוא המתודולוגי'),))]
+         ('academy', 'אקדמי ומקצועי', 'לעבוד יחד', (('research', 'בית המחקר'),))]
 DOOR_OF = {k: k for k, *_ in DOORS}
 DOOR_OF.update({sk: k for k, _, _, subs in DOORS for sk, _ in subs})
 DOOR_OF.update({'library/toolbox': 'journey', 'library/participatory': 'journey'})  # the catalogs live under the library
@@ -647,7 +677,7 @@ def live_head(html, key):
         html = html.replace(NOINDEX + '\n', '', 1).replace(NOINDEX, '', 1)
     elif NOINDEX not in html:
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + NOINDEX, 1)
-    if key in ('mechanism', 'methodology', 'architecture'):
+    if key in ('mechanism', 'research', 'en/research', 'architecture'):
         return html                       # these keep their whole source head
     keep = re.findall(r'<(?:meta (?:property|name)="(?:og:[^"]+|twitter:[^"]+)"[^>]*|link rel="(?:canonical|icon)"[^>]*)>', shead)
     desc = re.search(r'<meta name="description" content="([^"]*)">', shead)
@@ -703,7 +733,12 @@ def main():
         if LIVE_BUILD:  # every page can be added to the home screen; the mechanism page invites it
             html = app_shell(html, ctx, key)
             up = '' if key == '' else '../' * (key.count('/') + 1)  # the home page also speaks English and French (creator 13.11)
-            html = html.replace('<button class="sky"', LANGS.format(he='<b aria-current="true">עב</b>', en=f'<a href="{up}en/" hreflang="en" lang="en">EN</a>', fr=f'<a href="{up}fr/" hreflang="fr" lang="fr">FR</a>') + '<button class="sky"', 1)
+            if key in ('research', 'en/research'):  # the research home has a full English version (creator 30.11)
+                he = '<b aria-current="true">עב</b>' if key == 'research' else f'<a href="{up}research/" hreflang="he" lang="he">עב</a>'
+                en = '<b aria-current="true">EN</b>' if key == 'en/research' else f'<a href="{up}en/research/" hreflang="en" lang="en">EN</a>'
+                html = html.replace('<button class="sky"', LANGS.format(he=he, en=en, fr=f'<a href="{up}fr/" hreflang="fr" lang="fr">FR</a>') + '<button class="sky"', 1)
+            else:
+                html = html.replace('<button class="sky"', LANGS.format(he='<b aria-current="true">עב</b>', en=f'<a href="{up}en/" hreflang="en" lang="en">EN</a>', fr=f'<a href="{up}fr/" hreflang="fr" lang="fr">FR</a>') + '<button class="sky"', 1)
             if key == '':
                 html = html.replace('</head>', HREFLANG + '</head>', 1)
         path = os.path.join(OUT, key, 'index.html') if key else os.path.join(OUT, 'index.html')
@@ -822,6 +857,7 @@ def home_i18n():
                 tag.string = label
                 langs.append(tag)
         out = str(s)
+        out = out.replace('href="../research/', 'href="../en/research/')  # the research home has its own English page (30.11)
         words = json.dumps({k: v[n] for k, v in JS.items()}, ensure_ascii=False)
         out = out.replace('<script src="../assets/worlds.js">', f'<script>window.EF_I18N={words};</script>\n<script src="../assets/worlds.js">', 1)
         path = os.path.join(OUT, lang, 'index.html')
