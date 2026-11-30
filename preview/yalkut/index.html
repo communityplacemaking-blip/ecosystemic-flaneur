@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ילקוט שוטטות 4</title>
+<script>document.documentElement.dir="rtl";document.documentElement.lang="he";</script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+.facbox{border:1px solid #d8c9a3;border-radius:14px;padding:12px 14px;margin:12px 0;background:#fbf4e2}
+.facimg{float:left;width:54px;mix-blend-mode:multiply;margin:0 0 4px 6px}
+.conn.fac{border-style:dashed}
+.vtx{font-family:"Amatic SC",cursive;font-weight:700;font-size:26px;color:#1b2f4a;min-height:60px}
+
+.basket{float:left;width:120px;margin:0 0 6px 8px;mix-blend-mode:multiply}
+
+html,body{direction:rtl}
+svg text{direction:rtl;unicode-bidi:embed}
+
+/* VOICE everyday, tender: a field notebook that is also a graphic facilitator
+   IDEA a wanderer's notebook page: the intention draws the ground, the walk fills it, the flow appears from what was gathered
+   PICTURE one hand-drawn ground per intention (neighbourhood path, web of meeting places, roots under a familiar place), filled with fruits
+   COLOUR desk sand / night navy; cream paper, pencil ink, washes of mustard, turquoise, terracotta; navy for decisions
+   TYPE Heebo for the interface, Amatic SC as the facilitator's handwriting
+   LAYOUT laptop: illustration page right, step page left (celebration: the flow in the centre); phone: steps, illustration, step page */
+:root{color-scheme:light dark;--desk:light-dark(#e7ddc9,#0f1d33);--ink:light-dark(#1d2b42,#efe6d3);--muted:light-dark(#5a6275,#b5bdca);--edge:light-dark(#cbbd9c,#2a4166)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--desk);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-block:18px 10px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.motto{font-family:"Amatic SC",cursive;font-weight:700;font-size:clamp(21px,2.4vw,27px);color:var(--muted);margin:0}
+.demo{display:inline-block;font-size:13px;font-weight:500;background:#c9962b;color:#1d2433;border-radius:999px;padding:2px 10px;margin-inline-start:auto}
+.steps{display:flex;gap:4px;margin:14px 0 0;padding:0;list-style:none;overflow-x:auto}
+.steps button{font:500 15px Heebo,sans-serif;padding:8px 14px;min-height:44px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.steps b{color:#c9962b;margin-inline-end:5px}
+.steps button[aria-current=step]{background:var(--ink);color:var(--desk)}
+.book{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);margin-block:12px 28px;background:#f6eedc;border-radius:6px;box-shadow:0 2px 0 #d8caab,0 4px 0 #c9ba98,0 14px 30px rgba(0,0,0,.2);color:#2a3343;position:relative}
+.book::after{content:"";position:absolute;top:0;bottom:0;left:48.8%;width:28px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.08),transparent);pointer-events:none}
+.book.whole,.book.land{grid-template-columns:minmax(0,1fr)}
+.book.land::after{display:none}
+.book.land .ground{position:relative;top:auto;height:auto;width:min(100%,1040px);margin:0 auto}
+.book.land .page{width:min(100%,860px);margin:0 auto;border-top:1px dashed #c6b996}
+.tool img{width:44px;height:34px;object-fit:contain;mix-blend-mode:multiply}
+.book.whole::after{display:none}
+.ground{position:sticky;top:0;align-self:start;height:min(100svh,940px);padding:10px;background:#f6eedc}
+.book.whole .ground{position:relative;height:auto;width:min(100%,620px);margin:0 auto;aspect-ratio:420/800}
+.ground svg{width:100%;height:100%;display:block}
+.ground:fullscreen{height:100vh;width:100vw;max-width:none;aspect-ratio:auto}
+.page{padding:24px 28px 30px;background-image:repeating-linear-gradient(#f6eedc 0 31px,#e6dac0 31px 32px);min-height:560px}
+.book.whole .page{border-top:1px dashed #c6b996}
+.page h2{font:800 24px/1.15 Heebo,sans-serif;margin:0 0 6px;color:#1f3a5f}
+.page h3{font:700 15px Heebo,sans-serif;margin:18px 0 8px;color:#5c5545}
+.page p{margin:0 0 10px}
+.fac{font-family:"Amatic SC",cursive;font-weight:700;font-size:22px;color:#c0603f;margin:0 0 2px!important}
+.hw{font-family:"Amatic SC",Heebo,cursive;font-weight:700}
+.q{font-size:clamp(27px,3.2vw,34px);line-height:1.12;color:#1f3a5f;border:none;border-bottom:2px dashed #b3a47d;background:transparent;width:100%;padding:6px 0;resize:none}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:500 15px Heebo,sans-serif;padding:8px 14px;min-height:44px;border-radius:10px;border:1.5px solid #3a4352;background:#fffaf0;color:#2a3343;cursor:pointer;text-decoration:none}
+.btn:hover{background:#fff1d0}
+.btn:focus-visible,.steps button:focus-visible,.chip:focus-visible,.gopt:focus-visible{outline:3px solid #c9962b;outline-offset:2px}
+.btn[aria-pressed=true]{background:#1f3a5f;color:#f6eedc;border-color:#1f3a5f}
+.btn.go{background:#1f3a5f;color:#f6eedc;border-color:#1f3a5f;font-weight:700}
+.btn svg{width:24px;height:24px;flex:none}
+.chip{font:500 14px Heebo,sans-serif;padding:6px 12px;min-height:38px;border-radius:999px;border:1.5px dashed #8d8166;background:transparent;color:#2a3343;cursor:pointer;text-align:start}
+.chip[aria-pressed=true]{border-style:solid;background:#efdca8;border-color:#c9962b}
+.chip small{color:#7b7260}
+.tool{flex-direction:column;gap:2px;min-width:62px;font-size:13px;padding:6px 8px}
+.note{font-size:14px;color:#6a6352}
+.honest{font-size:14px;background:#efe3c4;border-radius:8px;padding:8px 10px;margin:10px 0}
+.gopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.gopt{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;text-align:start;background:#fffaf0;border:1.5px solid #3a4352;border-radius:12px;padding:8px;cursor:pointer;color:#2a3343;font:15px Heebo,sans-serif}
+.gopt .th{width:96px;height:auto;display:block;border-radius:6px;max-height:150px;object-fit:cover}
+.gopt[aria-pressed=true]{border:2.5px solid #c9962b;background:#fff3d6}
+.gopt b{display:block;font-size:16px;color:#1f3a5f}
+.gopt span{font-size:13px;color:#6a6352;display:block}
+.stlist{list-style:none;margin:0;padding:0}
+.stlist li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dotted #c6b996}
+.stlist .n{font:700 14px Heebo;width:26px;height:26px;border-radius:50%;background:#1f3a5f;color:#f6eedc;display:grid;place-items:center;flex:none}
+.stlist .v{font-family:"Amatic SC",cursive;font-weight:700;font-size:24px;line-height:1;color:#1f3a5f;width:118px;flex:none}
+.stlist .off{opacity:.45;text-decoration:line-through}
+.ghost{background:transparent;border:none;color:#1f3a5f;text-decoration:underline;font:500 14px Heebo,sans-serif;cursor:pointer;padding:8px 2px;min-height:40px;text-align:start}
+.card{background:#fffaf0;border:1.5px solid #3a4352;border-radius:12px;padding:14px 16px;margin:8px 0 12px}
+.card .src{font-size:13px;color:#6a6352;margin-top:8px}
+.fl{list-style:none;margin:6px 0 0;padding:0;font-size:15px}
+.fl li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:7px 0;border-bottom:1px dotted #c6b996}
+.who{font:700 12px Heebo;color:#fff;border-radius:999px;padding:2px 8px;flex:none}
+.fl .w{flex:1 1 150px}
+.fl time{color:#6a6352;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.fl select{font:14px Heebo;padding:5px 6px;border-radius:8px;border:1.5px solid #8d8166;background:#fffaf0;color:#2a3343;min-height:36px}
+.share{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;cursor:pointer}
+.share input{width:18px;height:18px;accent-color:#2f8f83}
+.seg{display:inline-flex;border:1.5px solid #3a4352;border-radius:10px;overflow:hidden}
+.seg button{font:500 14px Heebo;padding:8px 12px;min-height:40px;border:none;background:#fffaf0;color:#2a3343;cursor:pointer}
+.seg button[aria-pressed=true]{background:#2f8f83;color:#fff}
+.word{font:16px Heebo,sans-serif;padding:9px 12px;border-radius:10px;border:1.5px solid #3a4352;background:#fffaf0;color:#2a3343;flex:1 1 160px}
+textarea.word{width:100%;min-height:60px;resize:vertical}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#5c5545;margin:4px 0 8px}
+.legend i{display:inline-block;width:26px;height:0;vertical-align:middle;margin-inline-end:6px}
+.conn{display:grid;gap:6px;background:#fffaf0;border-inline-start:4px solid #c0603f;border-radius:8px;padding:10px 12px;margin:8px 0}
+.conn.yes{border-inline-start-color:#2f8f83}
+.evo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 4px}
+.evo figure{margin:0;text-align:center}
+.evo svg{width:100%;height:auto;background:#f6eedc;border:1px solid #d6c8a6;border-radius:6px;display:block}
+.evo figcaption{font-size:13px;color:#5c5545;margin-top:4px}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}
+.lbl{display:block;margin:10px 0 4px;font-weight:600}
+.pad{position:fixed;inset:0;background:rgba(15,29,51,.55);display:grid;place-items:center;z-index:9;padding:16px}
+.pad>div{background:#f6eedc;border-radius:12px;padding:14px;width:min(380px,100%);color:#2a3343}
+.pad canvas{width:100%;aspect-ratio:1;background:#fffaf0;border:1.5px solid #3a4352;border-radius:8px;touch-action:none;display:block}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:240px;overflow:auto;background:#fffaf0;border-radius:8px;padding:10px}
+.fr.mine{cursor:grab;touch-action:none}
+.fr.pick{cursor:pointer}
+.trail{font-size:13px;color:#5c5545;border-bottom:1px dashed #c6b996;padding-bottom:6px;margin:0 0 12px!important}
+.stlist .dot{width:13px;height:13px;border-radius:50%;border:2.4px solid #1f3a5f;flex:none}
+.stlist .dot.off{border-color:#999}
+.tech{margin-top:16px;border-top:1px dashed #c6b996;padding-top:8px}
+.tech summary{cursor:pointer;font-weight:600;color:#5c5545;min-height:40px}
+details summary.ghost{display:inline-block}
+.sign{cursor:pointer}
+.about{padding-block:8px 40px}
+.about details{border-top:1px solid var(--edge);padding:12px 0}
+.about summary{font-weight:700;font-size:18px;cursor:pointer;min-height:40px}
+.about .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;margin-top:10px}
+.about h4{margin:8px 0 4px;font-size:16px}
+.about ul{margin:0;padding-inline-start:20px;color:var(--muted)}
+.about li{margin:3px 0}
+@media(max-width:880px){.book{grid-template-columns:minmax(0,1fr)}.book::after{display:none}.ground{position:relative;height:auto;aspect-ratio:420/800}.page{min-height:0}.about .cols,.cols2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.page{padding:18px 16px 24px}.ground{padding:4px}.evo{gap:6px}}
+</style>
+</head>
+<body>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="pen"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+<filter id="wc" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="26"/><feGaussianBlur stdDeviation="2.5"/></filter>
+<symbol id="i-tree" viewBox="0 0 40 40"><path d="M20 36V20M20 26l-6-5M20 23l5-4"/><path d="M20 4c-8 0-12 6-11 11 1 5 6 7 11 6 5 1 10-1 11-6 1-5-3-11-11-11z"/></symbol>
+<symbol id="i-bench" viewBox="0 0 40 40"><path d="M5 18h30M5 23h30M8 23v10M32 23v10M8 18v-6M32 18v-6M6 12h28"/></symbol>
+<symbol id="i-sound" viewBox="0 0 40 40"><path d="M7 16v8h6l8 6V10l-8 6z"/><path d="M26 15c2 3 2 7 0 10M30 11c4 5 4 13 0 18"/></symbol>
+<symbol id="i-smell" viewBox="0 0 40 40"><path d="M12 34c-4-5 4-8 0-13s4-8 0-13M20 34c-4-5 4-8 0-13s4-8 0-13M28 34c-4-5 4-8 0-13s4-8 0-13"/></symbol>
+<symbol id="i-person" viewBox="0 0 40 40"><circle cx="20" cy="9" r="5"/><path d="M20 14v12M12 20h16M20 26l-6 10M20 26l6 10"/></symbol>
+<symbol id="i-sign" viewBox="0 0 40 40"><path d="M20 36V6M20 8h12l4 5-4 5H20M20 20H9l-4 4 4 4h11"/></symbol>
+<symbol id="i-spark" viewBox="0 0 40 40"><path d="M20 4v9M20 27v9M4 20h9M27 20h9M9 9l6 6M25 25l6 6M31 9l-6 6M15 25l-6 6"/></symbol>
+<symbol id="i-camera" viewBox="0 0 40 40"><rect x="5" y="12" width="30" height="21" rx="3"/><circle cx="20" cy="22" r="6"/><path d="M13 12l3-5h8l3 5"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 40 40"><path d="M8 32l3-9L27 7l6 6-16 16zM11 23l6 6M24 10l6 6"/></symbol>
+<symbol id="i-aha" viewBox="0 0 64 44"><ellipse cx="32" cy="22" rx="17" ry="15" fill="#e7b544" opacity=".45" filter="url(#wc)"/><g fill="#9fc4bb" opacity=".55"><path d="M24 21C17 11 8 11 3 15C8 16 11 18 12 20C7 20 4 23 3 26C8 25 11 25 13 26C10 27 8 29 8 32C13 30 18 28 24 26Z"/><path d="M40 21 C47 11 56 11 61 15 C56 16 53 18 52 20 C57 20 60 23 61 26 C56 25 53 25 51 26 C54 27 56 29 56 32 C51 30 46 28 40 26 Z"/></g><g fill="none" stroke="#1b2f4a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" filter="url(#pen)"><path d="M24 21C17 11 8 11 3 15C8 16 11 18 12 20C7 20 4 23 3 26C8 25 11 25 13 26C10 27 8 29 8 32C13 30 18 28 24 26"/><path d="M40 21 C47 11 56 11 61 15 C56 16 53 18 52 20 C57 20 60 23 61 26 C56 25 53 25 51 26 C54 27 56 29 56 32 C51 30 46 28 40 26 "/><path d="M12 20l9 3M13 26l9 0"/><path d="M52 20l-9 3M51 26l-9 0"/><path d="M26 27C21 22 22 11 32 10C42 11 43 22 38 27L37 32H27Z" fill="#fbf3df"/><path d="M28 35h8M29 38h6M29 25l3-5 3 5"/></g><g stroke="#e7a23a" stroke-width="1.6" stroke-linecap="round"><path d="M32 3v3M22 6l2 2M42 6l-2 2"/></g></symbol>
+<symbol id="i-voice" viewBox="0 0 40 40"><path d="M4 20h4M10 14v12M16 8v24M22 13v14M28 17v6M34 19v2"/></symbol>
+<symbol id="i-word" viewBox="0 0 40 40"><path d="M8 30c6-2 10-8 12-14 1-4 5-9 12-10-1 7-6 11-10 12-6 2-12 6-14 12zM6 34h28"/></symbol>
+</defs></svg>
+
+<header class="band"><div class="wrap">
+<div class="top"><h1>ילקוט שוטטות</h1><p class="motto">הכוונה מציירת את הקרקע. השוטטות ממלאת אותה. מתוך הליקוט מתגלה הפלואו.</p><span class="demo">אב־טיפוס 4 · נתוני הדגמה</span></div>
+<ol class="steps" id="steps"></ol>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="book" id="book">
+<div class="ground" id="groundBox"><svg id="g" viewBox="0 0 420 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="איור הקרקע ועליו התחנות והפירות"></svg></div>
+<div class="page" id="page"></div>
+</div>
+</div></main>
+
+<section class="band about"><div class="wrap">
+<details><summary>מה השתנה בגרסה 4, מה עובד, מה מדומה ומה חסר</summary>
+<div class="cols">
+<div><h4>מה השתנה בגרסה 4</h4><ul><li>בסיסים מאוירים הם עכשיו הקרקעות: רשת שבילים ושביל אל בית הקפה לכוונה על מה שמחבר בין אנשים, ספסל ושביל לכוונה על הסיפורים, ואבנים ושביל לכוונת ההקשבה. ההליכה עם התרמיל היא כריכת הפנקס.</li><li>הסמלים המהירים הם אלמנטים מאוירים: עץ, ספסל, מפגש, שיחה, אנשים, בית קפה, סימן, רעיון, אופניים, ילד, מבוגר, דוכן, קול, ריח והפתעה.</li><li>אין עוד שלטים מלבניים: כל הזמנה היא כתב יד על כתם צבע, וחוט מנוקד יורד ממנה אל סימן קטן על השביל (אבן, עלה, בד קשור, חץ גיר, עקבות). סל הפירות פותח את החגיגה.</li></ul><h4>מה השתנה בגרסה 3</h4><ul><li>כוונה בלי קרקע מוכנה נפתחת על דף פתוח, עם סימון ברור שזו הדגמה. היא לא מקבלת בשקט את הקרקע של כוונה אחרת.</li><li>התמרורים הם עכשיו הזמנות ונקודות אחיזה: בלי מספרים ובלי סדר. אפשר להניח הזמנה בצד, ולהניח פרי כגילוי חופשי שלא היה במפה.</li><li>בפלואו, הקשרים שאתם רואים באים קודם: נוגעים בשני פירות על הקרקע וכותבים מה מחבר ביניהם, וקשר יכול להפוך לתובנה. ההצעה של המערכת מקופלת בנפרד ומוצגת כרמז טכני.</li><li>רציפות: שורת "הפנקס עד עכשיו" בראש כל עמוד, ואותה קרקע לאורך הדרך בפלואו ובחגיגה.</li></ul></div>
+<div><h4>מה עובד באמת</h4><ul><li>ניסוח כוונה כשאלת "כיצד", מצב אישי וקבוצתי, בחירת קרקע, הנחת הזמנות בצד והוספת הזמנות.</li><li>שרבוט, תמונה מהמכשיר (נשארת במכשיר), מילה, רגע של אה אה! וסמלים.</li><li>גרירה, גילוי חופשי, בחירה מה להניח בסל, קשרים בנגיעה, תובנות ושאלות.</li><li>שמירה בדפדפן של המכשיר הזה, ושמירה לקובץ (JSON ותמונת SVG של הפלואו).</li></ul></div>
+<div><h4>מה עדיין מדומה</h4><ul><li>שלושת האיורים צוירו מראש להדגמה. אין יצירת קרקע מתוך כוונה, ובוודאי לא בבינה מלאכותית.</li><li>דנה ויוסי הם משתתפי הדגמה. אין סל משותף אמיתי, שרת או הרשאות.</li><li>הקלטה: נוצרת הקלטה מדומה, בלי מיקרופון.</li><li>ההצעה הטכנית לקשרים משווה רק מילים, סמלים והזמנות. היא לא מבינה משמעות.</li><li>ההזמנות ו"למה זה יכול להתאים" נבחרו ונוסחו ביד על ידי Claude.</li></ul></div>
+<div><h4>מה דורש פיתוח</h4><ul><li>משפחת איורי קרקע בשפה הגרפית שלך: מרחבים, שבילים, צמתים, שורשים, גבולות, מפגשים ופתחים, שאפשר להרכיב מהם קרקע.</li><li>מנוע שמציע הזמנות מכל הספרייה, כולל תרגולים, ומסביר למה.</li><li>סל קבוצתי אמיתי: שרת קטן, קוד הזמנה, כללי בעלות, צפייה ומחיקה.</li><li>הקלטה אמיתית ושמירת תמונות וקול לאורך זמן במכשיר.</li></ul></div>
+</div>
+</details>
+</div></section>
+
+<input type="file" id="photo" accept="image/*" capture="environment" hidden>
+
+<script>
+{
+const NAVY='#1f3a5f',MUS='#c9962b',TUR='#2f8f83',TER='#c0603f',PEN='#2f3a4a',SITE='https://ecosystemicflaneur.com/';
+/* Library records: name, invitation and credit copied from the site's library as they are. "why" is Claude's wording for this demo. */
+const LIB={
+ 'where-people-stop':{verb:'לעצור ולהבחין',name:'איפה אנשים עוצרים',where:'ארגז הכלים · תרגול · כ־20 דקות',href:'library/toolbox/#t-where-people-stop',credit:'בהשראת ויליאם ה׳ וייט',text:'בחרו כיכר, גינה או רחבה. במשך עשרים דקות סמנו על דף איפה אנשים עוצרים, יושבים, נשענים או מדברים, ואיפה הם רק עוברים. מה מזמין אותם להישאר?',why:'מפגשים בין אנשים קורים במקומות שמזמינים להישאר. התרגול מראה איפה הם.'},
+ 'traces-gehl':{verb:'להתבונן',name:'לחפש עקבות של חיים',where:'ארגז הכלים · תרגול · כ־10 דקות',href:'library/toolbox/#t-traces-gehl',credit:'בהשראת יאן גהל וביריגיטה סוורה',text:'חפשו סימנים של מה שקרה כאן כשאיש לא הסתכל: שביל דשא רמוס, כיסא שהוזז, בדלים ליד ספסל, צעצוע שנשכח. מה הם מספרים על החיים של המקום?',why:'עקבות הם סיפורים קטנים שנשארו במקום, גם כשאיש לא מספר אותם.'},
+ 'go-along':{verb:'להקשיב',name:'ראיון בהליכה',where:'ארגז הכלים · תרגול · כ־30 דקות',href:'library/toolbox/#t-go-along',credit:'מבוסס על ה־go-along של מרגרטה קוזנבך',text:'לכו עם מישהו שמכיר את המקום, ובקשו ממנו להוביל במסלול הרגיל שלו. אל תכינו הרבה שאלות. שאלו מה הוא רואה, מה השתנה כאן, איפה הוא עוצר ולמה. הקשיבו גם למה שהצעדים שלו מספרים.',why:'מי שגר כאן יודע מה מחבר ומה השתנה. ההליכה איתו מראה את זה מבפנים.'},
+ 'patterns':{verb:'לזהות דפוסים',name:'עדשה: דפוסים',where:'עדשה מתוך המסע האישי',href:'journey/',credit:'מתוך עדשות השוטטות של השיטה, ולב "המרחב הכאורדי". הד: "שפת תבניות" של כריסטופר אלכסנדר.',text:'במערכת חיה דברים מתחברים זה לזה. עדשה שמזמינה לשים לב לקשרים שמתגלים: איפה נוצר מפגש, מה מוביל למה, מה מתחיל לצמוח.',why:'הכוונה שואלת על קשרים, והעדשה הזו מזמינה בדיוק לשים לב אליהם.'},
+ 'who-is-missing':{verb:'לשאול',name:'מי לא נמצא כאן?',where:'ארגז הכלים · תרגול · כ־45 דקות',href:'library/toolbox/#t-who-is-missing',credit:'בהשראת "פרובוקציות להולכי רגל" של בלייק מוריס ומורג רוז',text:'צאו לשוטט עם חבר או חברה שנעים אחרת מכם. סמנו בדרך מה מאפשר גישה ומה חוסם: מדרגות, מדרכה שבורה, צל, ספסל. ואז שאלו: מי לא נמצא כאן, ולמה?',why:'מה שמחבר חלק מהאנשים יכול להשאיר אחרים בחוץ.'},
+ 'triads':{verb:'לשוחח ולשתף',name:'משולשי מספר, מראיין ועד',where:'כלים השתתפותיים · כלי · 45 עד 60 דקות',href:'library/participatory/#t-triads',credit:'מבנה מוכר בתרגול Art of Hosting ובחקר מוקיר.',text:'שלושה אנשים ושלושה תפקידים: אחד מספר, אחד שואל ואחד מקשיב לכל מה שנאמר בין השורות. אחרי שלושה סבבים כל אחד היה בכל תפקיד.',why:'בספרייה הכלי נפתח בשאלה "ספרו על רגע שבו הרגשתם שייכים למקום הזה".'},
+ 'passerby-life':{verb:'לדמיין',name:'חיים של עובר אורח',where:'ארגז הכלים · תרגול · כ־10 דקות',href:'library/toolbox/#t-passerby-life',credit:'בהשראת וירג׳יניה וולף',text:'בחרו עובר אורח אחד, ולרגע היכנסו בדמיון לחיים שלו: לאן הוא הולך, ממה הוא בא, מה מחכה לו בבית. אחר כך שחררו אותו, וחזרו לעצמכם.',why:'כל עובר אורח נושא סיפור שאנחנו חולפים על פניו בלי לראות.'},
+ 'resident-walk':{verb:'ללכת עם תושבים',name:'הליכה שמובילים תושבים',where:'ארגז הכלים · תרגול · כ־40 דקות',href:'library/toolbox/#t-resident-walk',credit:'בהשראת Jane\'s Walk, הליכות שכונתיות לזכרה של ג׳יין ג׳ייקובס',text:'בקשו מתושב או מתושבת להוביל הליכה קצרה בשכונה שלהם ולספר על המקומות שחשובים להם. ההולכים שואלים ומוסיפים סיפורים משלהם. המסלול נקבע לפי הסיפורים, לא לפי האתרים.',why:'המסלול נקבע לפי הסיפורים של מי שחי במקום.'},
+ 'memory-map':{verb:'לצייר מהזיכרון',name:'מפת זיכרון',where:'ארגז הכלים · תרגול · כ־15 דקות',href:'library/toolbox/#t-memory-map',credit:'בהשראת קווין לינץ\'',text:'אחרי השוטטות, ציירו את המקום מן הזיכרון, בלי להציץ במפה: שבילים, קצוות, אזורים, צמתים, סימני דרך. שימו לב מה נכנס ומה נעלם.',why:'מה שנכנס למפה מהזיכרון ומה שנעלם ממנה מספרים איזה סיפור המקום השאיר בנו.'},
+ 'soundwalk':{verb:'להקשיב לצלילים',name:'הליכת צלילים',where:'ארגז הכלים · תרגול · כ־20 דקות',href:'library/toolbox/#t-soundwalk',credit:'בהשראת הליכות הצלילים של הילדגרד וסטרקמפ',text:'לכו בשקט והקשיבו בלבד. שימו לב לצליל הרקע שתמיד נמצא כאן, לצלילים שקוראים לתשומת לב, ולצליל אחד שרק המקום הזה משמיע. עצרו בכל פעם שאתם שומעים משהו חדש.',why:'הקולות של המקום מספרים מי נמצא בו גם כשלא רואים.'},
+ 'field-notes':{verb:'לכתוב',name:'יומן שדה בשלוש שורות',where:'ארגז הכלים · תרגול · כ־5 דקות',href:'library/toolbox/#t-field-notes',credit:'מבוסס על יומן השדה של המחקר האתנוגרפי',text:'כתבו שלוש שורות: מה ראיתי, מה הרגשתי, ולמה זה קשור מעבר לי.',why:'שלוש שורות שעוזרות לאסוף את הדרך לפני שהיא נשכחת.'}
+};
+const INTENTS=[
+ {q:'כיצד נגלה מה מחבר בין האנשים בשכונה?',grounds:['net','cafe'],st:['where-people-stop','traces-gehl','go-along','patterns','who-is-missing','triads'],extra:['resident-walk','soundwalk','field-notes'],demo:'conn'},
+ {q:'כיצד נגלה אילו סיפורים מסתתרים במקום המוכר?',grounds:['bench','roots'],st:['traces-gehl','passerby-life','resident-walk','go-along','memory-map','triads'],extra:['field-notes','soundwalk','who-is-missing'],demo:'stories'},
+ {q:'כיצד נקשיב למה שמבקש להתעורר כאן?',grounds:['cairn'],st:[],extra:['soundwalk','field-notes','patterns','go-along','who-is-missing']},
+ {q:'כיצד נגלה כוחות מקומיים שלא הכרנו?'}];
+const PEOPLE={me:{n:'אני',c:NAVY},dana:{n:'דנה',c:TUR},yossi:{n:'יוסי',c:TER}};
+const STAMPS=[['tree','עץ',1],['bench','ספסל',1],['meet','מפגש',1],['talk','שיחה',1],['walkers','אנשים',1],['cafe','בית קפה',1],['sign','סימן',1],['idea','רעיון',1],['bike','אופניים',1],['child','ילד',1],['elder','מבוגר',1],['vendor','דוכן',1],['sound','קול',1],['smell','ריח',1],['spark','הפתעה',1]];
+const ELEM={tree:1,bench:1,meet:1,talk:1,walkers:1,cafe:1,sign:1,idea:1,bike:1,child:1,elder:1,vendor:1,sound:1,smell:1,spark:1};
+const MK=['stone','leaf','cloth','arrow','steps'];
+const VNOTE=1;const KIND={photo:'צילום',sketch:'שרבוט',word:'מילה',aha:'אה אה!',voice:'הקלטה',icon:'סמל'};
+const CELEB=['על מה אנחנו אסירי תודה?','מה היה מאתגר?','מה גילינו שלא ציפינו לו?','מה הצעד הראשון הבא?'];
+const STEPS=['כוונה','קרקע','ליקוט','פלואו','חגיגה'];
+const DEMO={
+ conn:[
+ {id:'f1',who:'me',k:'photo',sample:'shop',w:'הספסל ליד המכולת',st:'where-people-stop',t:'17:05',sh:true},
+ {id:'f2',who:'me',k:'icon',ic:'bench',w:'ספסל',st:'where-people-stop',t:'17:07',sh:false},
+ {id:'f3',who:'me',k:'word',w:'עציצים משותפים בחדר המדרגות',st:'traces-gehl',t:'17:16',sh:true},
+ {id:'f4',who:'me',k:'aha',w:'כולם עוצרים אצל המוכר',st:'go-along',t:'17:31',sh:false},
+ {id:'d1',who:'dana',k:'word',w:'המוכר מכיר את כולם בשם',st:'go-along',t:'17:28',sh:true},
+ {id:'d2',who:'dana',k:'icon',ic:'meet',w:'מפגש',st:'where-people-stop',t:'17:09',sh:true},
+ {id:'d3',who:'dana',k:'voice',w:'ילדים בגינה',st:'patterns',t:'17:40',sh:true},
+ {id:'y1',who:'yossi',k:'photo',sample:'board',w:'לוח מודעות בכניסה',st:'traces-gehl',t:'17:18',sh:true},
+ {id:'y2',who:'yossi',k:'icon',ic:'walkers',w:'אנשים',st:'who-is-missing',t:'17:52',sh:true}],
+ stories:[
+ {id:'s1',who:'me',k:'photo',sample:'door',w:'דלת ישנה עם שם',st:'traces-gehl',t:'10:05',sh:true},
+ {id:'s2',who:'me',k:'word',w:'אישה עם סל מהשוק',st:'passerby-life',t:'10:14',sh:false},
+ {id:'s3',who:'me',k:'aha',w:'פעם היה כאן קולנוע',st:'resident-walk',t:'10:32',sh:true},
+ {id:'s4',who:'dana',k:'voice',w:'סיפור על הקולנוע',st:'go-along',t:'10:40',sh:true},
+ {id:'s5',who:'yossi',k:'sketch',w:'המפה מהזיכרון',st:'memory-map',t:'11:02',sh:true},
+ {id:'s6',who:'yossi',k:'icon',ic:'sign',w:'סימן',st:'traces-gehl',t:'10:08',sh:true}]};
+function fresh(i){const I=INTENTS[i];return{ik:i,step:2,mode:'group',view:'mine',intent:I.q,ground:I.grounds[0],st:I.st.map(id=>({id,skip:false})),sel:I.st[0]||null,place:I.st[0]||'free',pick:null,
+ fruits:(DEMO[I.demo]||[]).map(f=>Object.assign({demo:1},f)),conn:{},mine:[],fac:null,notes:i===0?[{id:'n1',k:'q',w:'מי עוד עוצר אצל המוכר?',who:'me'}]:[],end:{found:'',made:'',c:['','','','']}};}
+function startCustom(){const k={mode:S.mode,intent:S.intent,step:S.step};S=fresh(0);Object.assign(S,{ik:-1,mode:k.mode,intent:k.intent,step:k.step,ground:'blank',st:[],sel:null,place:'free',fruits:[],notes:[]});}
+const KEY='yalkut-proto-v5';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh(0);}catch(e){S=fresh(0);}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const now=()=>new Date().toTimeString().slice(0,5);
+const $=id=>document.getElementById(id);
+const L=id=>LIB[id];
+const active=()=>S.st.filter(s=>!s.skip);
+const intentDef=()=>INTENTS.find(x=>x.q===S.intent&&x.grounds);
+const ico=id=>`<svg fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-${id}"/></svg>`;
+let MSG='',DL=null,SMP=null,DIC=null,FAC={busy:false,err:''};
+try{window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{DL=d;}).catch(()=>{});}catch(e){}
+try{window.claude&&window.claude.use&&window.claude.use('sample').then(d=>{SMP=d;if(d&&S.step===3)render();}).catch(()=>{});}catch(e){}
+try{window.claude&&window.claude.use&&window.claude.use('dictation').then(d=>{DIC=d;if(d&&S.step===2)render();}).catch(()=>{});}catch(e){}
+
+/* ---------- three grounds, drawn ahead of time for the demo ---------- */
+const house=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0h44v-34l-22-18-22 18z" fill="${f}" fill-opacity=".4"/><path d="M0 0h44v-34l-22-18-22 18zM8-22h9v9H8zM27-22h9v9h-9zM18 0v-13h8V0"/></g>`;
+const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0v-26M0-14l-7-6M0-18l6-5"/><path d="M0-62c-14 0-22 10-20 20 2 9 10 12 20 10 9 2 18-2 20-10 2-10-6-20-20-20z" fill="${TUR}" fill-opacity=".25"/></g>`;
+const person=(x,y)=>`<g transform="translate(${x} ${y})"><circle cy="-22" r="4.5"/><path d="M0-17v11M-6-12h12M0-6l-5 9M0-6l5 9"/></g>`;
+const bench=(x,y)=>`<path d="M${x-16} ${y}h32M${x-12} ${y}v8M${x+12} ${y}v8M${x-16} ${y-6}h32"/>`;
+const PATHD='M210 790C90 750 70 690 160 650S350 570 300 495 70 430 115 350 340 270 300 200 170 120 210 74';
+const G={
+ path:{name:'שביל שכונתי',fit:'דרך אחת מהבית אל הגינה שבסוף הרחוב. מתאים כשמחפשים את מה שקורה לאורך הדרך.',
+  scene:()=>`<g filter="url(#wc)" opacity=".5"><ellipse cx="300" cy="110" rx="140" ry="80" fill="${MUS}" opacity=".55"/><ellipse cx="90" cy="420" rx="110" ry="90" fill="${TUR}" opacity=".45"/><ellipse cx="350" cy="560" rx="95" ry="70" fill="${TER}" opacity=".35"/><ellipse cx="160" cy="740" rx="150" ry="60" fill="${TUR}" opacity=".3"/></g>
+  <g filter="url(#pen)" fill="none" stroke="${PEN}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${PATHD}" stroke-width="30" stroke="#efe2c2" opacity=".9"/><path d="${PATHD}" stroke-dasharray="2 9" stroke-width="2"/>
+  ${house(18,250,1,'#e9d7a9')}${house(345,300,.9,'#e8c4b2')}${house(330,660,1,'#e9d7a9')}${house(24,600,.85,'#cfe0d8')}${house(360,430,.8,'#cfe0d8')}
+  ${tree(80,170,1)}${tree(370,210,.8)}${tree(40,520,.9)}${tree(390,770,.9)}${tree(250,420,.7)}
+  <g transform="translate(210 74)"><circle r="48" stroke-dasharray="3 6"/>${bench(0,20)}</g>${person(186,58)}${person(232,58)}${person(210,40)}${person(140,700)}${person(372,520)}</g>
+  <text x="210" y="16" text-anchor="middle" class="hw" font-size="20" fill="#8a7e66">הגינה בסוף הרחוב</text>`,
+  anchors:()=>{const pl=pathEl(PATHD),len=pl.getTotalLength();return [0,1,2,3,4,5,6,7].map(i=>{const p=pl.getPointAtLength(len*(i+.55)/8.25);return{x:p.x,y:p.y,s:i%2?1:-1};});}},
+ web:{name:'רשת מפגשים',fit:'הבתים מסביב, ושבילים שנפגשים בלב השכונה. מתאים כשמחפשים מה מחבר בין אנשים.',
+  scene:()=>{const H=[0,1,2,3,4,5,6,7].map(k=>{const a=(90+k*45)*Math.PI/180;return{x:Math.max(30,Math.min(390,210+178*Math.cos(a))),y:Math.max(70,Math.min(770,410+330*Math.sin(a)))};});
+   return `<g filter="url(#wc)" opacity=".5"><ellipse cx="210" cy="410" rx="150" ry="130" fill="${MUS}" opacity=".6"/><ellipse cx="80" cy="200" rx="90" ry="80" fill="${TUR}" opacity=".4"/><ellipse cx="350" cy="640" rx="90" ry="80" fill="${TER}" opacity=".35"/><ellipse cx="330" cy="170" rx="80" ry="60" fill="${TUR}" opacity=".3"/></g>
+   <g filter="url(#pen)" fill="none" stroke="${PEN}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+   ${H.map((h,k)=>`<path d="M${h.x.toFixed(0)} ${h.y.toFixed(0)}Q${((h.x+210)/2+(k%2?24:-24)).toFixed(0)} ${((h.y+410)/2).toFixed(0)} 210 410" stroke-width="18" stroke="#efe2c2" opacity=".9"/><path d="M${h.x.toFixed(0)} ${h.y.toFixed(0)}Q${((h.x+210)/2+(k%2?24:-24)).toFixed(0)} ${((h.y+410)/2).toFixed(0)} 210 410" stroke-dasharray="2 8" stroke-width="1.8"/>`).join('')}
+   ${H.map((h,k)=>house(h.x-20,h.y+14,.8,['#e9d7a9','#e8c4b2','#cfe0d8'][k%3])).join('')}
+   <circle cx="210" cy="410" r="56" stroke-dasharray="3 6" fill="#f6eedc"/>${tree(210,420,1.1)}${bench(176,452)}${bench(244,452)}${person(160,410)}${person(262,412)}</g>
+   <text x="210" y="488" text-anchor="middle" class="hw" font-size="20" fill="#8a7e66">לב השכונה</text>`;},
+  anchors:()=>[90,135,180,225,270,315,0,45].map(d=>{const a=d*Math.PI/180;return{x:210+112*Math.cos(a),y:410+206*Math.sin(a),s:Math.cos(a)>.1?1:Math.cos(a)<-.1?-1:(d===90?1:-1)};})},
+ roots:{name:'שורשים וסיפורים',fit:'המקום המוכר למעלה, ומה שמתחתיו: שורשים, חפצים וזיכרונות. מתאים כשמחפשים סיפורים נסתרים.',
+  scene:()=>`<g filter="url(#wc)" opacity=".5"><ellipse cx="210" cy="120" rx="130" ry="90" fill="${TUR}" opacity=".5"/><rect x="0" y="336" width="420" height="470" fill="${TER}" opacity=".22"/><ellipse cx="120" cy="560" rx="120" ry="90" fill="${MUS}" opacity=".35"/><ellipse cx="320" cy="700" rx="110" ry="80" fill="${MUS}" opacity=".3"/></g>
+  <g filter="url(#pen)" fill="none" stroke="${PEN}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 336C60 330 120 342 180 334S300 330 420 338" stroke-width="2.8"/><path d="M198 336V200M222 336V200M198 250l-26-24M222 236l24-22"/>
+  <path d="M210 40c-56 0-96 34-90 74-30 18-24 66 18 74 22 26 84 28 108 4 44 0 64-50 40-80 6-44-30-72-76-72z" fill="${TUR}" fill-opacity=".18"/>
+  ${house(318,336,1.1,'#e8c4b2')}${bench(80,326)}${person(120,334)}${tree(380,336,.7)}
+  <g stroke-width="2"><path d="M204 336C190 380 150 400 150 430M216 336C240 390 290 430 290 480M204 340C150 420 110 500 110 570M214 340C270 450 300 560 300 620M210 340C200 500 190 640 190 720"/><path d="M150 430c-20 10-40 6-56 20M290 480c20 14 40 10 60 26M110 570c-16 20-30 24-48 30M300 620c20 20 40 22 56 40M190 720c-24 10-40 30-60 34" opacity=".7"/></g>
+  <g stroke-width="2"><circle cx="346" cy="548" r="7"/><path d="M353 548h22M369 548v7M375 548v5"/><rect x="48" y="650" width="34" height="24" rx="2"/><path d="M48 650l17 13 17-13"/><rect x="318" y="742" width="36" height="30"/><rect x="324" y="748" width="24" height="18"/><ellipse cx="250" cy="760" rx="14" ry="8"/><ellipse cx="80" cy="470" rx="10" ry="6"/></g></g>
+  <text x="70" y="30" text-anchor="end" class="hw" font-size="20" fill="#8a7e66">המקום המוכר</text><text x="408" y="362" text-anchor="start" class="hw" font-size="20" fill="#8a7e66">מה שמתחת</text>`,
+  anchors:()=>[{x:96,y:318,s:-1},{x:300,y:200,s:1},{x:150,y:430,s:-1},{x:290,y:480,s:1},{x:110,y:570,s:-1},{x:300,y:620,s:1},{x:190,y:720,s:-1},{x:110,y:200,s:-1}]}
+};
+const IMG=(k)=>`<image href="img/ground-${k}.jpg" width="600" height="400" preserveAspectRatio="xMidYMid slice"/>`;
+G.net={land:1,name:'רשת שבילים',by:'tm',fit:'שבילים שנפגשים בצמתים, בין כתמי צבע. מתאים כשמחפשים מה מחבר בין אנשים ומקומות.',scene:()=>IMG('net'),
+ anchors:()=>[{x:92,y:262,s:-1},{x:130,y:140,s:1},{x:395,y:105,s:-1},{x:548,y:190,s:-1},{x:465,y:252,s:1},{x:250,y:322,s:1},{x:148,y:305,s:-1},{x:300,y:205,s:1}],
+ free:[[330,215],[390,335],[60,370],[545,350],[235,65],[560,70]],notes:[[255,190],[515,330],[360,372]]};
+G.cafe={land:1,name:'שביל אל בית הקפה',by:'tm',fit:'דרך מתפתלת מהשטח הפתוח אל העיר ובית הקפה. מתאים כשהולכים לאורך דרך ופוגשים אנשים.',scene:()=>IMG('cafe'),
+ anchors:()=>[{x:80,y:355,s:1},{x:200,y:318,s:-1},{x:330,y:296,s:1},{x:460,y:272,s:-1},{x:560,y:215,s:-1},{x:470,y:142,s:-1},{x:420,y:118,s:1},{x:150,y:222,s:1}],
+ free:[[265,205],[355,190],[115,265],[520,362],[300,372],[205,125]],notes:[[300,205],[205,262],[385,362]]};
+G.bench={land:1,name:'ספסל ושביל',by:'tm',fit:'עץ, ספסל ושביל שמוביל אל העיר הרחוקה. מתאים כשעוצרים להתבונן ולהקשיב לסיפורים של המקום.',scene:()=>IMG('bench'),
+ anchors:()=>[{x:150,y:360,s:1},{x:300,y:335,s:-1},{x:470,y:310,s:1},{x:560,y:250,s:-1},{x:480,y:182,s:-1},{x:420,y:150,s:1},{x:85,y:272,s:1},{x:255,y:222,s:1}],
+ free:[[305,250],[205,180],[385,252],[330,150],[560,370],[125,205]],notes:[[335,232],[220,285],[150,150]]};
+G.cairn={land:1,name:'אבנים ושביל',by:'tm',fit:'ערימת אבנים בשקט, ושביל שנפתח אל האופק. מתאים כשעוצרים להקשיב למה שמבקש להתעורר.',scene:()=>IMG('cairn'),
+ anchors:()=>[{x:240,y:332,s:1},{x:335,y:282,s:-1},{x:430,y:226,s:1},{x:540,y:182,s:-1},{x:480,y:120,s:-1},{x:130,y:150,s:1},{x:520,y:332,s:-1},{x:400,y:340,s:1}],
+ free:[[420,300],[300,180],[560,282],[205,245],[380,372],[255,100]],notes:[[350,150],[250,200],[460,330]]};
+G.blank={name:'דף פתוח',fit:'בלי קרקע מוכנה: דף ריק שעליו מניחים הזמנות, פירות וגילויים.',
+ scene:()=>`<g filter="url(#wc)" opacity=".35"><ellipse cx="210" cy="420" rx="170" ry="300" fill="${MUS}" opacity=".3"/></g><text x="210" y="56" text-anchor="middle" class="hw" font-size="26" fill="#8a7e66">דף פתוח</text><text x="210" y="80" text-anchor="middle" font-family="Heebo" font-size="13" fill="#8a7e66">לכוונה הזו עוד לא הוכנה קרקע</text>`,
+ anchors:()=>[{x:120,y:220,s:-1},{x:300,y:270,s:1},{x:110,y:390,s:-1},{x:310,y:440,s:1},{x:120,y:570,s:-1},{x:300,y:620,s:1},{x:200,y:730,s:-1},{x:230,y:170,s:1}]};
+const PATHS={};
+function pathEl(d){if(PATHS[d])return PATHS[d];const ns='http://www.w3.org/2000/svg',h=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');h.setAttribute('width',0);h.setAttribute('height',0);h.style.position='absolute';p.setAttribute('d',d);h.appendChild(p);document.body.appendChild(h);return PATHS[d]=p;}
+function anchorMap(gid){const A=G[gid].anchors(),m={};S.st.forEach((s,i)=>{const a=A[i%A.length];m[s.id]=Object.assign({i},a);});return m;}
+
+/* ---------- drawing ---------- */
+function signSvg(s,p){
+ const lib=L(s.id),w=Math.max(80,lib.verb.length*10+26),px=p.x+p.s*16;
+ let bx=p.s>0?px:px-w;bx=Math.max(6,Math.min(VB(S.ground)[0]-6-w,bx));
+ return `<g class="sign" tabindex="0" data-st="${s.id}" opacity="${s.skip?.3:1}" role="button" aria-label="הזמנה: ${esc(lib.verb)}${s.skip?' (הונחה בצד)':''}">
+ <ellipse cx="${bx+w/2}" cy="${p.y-45}" rx="${w/2+10}" ry="${S.sel===s.id&&S.step===1?24:19}" fill="${S.sel===s.id&&S.step===1?TER:MUS}" opacity="${S.sel===s.id&&S.step===1?.5:.38}" filter="url(#wc)"/>
+ <path d="M${p.x} ${p.y-6}C${p.x+p.s*4} ${p.y-16} ${bx+w/2-p.s*8} ${p.y-20} ${bx+w/2} ${p.y-28}" fill="none" stroke="${PEN}" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round" filter="url(#pen)"/>
+ <text x="${bx+w/2}" y="${p.y-37}" text-anchor="middle" class="hw" font-size="25" fill="${NAVY}" stroke="#f8efd9" stroke-width="4" paint-order="stroke">${esc(lib.verb)}</text>
+ <image href="img/mk-${MK[Math.max(0,S.st.indexOf(s))%MK.length]}.png" x="${p.x-20}" y="${p.y-15}" width="40" height="30" preserveAspectRatio="xMidYMid meet" opacity="${s.skip?.4:1}"/><circle cx="${p.x}" cy="${p.y}" r="14" fill="transparent"/>
+ ${s.skip?`<text x="${bx+w/2}" y="${p.y-70}" text-anchor="middle" font-family="Heebo" font-size="11" fill="${TER}">הונחה בצד</text>`:''}</g>`;
+}
+const tape=(x,y,r)=>`<rect x="${x}" y="${y}" width="26" height="10" fill="${MUS}" opacity=".55" transform="rotate(${r} ${x+13} ${y+5})"/>`;
+function fruitSvg(f){
+ const w=esc(cut(f.w||'',20));let g='';
+ if(f.k==='photo'){
+  let inner;
+  if(f.img)inner=`<image href="${f.img}" x="-30" y="-36" width="60" height="52" preserveAspectRatio="xMidYMid slice"/>`;
+  else if(f.sample==='board')inner=`<rect x="-30" y="-36" width="60" height="52" fill="#d9c9a4"/><rect x="-20" y="-28" width="40" height="30" fill="#f6eedc" stroke="${PEN}"/><path d="M-14-20h12M-14-14h22M-14-8h16" stroke="${PEN}"/><rect x="2" y="-24" width="10" height="8" fill="${TER}" opacity=".6"/>`;
+  else if(f.sample==='door')inner=`<rect x="-30" y="-36" width="60" height="52" fill="#e2d2b4"/><path d="M-12 16v-40a12 12 0 0 1 24 0v40z" fill="#9fb9ae" stroke="${PEN}"/><rect x="-8" y="-12" width="16" height="6" fill="#f6eedc" stroke="${PEN}" stroke-width=".8"/><circle cx="7" cy="2" r="1.6" fill="${PEN}"/>`;
+  else inner=`<rect x="-30" y="-36" width="60" height="52" fill="#c8d8d1"/><path d="M-30 6h60" stroke="#77705f" stroke-width="2"/><path d="M-22-4h26M-20-4v10M2-4v10" stroke="${PEN}" stroke-width="2.2"/><rect x="8" y="-28" width="18" height="34" fill="#e8c4b2" stroke="${PEN}"/>`;
+  g=`<rect x="-36" y="-42" width="72" height="86" fill="#fffdf6" stroke="#b5a98d"/>${inner}${tape(-13,-48,-6)}<text y="34" text-anchor="middle" class="hw" font-size="15" fill="${PEN}">${w}</text>`;
+ }else if(f.k==='sketch'){
+  g=`<rect x="-36" y="-36" width="72" height="72" fill="#fffdf6" stroke="#b5a98d" transform="rotate(3)"/>${f.img?`<image href="${f.img}" x="-32" y="-32" width="64" height="64"/>`:`<path d="M-24 18C-26-6-6-26 20-24 22 2 4 18-24 18ZM-24 18 14-14M-14 8l18 2M-22-2l24-6" fill="none" stroke="${PEN}" stroke-width="2" filter="url(#pen)"/>`}${tape(-13,-42,4)}<text y="52" text-anchor="middle" class="hw" font-size="16" fill="${PEN}">${w}</text>`;
+ }else if(f.k==='voice'){
+  g=`<ellipse rx="44" ry="24" fill="#fffaf0" opacity=".85" filter="url(#wc)"/><circle cx="-24" cy="-2" r="6" fill="none" stroke="${TER}"/><circle cx="24" cy="-2" r="6" fill="none" stroke="${TER}"/><path d="M-14-2h4M-8-8v12M-2-12v20M4-6v8M10-3v2" stroke="${TER}" stroke-width="2.4" stroke-linecap="round"/><text y="36" text-anchor="middle" class="hw" font-size="16" fill="${PEN}">${w}</text>`;
+ }else if(f.k==='icon'&&ELEM[f.ic]){
+  g=`<ellipse rx="34" ry="28" fill="#fbf3df" opacity=".9"/><image href="img/el-${f.ic}.jpg" x="-34" y="-28" width="68" height="56" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:multiply"/>`;
+ }else if(f.k==='icon'){
+  g=`<circle r="23" fill="#ecd391" opacity=".8" filter="url(#pen)"/><circle r="23" fill="none" stroke="${PEN}" stroke-width="1.4" stroke-dasharray="3 3"/><use href="#i-${f.ic}" x="-15" y="-15" width="30" height="30" fill="none" stroke="${PEN}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+ }else{
+  const a=f.k==='aha',tw=Math.min(150,Math.max(64,w.length*7.6+20)),hx=tw/2;
+  g=`<ellipse rx="${hx+8}" ry="19" fill="${a?TER:'#fffaf0'}" opacity="${a?.32:.85}" filter="url(#wc)"/>${a?`<use href="#i-aha" x="-36" y="-66" width="72" height="50"/>`:''}<text y="5" text-anchor="middle" class="hw" font-size="20" fill="${NAVY}" stroke="#fbf3df" stroke-width="3" paint-order="stroke">${w}</text>`;
+ }
+ if(S.mode==='group'&&(S.view==='basket'||f.who!=='me'))g+=`<circle cx="32" cy="-32" r="10" fill="${PEOPLE[f.who].c}"/><text x="32" y="-28" text-anchor="middle" font-family="Heebo" font-weight="700" font-size="11" fill="#fff">${esc(PEOPLE[f.who].n[0])}</text>`;
+ else if(S.mode==='group'&&f.sh)g+=`<circle cx="32" cy="-32" r="9" fill="${TUR}"/><path d="M27-32l4 4 6-7" stroke="#fff" stroke-width="2" fill="none"/>`;
+ return g;
+}
+function visible(){if(S.mode==='solo')return S.fruits.filter(f=>f.who==='me');return S.view==='basket'?S.fruits.filter(f=>f.sh):S.fruits.filter(f=>f.who==='me');}
+const SPOTS=[[58,18],[66,82],[128,40],[124,104],[20,96],[176,70],[70,140],[150,140]];
+const FREE={path:[[352,120],[70,300],[362,385],[58,455],[352,725],[70,765]],web:[[64,96],[356,96],[50,300],[370,520],[64,770],[356,775]],roots:[[352,86],[60,130],[372,405],[52,725],[250,560],[362,700]],blank:[[300,110],[210,330],[340,370],[215,520],[335,735],[90,680]]};
+function positions(A,list){const pos={},cnt={};let fc=0;list.forEach(f=>{if(f.x!=null){pos[f.id]={x:f.x,y:f.y};return;}
+ if(f.st==='free'||!A[f.st]||S.st.find(s=>s.id===f.st&&s.skip)){const F=G[S.ground].free||FREE[S.ground],o=F[fc++%F.length];pos[f.id]={x:o[0],y:o[1]};return;}
+ const [W,H]=VB(S.ground),land=G[S.ground].land,SP=land?SPOTS_L:SPOTS;const p=A[f.st];cnt[f.st]=cnt[f.st]||0;const o=SP[cnt[f.st]++%SP.length],sd=-p.s;pos[f.id]={x:Math.max(40,Math.min(W-40,p.x+sd*o[0])),y:Math.max(40,Math.min(H-30,p.y-(land?28:40)+o[1]))};});return pos;}
+const NOTE_SPOTS=[[330,150],[90,110],[335,430],[82,470],[330,700],[92,690]];
+const SPOTS_L=[[52,8],[58,60],[112,28],[108,78],[16,70],[160,50]];
+const VB=gid=>G[gid].land?[600,400]:[420,800];
+/* the ground at any moment: o.fruits = how many of the visible fruits; o.conn and o.notes show the flow; o.drag / o.pick make fruits movable / connectable */
+function markup(o){
+ const gid=S.ground,A=anchorMap(gid),[W,H]=VB(gid),NS=G[gid].notes||NOTE_SPOTS;
+ let h=`<g opacity="${o.dim||1}">${G[gid].scene()}</g>`;
+ if(gid!=='blank')h+=`<text x="${W-6}" y="14" text-anchor="start" font-family="Heebo" font-size="10" fill="#8a7e66" stroke="#f6eedc" stroke-width="3" paint-order="stroke">קרקע שהוכנה מראש להדגמה</text>`;
+ if(o.notes)S.notes.forEach((n,i)=>{const [x,y]=NS[i%NS.length],q=n.k==='q',w=esc(cut(n.w,26));
+  h+=`<g transform="translate(${x} ${y}) rotate(${i%2?3:-3})"><ellipse cx="0" cy="-2" rx="74" ry="28" fill="${q?TUR:MUS}" opacity="${q?.3:.4}" filter="url(#wc)"/><text y="-8" text-anchor="middle" font-family="Heebo" font-weight="800" font-size="11" fill="${q?TUR:'#8a6a14'}">${q?'שאלה חדשה':'תובנה'}</text><text y="12" text-anchor="middle" class="hw" font-size="19" fill="${NAVY}" stroke="#fbf3df" stroke-width="3" paint-order="stroke">${w}</text></g>`;});
+ S.st.forEach(s=>h+=signSvg(s,A[s.id]));
+ if(o.intent)h+=`<text x="${W/2}" y="${H-8}" text-anchor="middle" class="hw" font-size="22" fill="${NAVY}" stroke="#f6eedc" stroke-width="6" paint-order="stroke">${esc(cut(S.intent,42))}</text>`;
+ const list=visible().slice(0,o.fruits==null?999:o.fruits),pos=positions(A,list);
+ if(o.conn){
+  suggest().forEach(c=>{if(S.conn[c.key])return;line(pos[c.a],pos[c.b],false,'');});
+  S.mine.forEach(c=>line(pos[c.a],pos[c.b],true,c.why));
+ }
+ function line(a,b,yes,why){if(!a||!b)return;const mx=(a.x+b.x)/2+30,my=(a.y+b.y)/2-30;h+=`<path d="M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="${yes?TUR:TER}" stroke-width="${yes?3.2:1.8}" stroke-dasharray="${yes?'':'5 8'}" stroke-linecap="round" opacity="${yes?.9:.6}"/>`;
+  if(why)h+=`<text x="${(a.x+b.x)/2+15}" y="${(a.y+b.y)/2-12}" text-anchor="middle" class="hw" font-size="17" fill="${TUR}" stroke="#f6eedc" stroke-width="5" paint-order="stroke">${esc(cut(why,24))}</text>`;}
+ list.forEach((f,i)=>{const p=pos[f.id],mine=f.who==='me'&&(S.mode==='solo'||S.view==='mine'),picked=o.pick&&S.pick===f.id;
+  h+=`<g class="fr${o.drag&&mine?' mine':''}${o.pick?' pick':''}" data-id="${f.id}" transform="translate(${p.x.toFixed(0)} ${p.y.toFixed(0)}) rotate(${(i*37)%13-6}) scale(.78)">${picked?`<circle r="56" fill="${TUR}" fill-opacity=".12" stroke="${TUR}" stroke-width="3" stroke-dasharray="6 5"/>`:''}${fruitSvg(f)}</g>`;});
+ return h;
+}
+function layout(){const land=S.step===0||!!G[S.ground].land,[W,H]=S.step===0?[600,400]:VB(S.ground);$('g').setAttribute('viewBox',`0 0 ${W} ${H}`);$('groundBox').style.aspectRatio=`${W}/${H}`;$('book').classList.toggle('land',land);}
+function drawGround(){
+ const st=S.step,svg=$('g');layout();
+ if(st===0){svg.innerHTML=`${IMG('cover')}<ellipse cx="370" cy="352" rx="235" ry="38" fill="#f8efd9" opacity=".85" filter="url(#wc)"/><text x="370" y="350" text-anchor="middle" class="hw" font-size="28" fill="${NAVY}">${esc(cut(S.intent||'כיצד…?',38))}</text><text x="370" y="374" text-anchor="middle" font-family="Heebo" font-size="12" fill="#6a6352">מתוך הכוונה תיפתח הקרקע</text>`;return;}
+ svg.innerHTML=markup({intent:true,fruits:st===1?0:null,conn:st>=3,notes:st>=3,drag:st===2,pick:st===3,dim:st>=3?.85:1});
+}
+function mini(o){const [W,H]=VB(S.ground);return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${markup(o)}</svg>`;}
+function evoStrip(){const n=visible().length;return `<div class="evo"><figure>${mini({fruits:0,intent:true})}<figcaption>לפני היציאה</figcaption></figure><figure>${mini({fruits:Math.ceil(n/2)})}<figcaption>באמצע הדרך</figcaption></figure><figure>${mini({conn:true,notes:true})}<figcaption>עכשיו</figcaption></figure></div>`;}
+const stVerb=id=>id==='free'?'גילוי חופשי':(L(id)?'ליד '+L(id).verb:'גילוי חופשי');
+
+/* ---------- suggestions: a first, simple proposal from shared words, icons and stations ---------- */
+const norm=w=>{w=w.replace(/[^א-ת]/g,'');if(w.length>3)w=w.replace(/^(וה|ה|ו|ב|ל|מ|ש)/,'');return w;};
+const STOPW={'את':1,'של':1,'על':1,'עם':1,'ליד':1,'אצל':1,'בין':1,'כל':1,'היה':1,'כאן':1,'פעם':1};
+function suggest(){
+ const fs=visible(),out=[];
+ for(let i=0;i<fs.length;i++)for(let j=i+1;j<fs.length;j++){
+  const a=fs[i],b=fs[j],key=[a.id,b.id].sort().join('|');
+  const wa=(a.w||'').split(/\s+/).map(norm).filter(x=>x.length>2&&!STOPW[x]),wb=(b.w||'').split(/\s+/).map(norm);
+  const common=wa.find(x=>wb.indexOf(x)>-1);let why='',score=0;
+  if(common){why=`המילה "${common}" מופיעה בשני הפירות`;score=3;}
+  else if(a.k==='icon'&&b.k==='icon'&&a.ic===b.ic){why=`שני סימנים של ${a.w}`;score=2;}
+  else if(a.st===b.st&&a.st!=='free'&&L(a.st)&&a.who!==b.who){why=`שניהם הונחו ליד ההזמנה "${L(a.st).verb}"`;score=1;}
+  if(score)out.push({key,a:a.id,b:b.id,why,score});
+ }
+ return out.sort((x,y)=>y.score-x.score).slice(0,5);
+}
+
+/* ---------- the step pages ---------- */
+const whoTag=f=>`<span class="who" style="background:${PEOPLE[f.who].c}">${esc(PEOPLE[f.who].n)}</span>`;
+const fLine=f=>`${KIND[f.k]}${f.w?': '+esc(f.w):''}`;
+const byId=id=>S.fruits.find(f=>f.id===id);
+function viewSeg(){return S.mode==='group'?`<div class="seg" role="group" aria-label="מה מוצג על האיור"><button data-view="mine" aria-pressed="${S.view==='mine'}">הילקוט שלי</button><button data-view="basket" aria-pressed="${S.view==='basket'}">הסל הקבוצתי</button></div>`:'';}
+function stationCard(id){
+ const l=L(id),s=S.st.find(x=>x.id===id);if(!l)return '';
+ return `<div class="card"><div class="hw" style="font-size:28px;line-height:1;color:${NAVY}">${esc(l.verb)}</div><p style="margin:6px 0 2px"><b>${esc(l.name)}</b> · <span class="note">${esc(l.where)}</span></p><p style="margin:6px 0">${esc(l.text)}</p>
+ ${intentDef()?`<p class="honest"><b>למה זה יכול להתאים לכוונה:</b> ${esc(l.why)} <span class="note">(ניסוח של Claude. ההזמנה נבחרה ביד להדגמה, לא על ידי מנוע.)</span></p>`:'<p class="honest">לכוונה הזו עוד לא נוסח למה ההזמנה מתאימה. ההזמנה עצמה היא רשומה אמיתית מהספרייה.</p>'}
+ <div class="src">${esc(l.credit)}</div>
+ <div class="row" style="margin-top:10px"><a class="btn" href="${SITE+l.href}" target="_blank" rel="noopener">לפתוח את ההנחיה המלאה</a>${s?`<button class="btn" data-skip="${id}">${s.skip?'להחזיר לקרקע':'להניח בצד'}</button>`:''}</div></div>`;
+}
+function trail(){return `<p class="trail">הפנקס עד עכשיו: <b>${esc(cut(S.intent||'בלי כוונה',44))}</b> · ${esc(G[S.ground].name)} · ${visible().length} פירות · ${S.mine.length} קשרים · ${S.notes.length} תובנות ושאלות</p>`;}
+function gopt(k){return `<button class="gopt" data-ground="${k}" aria-pressed="${S.ground===k}">${G[k].land?`<img class="th" src="img/ground-${k}.jpg" alt="">`:`<svg class="th" viewBox="0 0 420 800">${G[k].scene()}</svg>`}<span><b>${G[k].name}</b><span>${G[k].fit}</span></span></button>`;}
+function page(){
+ const P=$('page'),st=S.step,def=intentDef();let h='';
+ $('book').classList.toggle('whole',st===4);
+ if(st===0){
+  h=`<p class="fac">פותחים את הפנקס</p><h2>כיצד?</h2><p class="note">כוונת השוטטות מנוסחת תמיד כשאלת "כיצד". אפשר לנסח שאלה חדשה או להתחיל מדוגמה.</p>
+  <h3>שוטטים</h3><div class="row"><button class="btn" data-mode="solo" aria-pressed="${S.mode==='solo'}">לבד</button><button class="btn" data-mode="group" aria-pressed="${S.mode==='group'}">בקבוצה</button></div>
+  <h3>שאלת הכוונה</h3><textarea id="intent" class="q hw" rows="2" aria-label="שאלת הכוונה">${esc(S.intent)}</textarea>
+  <p class="honest" id="howhint" ${/^\s*כיצד/.test(S.intent)?'hidden':''}>כוונת השוטטות מנוסחת תמיד כשאלת "כיצד". למשל: "כיצד נגלה מה מחבר בין האנשים בשכונה?"</p>
+  <h3>כוונות לדוגמה</h3><div class="row">${INTENTS.map((x,i)=>`<button class="chip" data-ex="${i}" aria-pressed="${S.intent===x.q}">${esc(x.q)}${x.grounds?'':' <small>(בלי קרקע מוכנה)</small>'}</button>`).join('')}</div>
+  <p class="honest">רק לשתי הכוונות הראשונות הוכנו מראש קרקע והזמנות, לצורך ההדגמה. כוונה אחרת תיפתח על דף פתוח, בלי קרקע מוכנה.</p>
+  <div class="row" style="margin-top:14px"><button class="btn go" data-step="1">להמשיך לקרקע</button></div>`;
+ }else if(st===1){
+  const pool=(def?def.extra:Object.keys(LIB)).filter(id=>!S.st.find(s=>s.id===id));
+  h=trail()+`<p class="fac">המנחה הגרפי · לפני היציאה</p><h2>הכוונה מציירת את הקרקע</h2>`+
+  (def?`<p>מתוך הכוונה ${def.grounds.length>1?'מוצעות '+def.grounds.length+' קרקעות':'מוצעת קרקע'}. כל קרקע היא מרחב לעבוד בתוכו: דרכים, צמתים ואזורים פתוחים. זה הפלואו בתחילת הדרך, ועליו יונח כל מה שייאסף.</p><h3>קרקעות לכוונה הזו</h3><div class="gopts">${def.grounds.map(gopt).join('')}</div><p class="honest">הקרקעות הוכנו מראש והותאמו ביד לכוונה הזו, להדגמה.  עדיין אין יכולת שמייצרת קרקע מתוך כוונה.${def.st.length?'':' לכוונה הזו עוד לא נבחרו הזמנות: אפשר להוסיף מהספרייה, או לצאת בלי.'}</p>`
+  :`<p class="honest"><b>הדגמה בלבד.</b> לכוונה הזו עוד לא הוכנה קרקע, ואין עדיין מנגנון שמצייר קרקע מתוך כוונה. אפשר לעבוד על דף פתוח, או לנסות קרקע שהוכנה לכוונה אחרת.</p><div class="gopts">${['blank','net','cafe','bench','cairn','roots'].map(gopt).join('')}</div>`)+
+  `<h3>הזמנות על הקרקע</h3><p class="note">אלה הזמנות ונקודות אחיזה, לא מסלול להשלים. אין סדר ואין חובה: אפשר להניח הזמנה בצד, להוסיף אחרת, ולגלות בדרך דברים שלא מופיעים כאן בכלל.</p>
+  ${S.st.length?`<ul class="stlist">${S.st.map(s=>`<li><span class="dot ${s.skip?'off':''}"></span><span class="v ${s.skip?'off':''}">${esc(L(s.id).verb)}</span><button class="ghost ${s.skip?'off':''}" data-sel="${s.id}">${esc(L(s.id).name)}</button></li>`).join('')}</ul>`:'<p class="note">עוד אין הזמנות על הדף. אפשר להוסיף מהספרייה, ואפשר לצאת בלי.</p>'}
+  ${S.sel&&S.st.find(s=>s.id===S.sel)?stationCard(S.sel):''}
+  ${pool.length&&S.st.length<8?`<h3>להוסיף הזמנה מהספרייה</h3><div class="row">${pool.map(id=>`<button class="chip" data-add="${id}">+ ${esc(L(id).name)}</button>`).join('')}</div>`:''}
+  <div class="row" style="margin-top:16px"><button class="btn go" data-step="2">לצאת לשוטט</button></div>`;
+ }else if(st===2){
+  const mine=S.fruits.filter(f=>f.who==='me'),basket=S.mode==='group'&&S.view==='basket';
+  h=trail()+`<p class="fac">המנחה הגרפי · בדרך</p><h2>מה פגשנו בדרך?</h2><p class="note">כל פרי בשל מונח מיד על אותה קרקע: ליד הזמנה, או כגילוי חופשי שלא היה במפה. אפשר לגרור פרי שלך לכל מקום על הקרקע.${S.mode==='group'?' מה שנקטף נשאר אצלך, אלא אם בחרת להניח אותו בסל.':''}</p>
+  <h3>איפה להניח</h3><div class="row">${active().map(s=>`<button class="chip" data-place="${s.id}" aria-pressed="${S.place===s.id}">${esc(L(s.id).verb)}</button>`).join('')}<button class="chip" data-place="free" aria-pressed="${S.place==='free'||!active().find(s=>s.id===S.place)}">גילוי חופשי, מחוץ להזמנות</button></div>
+  <h3>לקטוף</h3><div class="row"><button class="btn" data-act="photo">${ico('camera')}תמונה</button><button class="btn" data-act="sketch">${ico('pencil')}שרבוט</button><button class="btn" data-act="voice">${ico('voice')}הקלטה</button></div>
+  <div class="row" style="margin-top:8px"><input id="w" class="word" placeholder="מילה או מחשבה קצרה" aria-label="מילה או מחשבה קצרה"><button class="btn" data-act="word">${ico('word')}מילה</button><button class="btn" data-act="aha" style="color:${TER};font-weight:700"><svg width="34" height="24" aria-hidden="true"><use href="#i-aha"/></svg>אה אה!</button></div>
+  <h3>סמל מהיר למה שפגשנו</h3><div class="row">${STAMPS.map(([k,l])=>`<button class="btn tool" data-stamp="${k}">${ELEM[k]?`<img src="img/el-${k}.jpg" alt="">`:ico(k)}${l}</button>`).join('')}</div>
+  ${MSG?`<p class="honest" role="status">${esc(MSG)}</p>`:''}
+  <h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>${basket?'בסל הקבוצתי':'בילקוט שלי'}</span>${viewSeg()}</h3>
+  ${basket?basketList():`<ul class="fl">${mine.map(f=>`<li><time>${f.t}</time><span class="w">${fLine(f)}</span><select data-move="${f.id}" aria-label="איפה הפרי מונח">${active().map(s=>`<option value="${s.id}" ${s.id===f.st?'selected':''}>${esc(L(s.id).verb)}</option>`).join('')}<option value="free" ${f.st==='free'||!active().find(s=>s.id===f.st)?'selected':''}>גילוי חופשי</option></select>${S.mode==='group'?`<label class="share"><input type="checkbox" data-sh="${f.id}" ${f.sh?'checked':''}>להניח בסל</label>`:''}</li>`).join('')||'<li class="note">עוד לא נקטף פרי.</li>'}</ul>`}
+  <div class="row"><button class="ghost" data-act="undo">לבטל את הפרי האחרון שלי</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn go" data-step="3">לראות את הפלואו</button></div>`;
+ }else if(st===3){
+  const sg=suggest().filter(c=>S.conn[c.key]!=='yes'),fs=visible(),opt=(f,sel)=>`<option value="${f.id}" ${sel?'selected':''}>${esc(cut(KIND[f.k]+': '+(f.w||''),34))}</option>`;
+  h=trail()+`<p class="fac">המנחה הגרפי · הפלואו מתגלה</p><h2>אותה קרקע, שהתמלאה</h2><p>${fs.length} פירות${S.mode==='group'&&S.view==='basket'?' מהסל הקבוצתי':' מהילקוט שלך'} מונחים על הקרקע שנולדה מהכוונה. מה הם אומרים, ומה מחבר ביניהם, מחליטים אתם.</p>${viewSeg()}
+  <div class="legend"><span><i style="border-top:3px solid ${TUR}"></i>קשר שאתם רואים</span><span><i style="border-top:10px solid #f6e3a8"></i>תובנה או שאלה</span><span><i style="border-top:2px dashed ${TER}"></i>הצעה טכנית של המערכת</span></div>
+  ${facBlock()}
+  <h3>קשרים שאתם רואים</h3><p class="note">געו בשני פירות על הקרקע כדי לחבר ביניהם, וכתבו במילים שלכם מה מחבר אותם. קשר יכול להפוך לתובנה.</p>
+  ${MSG?`<p class="honest" role="status">${esc(MSG)}</p>`:''}
+  ${S.pick&&byId(S.pick)?`<p class="honest" role="status">נבחר: ${fLine(byId(S.pick))}. געו בפרי נוסף על הקרקע. <button class="ghost" data-act="unpick">ביטול</button></p>`:''}
+  ${S.mine.length?S.mine.map((c,i)=>{const a=byId(c.a),b=byId(c.b);return a&&b?`<div class="conn yes"><div>${whoTag(a)} ${fLine(a)}<br>${whoTag(b)} ${fLine(b)}</div><input class="word" data-why="${i}" value="${esc(c.why)}" placeholder="מה מחבר ביניהם?" aria-label="מה מחבר ביניהם"><div class="row">${c.ins?'<span class="note">הפך לתובנה על הקרקע</span>':`<button class="btn" data-ins="${i}">להפוך לתובנה</button>`}<button class="ghost" data-unlink="${i}">להסיר</button></div></div>`:'';}).join(''):'<p class="note">עוד לא חיברתם פירות.</p>'}
+  ${fs.length>1?`<details><summary class="ghost">או לבחור שני פירות מרשימה</summary><div class="row" style="margin-top:6px"><select id="ca" class="word" aria-label="פרי ראשון">${fs.map((f,i)=>opt(f,i===0)).join('')}</select><select id="cb" class="word" aria-label="פרי שני">${fs.map((f,i)=>opt(f,i===1)).join('')}</select><button class="btn" data-act="link">לחבר</button></div></details>`:''}
+  <h3>תובנה או שאלה חדשה על הקרקע</h3><div class="row"><input id="nw" class="word" placeholder="מה עולה מתוך מה שנאסף?" aria-label="תובנה או שאלה"><button class="btn" data-note="i">תובנה</button><button class="btn" data-note="q">שאלה חדשה</button></div>
+  ${S.notes.length?`<ul class="fl">${S.notes.map((n,i)=>`<li><span class="w">${n.k==='q'?'שאלה':'תובנה'}: ${esc(n.w)}</span><button class="ghost" data-unnote="${i}">להסיר</button></li>`).join('')}</ul>`:''}
+  <details class="tech"><summary>הצעה טכנית ראשונית של המערכת (${sg.filter(c=>!S.conn[c.key]).length})</summary><p class="note">המערכת רק השוותה מילים חוזרות, סמלים זהים ופירות שהונחו ליד אותה הזמנה. זו לא הבנה של משמעות, אלא רמז שאפשר לבדוק ולדחות.</p>
+  ${sg.length?sg.map(c=>{const a=byId(c.a),b=byId(c.b),v=S.conn[c.key];return `<div class="conn"><div>${whoTag(a)} ${fLine(a)}<br>${whoTag(b)} ${fLine(b)}</div><div class="note">${esc(c.why)}</div>${v==='no'?`<div class="note">נדחה <button class="ghost" data-conn="${c.key}" data-v="">לשנות</button></div>`:`<div class="row"><button class="btn" data-conn="${c.key}" data-v="yes">יש כאן קשר</button><button class="btn" data-conn="${c.key}" data-v="no">לא קשור</button></div>`}</div>`;}).join(''):'<p class="note">אין הצעות כרגע.</p>'}</details>
+  <h3>אותה קרקע לאורך הדרך</h3>${evoStrip()}
+  <div class="row" style="margin-top:14px"><button class="btn" data-step="2">לחזור ללקט</button><button class="btn go" data-step="4">לחגיגה</button></div>`;
+ }else{
+  const vs=visible(),aha=vs.filter(f=>f.k==='aha'),skipped=S.st.filter(s=>s.skip),touched=active().filter(s=>vs.some(f=>f.st===s.id)).length,free=vs.filter(f=>f.st==='free'||!active().find(s=>s.id===f.st)).length;
+  h=trail()+`<p class="fac">המנחה הגרפי · בסיום</p><img class="basket" src="img/basket.jpg" alt=""><h2>הפלואו שהתגלה</h2>
+  <p>יצאנו עם השאלה <span class="hw" style="font-size:25px;color:${NAVY}">"${esc(S.intent)}"</span>. על הקרקע היו ${active().length} הזמנות, ונגענו ב־${touched} מהן${skipped.length?`. הנחנו בצד את ${skipped.map(s=>L(s.id).verb).join(', ')}`:''}. ${free?`${free} פירות הם גילויים חופשיים שלא היו במפה. `:''}${S.mode==='group'?`בסל הקבוצתי ${S.fruits.filter(f=>f.sh).length} פירות, ו־${S.fruits.filter(f=>f.who==='me'&&!f.sh).length} מהפירות שלך נשארו אישיים.`:''}</p>
+  <div class="row">${viewSeg()}<button class="btn" data-act="full">להציג במסך מלא</button></div>
+  <h3>אותה קרקע לאורך הדרך</h3>${evoStrip()}
+  <div class="cols2"><div>${aha.length?`<h3>רגעי הפתעה</h3><ul class="fl">${aha.map(f=>`<li>${whoTag(f)}<span class="w">${esc(f.w)}</span></li>`).join('')}</ul>`:''}
+  <h3>קשרים שראינו</h3>${S.mine.length?`<ul class="fl">${S.mine.map(c=>{const a=byId(c.a),b=byId(c.b);return a&&b?`<li><span class="w">${esc(a.w)} ↔ ${esc(b.w)}${c.why?`<br><span class="note">${esc(c.why)}</span>`:''}</span></li>`:'';}).join('')}</ul>`:'<p class="note">עוד לא נוצרו קשרים.</p>'}
+  ${S.notes.length?`<h3>תובנות ושאלות</h3><ul class="fl">${S.notes.map(n=>`<li><span class="w">${n.k==='q'?'שאלה':'תובנה'}: ${esc(n.w)}</span></li>`).join('')}</ul>`:''}</div>
+  <div><label class="lbl" for="e-found">מה התגלה מתוך הכוונה?</label><textarea class="word" id="e-found" data-end="found">${esc(S.end.found)}</textarea>
+  <label class="lbl" for="e-made">מה נוצר בדרך?</label><textarea class="word" id="e-made" data-end="made">${esc(S.end.made)}</textarea></div></div>
+  <h3>שאלות החגיגה</h3><div class="cols2">${CELEB.map((q,i)=>`<div><label class="lbl" for="c${i}">${q}</label><textarea class="word" id="c${i}" data-cel="${i}">${esc(S.end.c[i])}</textarea></div>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="btn go" data-act="export">לשמור את הילקוט לקובץ</button><button class="btn" data-act="svg">לשמור את הפלואו כתמונה</button></div>
+  <div id="out" role="status"></div>
+  <p class="note" style="margin-top:8px">הילקוט נשמר גם בדפדפן של המכשיר הזה, ואפשר לחזור אליו.</p>
+  <div class="row"><button class="ghost" data-act="reset">להחזיר את נתוני ההדגמה</button><button class="ghost" data-act="clear">לרוקן ולהתחיל מאפס</button></div>`;
+ }
+ P.innerHTML=h;
+}
+function facBlock(){
+ const fs=visible().filter(f=>!f.demo||f.who==='me'||f.sh),F=S.fac;
+ let h=`<div class="facbox"><img src="img/el-idea.jpg" alt="" class="facimg"><h3 style="margin-top:0">המנחה הגרפי מתבונן</h3>`;
+ if(!SMP){return h+`<p class="note">המנחה הגרפי מסתכל על התמונות והשרבוטים, קורא את המילים ואת מה שנאמר בהקלטות, ומציע מה הוא רואה, אילו קשרים יש ומה עולה מזה ביחס לכוונה. היכולת הזו עובדת רק כשהילקוט פתוח בתוך Claude.</p></div>`;}
+ h+=`<p class="note">אתם רק אוספים. המנחה מסתכל על כל מה שנאסף ומציע מה הוא רואה, אילו קשרים יש ומה עולה מזה. כל הצעה נשארת הצעה עד שאתם מקבלים אותה בנגיעה. התמונות והשרבוטים נשלחים ל־Claude רק כשלוחצים על הכפתור.</p>`;
+ if(FAC.busy)return h+`<p class="honest" role="status">המנחה מתבונן בפירות… <button class="ghost" data-act="facstop">לעצור</button></p></div>`;
+ if(FAC.err)h+=`<p class="honest" role="status">${esc(FAC.err)}</p>`;
+ if(!F)return h+`<div class="row"><button class="btn go" data-act="fac" ${fs.length?'':'disabled'}>שהמנחה יתבונן ב־${fs.length} פירות</button></div></div>`;
+ const pend=(F.links||[]).map((c,i)=>[c,i]).filter(([c])=>!c.done),pi=(F.insights||[]).map((n,i)=>[n,i]).filter(([n])=>!n.done);
+ if(F.seen&&F.seen.length)h+=`<details open><summary class="ghost">מה המנחה ראה ושמע (${F.seen.length})</summary><ul class="fl">${F.seen.map(x=>{const f=byId(x.id);return f?`<li><span class="w">${esc(KIND[f.k])}${f.w?' · '+esc(cut(f.w,24)):''}<br><span class="note">${esc(x.text)}</span></span></li>`:'';}).join('')}</ul></details>`;
+ if(pend.length)h+=`<h4>קשרים שהמנחה מציע</h4>`+pend.map(([c,i])=>{const a=byId(c.a),b=byId(c.b);return `<div class="conn fac"><div>${fLine(a)}<br>${fLine(b)}</div><div class="note">${esc(c.why)}</div><div class="row"><button class="btn" data-facl="${i}" data-v="1">לקבל</button><button class="ghost" data-facl="${i}" data-v="0">לא עכשיו</button></div></div>`;}).join('');
+ if(pi.length)h+=`<h4>מה עולה ביחס לכוונה</h4>`+pi.map(([n,i])=>`<div class="conn fac"><div><b>${n.k==='q'?'שאלה':'תובנה'}:</b> ${esc(n.w)}</div><div class="row"><button class="btn" data-faci="${i}" data-v="1">לקבל</button><button class="ghost" data-faci="${i}" data-v="0">לא עכשיו</button></div></div>`).join('');
+ if(!pend.length&&!pi.length)h+=`<p class="note">עברתם על כל ההצעות של המנחה.</p>`;
+ return h+`<div class="row"><button class="ghost" data-act="fac">שהמנחה יתבונן שוב</button></div></div>`;
+}
+let facCtl=null;
+async function dataBlob(u){return await (await fetch(u)).blob();}
+async function runFac(){
+ const fs=visible().filter(f=>!f.demo||f.who==='me'||f.sh);if(!SMP||!fs.length)return;
+ FAC.busy=true;FAC.err='';render();facCtl=new AbortController();
+ let lim={};try{lim=await SMP.limits();}catch(e){}
+ const withImg=fs.filter(f=>f.img).slice(0,(lim&&lim.images&&lim.images.maxCount)||8);const images=[];
+ for(const f of withImg){try{images.push(await dataBlob(f.img));}catch(e){}}
+ const list=fs.map(f=>{const im=withImg.indexOf(f);return {id:f.id,סוג:KIND[f.k],מילה:f.w||'',מה_נאמר:f.tx||undefined,ליד_הזמנה:stVerb(f.st),תמונה_מספר:im>=0&&images[im]?im+1:undefined};});
+ const prompt=`אתה "המנחה הגרפי" של ילקוט שוטטות: כמו מתעד גרפי בתהליך משתתף, אתה משקף לאנשים את מה שאספו בשוטטות עירונית, כדי שהם לא יצטרכו לעצור ולפרש בזמן ההליכה.
+כוונת השוטטות (שאלת "כיצד"): "${S.intent}"
+הפירות שנאספו (JSON). לחלקם מצורפת תמונה או שרבוט, לפי "תמונה_מספר" (סדר התמונות המצורפות). "מה_נאמר" הוא תמלול של הקלטת קול.
+${JSON.stringify(list)}
+המשימה, בעברית פשוטה וחמה, קצר:
+1. seen: לכל פרי שיש לו תמונה, שרבוט או תמלול, משפט אחד שמתאר מה רואים או שומעים בפועל. תיאור, לא פרשנות.
+2. links: עד 4 קשרים בין שני פירות (לפי id), ולכל קשר משפט שמסביר מה עשוי לחבר ביניהם. נסח בזהירות ("אולי", "נראה ש").
+3. insights: עד 3 הצעות ביחס לכוונה: תובנה אפשרית (k:"i") או שאלה חדשה שנפתחת (k:"q"). כל הצעה עד 14 מילים.
+אל תמציא פרטים שלא נראים בתמונות או במילים. אל תכתוב שמות של אנשים.
+החזר JSON בלבד: {"seen":[{"id":"","text":""}],"links":[{"a":"","b":"","why":""}],"insights":[{"k":"i","w":""}]}`;
+ try{
+  const r=await SMP.json(prompt,{images:images.length?images:undefined,signal:facCtl.signal});
+  const ok=id=>fs.some(f=>f.id===id);
+  S.fac={seen:(r.seen||[]).filter(x=>x&&ok(x.id)&&x.text).slice(0,24).map(x=>({id:x.id,text:String(x.text).slice(0,220)})),
+   links:(r.links||[]).filter(c=>c&&ok(c.a)&&ok(c.b)&&c.a!==c.b).slice(0,4).map(c=>({a:c.a,b:c.b,why:String(c.why||'').slice(0,200)})),
+   insights:(r.insights||[]).filter(n=>n&&n.w).slice(0,3).map(n=>({k:n.k==='q'?'q':'i',w:String(n.w).slice(0,140)}))};
+ }catch(e){const c=e&&e.code;FAC.err=c==='not_granted'?'לא ניתן אישור להשתמש ב־Claude, אז המנחה לא התבונן. אפשר להמשיך לבד.':c==='rate_limited'?'יותר מדי בקשות כרגע. נסו שוב בעוד רגע.':c==='aborted'?'עצרתם את המנחה.':'המנחה לא הצליח להתבונן הפעם. אפשר לנסות שוב.';}
+ FAC.busy=false;facCtl=null;render();
+}
+/* voice note: the viewer speaks, the words become the fruit (dictation); no audio is kept */
+function voicePad(){
+ const o=document.createElement('div');o.className='pad';o.innerHTML=`<div role="dialog" aria-label="הקלטה"><h3 style="margin:0 0 8px">מה שומעים, מה נאמר</h3><p class="note">דברו בחופשיות. המילים נרשמות ונשמרות כפרי. הקול עצמו לא נשמר.</p><p class="vtx" aria-live="polite"></p><div class="row" style="margin-top:10px"><button class="btn go" data-v="ok">להניח על הקרקע</button><button class="btn" data-v="x">ביטול</button></div><p class="note vst"></p></div>`;
+ document.body.appendChild(o);let fin='',part='';const tx=o.querySelector('.vtx'),st=o.querySelector('.vst');const show=()=>{tx.textContent=(fin+' '+part).trim()||'…';};
+ const offs=[DIC.onFinal(({text})=>{fin=(fin+' '+text).trim();part='';show();}),DIC.onPartial(({text})=>{part=text;show();}),DIC.onState(({state})=>{st.textContent=state==='listening'?'מקשיב…':'';})];
+ const close=()=>{offs.forEach(f=>{try{typeof f==='function'&&f();}catch(e){}});o.remove();};
+ DIC.start().catch(e=>{st.textContent=e&&e.code==='not_granted'?'לא ניתן אישור למיקרופון. אפשר לכתוב מילה במקום.':'ההקלטה לא התחילה. אפשר לנסות שוב.';});
+ o.addEventListener('click',async e=>{const a=e.target.dataset.v;if(!a)return;try{await DIC.stop();}catch(err){}
+  close();const t=(fin+' '+part).trim();if(a==='ok'&&t)add({k:'voice',tx:t,w:cut(t,22)});});
+}
+function basketList(){const b=S.fruits.filter(f=>f.sh);return `<p class="note">רק מה שהונח בבחירה מפורשת. פירות שלא הונחו לא נראים לאף אחד. דנה ויוסי הם משתתפי הדגמה, ואין עדיין שיתוף אמיתי.</p><ul class="fl">${b.map(f=>`<li>${whoTag(f)}<span class="w">${fLine(f)}</span><time>${f.t}</time></li>`).join('')}</ul>`;}
+function steps(){$('steps').innerHTML=STEPS.map((n,i)=>`<li><button data-step="${i}" ${S.step===i?'aria-current="step"':''}><b>${i+1}</b>${n}</button></li>`).join('');}
+function render(){steps();page();drawGround();save();}
+function add(f){const st=S.place&&(S.place==='free'||active().find(s=>s.id===S.place))?S.place:'free';S.fruits.push(Object.assign({id:'m'+Date.now(),who:'me',t:now(),sh:false,st},f));if(S.mode==='group')S.view='mine';MSG=`הפרי הונח על הקרקע, ${st==='free'?'כגילוי חופשי':'ליד ההזמנה "'+L(st).verb+'"'}.`;render();MSG='';}
+function setIntent(i){const I=INTENTS[i],keep={mode:S.mode,step:S.step};if(!I.grounds){S.intent=I.q;startCustom();}else S=fresh(i);S.mode=keep.mode;S.step=keep.step;render();}
+/* one notebook: moving between pages keeps the same ground; a new intention without a prepared ground opens a blank page */
+function goStep(n){const def=intentDef(),idx=def?INTENTS.indexOf(def):-1;
+ if(n>=1){if(idx>=0&&S.ik!==idx){const k={mode:S.mode};S=fresh(idx);S.mode=k.mode;}else if(idx<0&&S.ik!==-1)startCustom();}
+ S.step=n;S.pick=null;render();scrollTo({top:0});}
+
+/* ---------- on the ground: drag your fruit while gathering, tap two fruits to connect them in the flow ---------- */
+let drag=null;
+const svgPt=e=>{const svg=$('g'),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());};
+$('g').addEventListener('pointerdown',e=>{const g=e.target.closest('.fr.mine,.fr.pick');if(!g)return;e.preventDefault();drag={g,id:g.dataset.id,rest:g.getAttribute('transform').replace(/^translate\([^)]*\)/,''),moved:false,canMove:g.classList.contains('mine')};try{g.setPointerCapture(e.pointerId);}catch(err){}});
+$('g').addEventListener('pointermove',e=>{if(!drag||!drag.canMove)return;const p=svgPt(e);drag.p=p;drag.moved=true;drag.g.setAttribute('transform',`translate(${p.x.toFixed(0)} ${p.y.toFixed(0)})${drag.rest}`);});
+$('g').addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;
+ if(!d.moved){if(S.step!==3)return;if(!S.pick)S.pick=d.id;else if(S.pick===d.id)S.pick=null;else{S.mine.push({a:S.pick,b:d.id,why:''});S.pick=null;MSG='נוצר קשר. כתבו מה מחבר ביניהם.';}render();MSG='';return;}
+ const f=byId(d.id),A=anchorMap(S.ground);let best='free',bd=110*110;
+ active().forEach(s=>{const a=A[s.id],dd=(a.x-d.p.x)**2+(a.y-d.p.y)**2;if(dd<bd){bd=dd;best=s.id;}});
+ f.x=Math.max(30,Math.min(390,d.p.x));f.y=Math.max(30,Math.min(780,d.p.y));f.st=best;MSG=best==='free'?'הפרי הונח כגילוי חופשי, רחוק מההזמנות.':`הפרי הונח ליד ההזמנה "${L(best).verb}".`;render();MSG='';});
+
+/* ---------- sketch pad and photo: both stay on this device ---------- */
+function sketchPad(){
+ const o=document.createElement('div');o.className='pad';o.innerHTML=`<div role="dialog" aria-label="שרבוט"><h3 style="margin:0 0 8px">שרבוט</h3><canvas width="600" height="600"></canvas><input class="word" id="skw" placeholder="מילה לשרבוט (לא חובה)" style="width:100%;margin-top:8px"><div class="row" style="margin-top:10px"><button class="btn go" data-p="ok">להניח על הקרקע</button><button class="btn" data-p="clr">לנקות</button><button class="btn" data-p="x">ביטול</button></div></div>`;
+ document.body.appendChild(o);const cv=o.querySelector('canvas'),cx=cv.getContext('2d');cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=6;cx.strokeStyle=PEN;let down=false,drawn=false;
+ const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height];};
+ cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);cx.beginPath();cx.moveTo(x,y);});
+ cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=pt(e);cx.lineTo(x,y);cx.stroke();drawn=true;});
+ cv.addEventListener('pointerup',()=>down=false);
+ o.addEventListener('click',e=>{const a=e.target.dataset.p;if(!a)return;if(a==='clr'){cx.clearRect(0,0,600,600);drawn=false;return;}
+  if(a==='ok'&&drawn){const s=document.createElement('canvas');s.width=s.height=200;s.getContext('2d').drawImage(cv,0,0,200,200);o.remove();add({k:'sketch',img:s.toDataURL('image/png'),w:o.querySelector('#skw').value.trim()||'שרבוט'});return;}
+  o.remove();});
+}
+$('photo').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{const k=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  add({k:'photo',img:c.toDataURL('image/jpeg',.72),w:($('w')&&$('w').value.trim())||'צילום'});};
+ img.src=url;e.target.value='';});
+
+/* ---------- saving to a file ---------- */
+function offer(name,type,text,label){
+ const out=$('out');
+ if(DL){DL.save({filename:name,data:new Blob([text],{type})}).then(()=>{out.innerHTML=`<p class="note">${label} נשמר.</p>`;}).catch(err=>{out.innerHTML=`<p class="note">${err&&err.code==='declined'?'השמירה בוטלה.':'לא הצלחנו לשמור כאן. בגרסה שנפתחת ישירות מהקובץ השמירה עובדת.'}</p>`;});return;}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();}catch(e){}
+ out.innerHTML=`<p class="note">נשלחה בקשה לשמור את ${label}. אם לא נפתחה הורדה, בגרסה שנפתחת ישירות מהקובץ היא עובדת.</p>`;
+}
+function exportAll(){
+ const mine=S.fruits.filter(f=>f.who==='me');
+ const data={נוצר:new Date().toISOString(),כוונה:S.intent,אופן:S.mode==='group'?'קבוצתי':'אישי',קרקע:G[S.ground].name,
+  הזמנות:S.st.map(s=>({הזמנה:L(s.id).verb,כלי:L(s.id).name,קישור:SITE+L(s.id).href,הונחה_בצד:s.skip})),
+  הפירות_שלי:mine.map(f=>({סוג:KIND[f.k],מילה:f.w,איפה:stVerb(f.st),שעה:f.t,בסל:!!f.sh,תמונה:f.img||undefined})),
+  מהסל_הקבוצתי:S.mode==='group'?S.fruits.filter(f=>f.who!=='me'&&f.sh).map(f=>({מי:PEOPLE[f.who].n,סוג:KIND[f.k],מילה:f.w,נתוני_הדגמה:!!f.demo})):undefined,
+  קשרים:S.mine.map(c=>({בין:[byId(c.a)&&byId(c.a).w,byId(c.b)&&byId(c.b).w],מה_מחבר:c.why})),
+  תובנות_ושאלות:S.notes.map(n=>({סוג:n.k==='q'?'שאלה':'תובנה',טקסט:n.w})),מה_התגלה:S.end.found,מה_נוצר:S.end.made,חגיגה:Object.fromEntries(CELEB.map((q,i)=>[q,S.end.c[i]]))};
+ offer('yalkut-shotetut.json','application/json',JSON.stringify(data,null,2),'הילקוט');
+}
+async function inlineImgs(svg){const hrefs=[...new Set((svg.match(/href="img\/[^"]+"/g)||[]).map(x=>x.slice(6,-1)))];
+ for(const u of hrefs){try{const b=await (await fetch(u)).blob();const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);});svg=svg.split(`href="${u}"`).join(`href="${d}"`);}catch(e){}}return svg;}
+async function exportSvg(){
+ const [W,H]=VB(S.ground);let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W*2}" height="${H*2}">${document.querySelector('svg defs').outerHTML}<style>.hw{font-family:"Amatic SC",cursive;font-weight:700}</style><rect width="${W}" height="${H}" fill="#f6eedc"/>${markup({intent:true,conn:true,notes:true})}</svg>`;
+ s=await inlineImgs(s);offer('flow-shotetut.svg','image/svg+xml',s,'הפלואו');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const g=e.target.closest('.sign');if(g){const s=S.st.find(x=>x.id===g.dataset.st);S.sel=s.id;if(!s.skip&&S.step===2)S.place=s.id;if(S.step===0)S.step=1;render();if(S.step===1&&innerWidth<880){const c=document.querySelector('.card');c&&c.scrollIntoView({block:'nearest'});}return;}
+ const t=e.target.closest('button');if(!t||t.closest('.pad'))return;const d=t.dataset;
+ if(d.step){goStep(+d.step);return;}
+ if(d.mode){S.mode=d.mode;S.view='mine';return render();}
+ if(d.ex){return setIntent(+d.ex);}
+ if(d.ground){S.ground=d.ground;S.fruits.forEach(f=>{delete f.x;delete f.y;});return render();}
+ if(d.sel){S.sel=d.sel;return render();}
+ if(d.skip){const s=S.st.find(x=>x.id===d.skip);s.skip=!s.skip;if(S.place===s.id&&s.skip)S.place='free';return render();}
+ if(d.add){S.st.push({id:d.add,skip:false});S.sel=d.add;return render();}
+ if(d.place){S.place=d.place;if(d.place!=='free')S.sel=d.place;return render();}
+ if(d.view){S.view=d.view;S.pick=null;return render();}
+ if(d.stamp){const s=STAMPS.find(x=>x[0]===d.stamp);return add({k:'icon',ic:s[0],w:s[1]});}
+ if(d.conn){const c=suggest().find(x=>x.key===d.conn);if(d.v==='yes'&&c){S.conn[c.key]='yes';S.mine.push({a:c.a,b:c.b,why:'',key:c.key});}else if(d.v)S.conn[d.conn]=d.v;else delete S.conn[d.conn];return render();}
+ if(d.unlink){const c=S.mine.splice(+d.unlink,1)[0];if(c&&c.key)delete S.conn[c.key];return render();}
+ if(d.ins){const c=S.mine[+d.ins],a=byId(c.a),b=byId(c.b);S.notes.push({id:'n'+Date.now(),k:'i',w:c.why||(a.w+' ↔ '+b.w),who:'me'});c.ins=true;return render();}
+ if(d.note){const v=$('nw').value.trim();if(!v){$('nw').focus();return;}S.notes.push({id:'n'+Date.now(),k:d.note==='q'?'q':'i',w:v,who:'me'});return render();}
+ if(d.facl!=null){const c=S.fac.links[+d.facl];c.done=1;if(d.v==='1'){S.mine.push({a:c.a,b:c.b,why:c.why,by:'fac'});}return render();}
+ if(d.faci!=null){const n=S.fac.insights[+d.faci];n.done=1;if(d.v==='1')S.notes.push({id:'n'+Date.now(),k:n.k,w:n.w,who:'me',by:'fac'});return render();}
+ if(d.unnote){S.notes.splice(+d.unnote,1);return render();}
+ const a=d.act,w=$('w')?$('w').value.trim():'';
+ if(a==='photo')$('photo').click();
+ else if(a==='sketch')sketchPad();
+ else if(a==='voice'){if(DIC)voicePad();else{MSG='הקלטה עובדת רק כשהילקוט פתוח בתוך Claude, בדפדפן כרום או באפליקציית המחשב. אפשר לכתוב מילה במקום.';render();MSG='';}}
+ else if(a==='fac')runFac();
+ else if(a==='facstop'){facCtl&&facCtl.abort();}
+ else if(a==='word'){if(w)add({k:'word',w});else $('w').focus();}
+ else if(a==='aha')add({k:'aha',w:w||'רגע של הפתעה'});
+ else if(a==='undo'){for(let i=S.fruits.length-1;i>=0;i--)if(S.fruits[i].who==='me'){S.fruits.splice(i,1);break;}render();}
+ else if(a==='link'){const x=$('ca').value,y=$('cb').value;if(x&&y&&x!==y){S.mine.push({a:x,b:y,why:''});render();}}
+ else if(a==='unpick'){S.pick=null;render();}
+ else if(a==='export')exportAll();
+ else if(a==='svg')exportSvg();
+ else if(a==='full'){const el=$('groundBox');try{const r=el.requestFullscreen&&el.requestFullscreen();r&&r.catch&&r.catch(()=>{});}catch(err){}}
+ else if(a==='reset'){S=fresh(S.ik>=0?S.ik:0);render();}
+ else if(a==='clear'){S=fresh(0);startCustom();S.intent='';S.step=0;render();}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.sh){byId(t.dataset.sh).sh=t.checked;render();}
+ else if(t.dataset.move){const f=byId(t.dataset.move);f.st=t.value;delete f.x;delete f.y;MSG=`הפרי עבר: ${stVerb(t.value)}.`;render();MSG='';}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='intent'){S.intent=t.value;drawGround();save();const hh=$('howhint');if(hh)hh.hidden=/^\s*כיצד/.test(t.value);}
+ else if(t.dataset.why){S.mine[+t.dataset.why].why=t.value;drawGround();save();}
+ else if(t.dataset.cel){S.end.c[+t.dataset.cel]=t.value;save();}
+ else if(t.dataset.end){S.end[t.dataset.end]=t.value;save();}});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.sign');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
+render();
+}
+</script>
+
+</body>
+</html>
