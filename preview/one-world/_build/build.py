@@ -703,6 +703,22 @@ THREE_CSS = ('<style>'
              '</style>\n</head>')
 
 
+FIELD_CSS = ('<style>.fw{display:grid;gap:0;margin-top:clamp(22px,3.4vw,40px);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--surface);text-decoration:none;color:inherit}'
+             '@media (min-width:860px){.fw{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}'
+             '.fw img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:92/50}'
+             '.fw .fw-t{padding:clamp(18px,2.6vw,30px);display:flex;flex-direction:column;gap:10px;justify-content:center}'
+             '.fw h3{margin:0;font-size:clamp(1.4rem,2.2vw,1.8rem)}.fw p{margin:0;color:var(--ink-2);line-height:1.7}'
+             '.fw:hover,.fw:focus-visible{border-color:var(--gold)}.fw .btn{align-self:flex-start}</style>\n</head>')
+
+
+def field_window(ctx):
+    """The word field, the curious visitor's favourite way in (creator 30.11): a window with a glimpse of the field itself."""
+    return (f'<a class="fw rv" href="{ctx.to("field")}"><img src="{ctx.img}field-window.jpg" alt="שדה המילים: מילים, הוגים ומקומות מפוזרים סביב הדמות ההולכת" width="920" height="500" loading="lazy">'
+            '<span class="fw-t"><span class="kick">לשוטט בין מילים</span><h3>שדה המילים</h3>'
+            '<p>מושגים, מקומות והוגים, פזורים כמו כוכבים. אין כאן סדר אחד: גוררים, מתקרבים ונוגעים במילה שמושכת אתכם, ומשם ממשיכים.</p>'
+            '<span class="btn go">להיכנס לשדה</span></span></a>')
+
+
 def p_home_three(ctx):
     """Three energies, three doors, one idea (creator 30.11): the home page orients; the long explanations live behind the doors."""
     s = W.soup('index.html')
@@ -747,7 +763,7 @@ def p_home_three(ctx):
                                      f'<h2 id="discover-h">{W.txt(why.select_one("h2"))}</h2>'
                                      + (f'<p class="lead">{W.inner(close)}</p>' if close else '') +
                                      f'<div class="btns"><a class="btn go" href="{ctx.to("try")}">עשר דקות ראשונות</a><a class="more" href="{ctx.to("the-wanderer")}">לפגוש את המשוטט</a></div></div>'
-                                     f'<div class="mini">{st}</div></div>', label='discover-h')
+                                     f'<div class="mini">{st}</div></div>' + field_window(ctx), label='discover-h')
 
     body += W.seam('w2') + W.section('deep', '<div class="win"><div class="sec-h rv"><p class="kick">להעמיק</p><h2 id="deep-h">שאלה פתוחה, לא ממצא</h2>'
                                      '<p class="q-big">האם שהייה באי־ידיעה, בלי מטרה קבועה מראש, יכולה להיות מקור לידע חדש, וכיצד?</p>'
@@ -773,7 +789,7 @@ def p_home_three(ctx):
                                      cls='deep', label='contact-h')
     spine = [('doors', 'שלוש דלתות'), ('common', 'מה משותף'), ('discover', 'לגלות'), ('deep', 'להעמיק'), ('work', 'לעבוד איתנו'), ('contact', 'יצירת קשר')]
     html = W.page(ctx, 'המשוטט · The Ecosystemic Flâneur', '', body, spine)
-    return html.replace('</head>', THREE_CSS, 1)
+    return html.replace('</head>', THREE_CSS.replace('</head>', '') + FIELD_CSS, 1)
 
 
 W.BUILDERS[''] = p_home_three
@@ -871,6 +887,9 @@ def journey_hub(html, ctx):
                  '<h2 id="together-h">קהילה של משוטטים</h2>'
                  '<p class="lead">אנחנו מבקשים לבנות מרחב משותף למי שרוצים להמשיך לשוטט, להתנסות, ללמוד ולשתף. רוצים לשמוע כשהקהילה תתחיל להתגבש?</p></div>'
                  f'<div class="btns"><a class="btn" href="{COMMUNITY_MAIL}">להצטרף לרשימת העניין</a></div></div></section>\n')
+    i = html.index('<section aria-label="השיחה עם המשוטט"')
+    html = html[:i] + f'<section class="sec jr-field"><div class="wrap">{field_window(ctx)}</div></section>\n' + html[i:]
+    html = html.replace('</head>', FIELD_CSS.replace('</head>', '') + '<style>.jr-field{padding-block:0 clamp(10px,2vw,20px)}.jr-field .fw{margin-top:0}</style>\n</head>', 1)
     return html.replace('</main>', community + '</main>', 1)
 
 

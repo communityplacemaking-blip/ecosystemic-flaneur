@@ -321,3 +321,11 @@ HOME.update({
     'לכתוב פנייה': ('Write to us (in Hebrew)', 'Nous écrire (en hébreu)'),
     'במייל': ('By email', 'Par e-mail'),
 })
+HOME.update({
+    'לשוטט בין מילים': ('Wander among words', 'Flâner parmi les mots'),
+    'מושגים, מקומות והוגים, פזורים כמו כוכבים. אין כאן סדר אחד: גוררים, מתקרבים ונוגעים במילה שמושכת אתכם, ומשם ממשיכים.': (
+        'Concepts, places and thinkers, scattered like stars. There is no single order here: drag, come closer and touch a word that draws you, and go on from there. (Word texts are in Hebrew.)',
+        'Concepts, lieux et penseurs, dispersés comme des étoiles. Il n\'y a pas d\'ordre unique : on fait glisser, on s\'approche et on touche un mot qui attire, puis on continue. (Les textes des mots sont en hébreu.)'),
+    'להיכנס לשדה': ('Enter the field', 'Entrer dans le champ'),
+    'שדה המילים: מילים, הוגים ומקומות מפוזרים סביב הדמות ההולכת': ('The word field: words, thinkers and places scattered around the walking figure', 'Le champ des mots : mots, penseurs et lieux dispersés autour de la figure qui marche'),
+})
