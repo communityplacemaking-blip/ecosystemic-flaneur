@@ -362,18 +362,30 @@ def p_home(ctx):
 {five_block(ins)}''', cls='alt', label='method-h')
 
     w = s.select_one('#work')
-    offers = ''.join(f'<article class="card rv"><h3>{txt(a.select_one("h3"))}</h3><p>{inner(a.select_one("p"))}</p></article>' for a in w.select('.offer'))
+    def offer(a):
+        if not a.select_one('.t-k'):
+            return f'<article class="card rv"><h3>{txt(a.select_one("h3"))}</h3><p>{inner(a.select_one("p"))}</p></article>'
+        body_p = [x for x in a.select('p') if not x.get('class')][0]
+        go = ''.join((f'<a class="btn{" go" if "primary" in (l.get("class") or []) else ""}" href="{ctx.link(l["href"], "")}">{txt(l)}</a>' if 'btn' in (l.get('class') or [])
+                      else f'<a class="more" href="{ctx.link(l["href"], "")}">{txt(l)}</a>') for l in a.select('.go a'))
+        return (f'<article class="card track rv"><span class="k">{txt(a.select_one(".t-k"))}</span><h3>{txt(a.select_one("h3"))}</h3><p>{inner(body_p)}</p>'
+                f'<p class="quiet small">{txt(a.select_one(".for"))}</p><div class="btns">{go}</div></article>')
+    offers = ''.join(offer(a) for a in w.select('.offer'))
+    rl = w.select_one('.research-line')
+    rline = f'<p class="quiet research-line rv">{inner(translate(rl, ctx, ""))}</p>' if rl else ''
     ct = translate(w.select_one('.contact'), ctx, '')
     body += seam('s3') + section('work', f'''<div class="sec-h rv"><p class="kick">{txt(w.select_one(".kicker"))}</p><h2 id="work-h">{txt(w.select_one("h2"))}</h2><p class="lead">{inner(w.select_one(".h-lead"))}</p></div>
-<div class="cards">{offers}</div><div class="card rv" style="margin-top:22px"><div class="split">{inner(ct)}</div></div>''', label='work-h')
+<div class="cards tracks">{offers}</div>{rline}<div class="card rv" style="margin-top:22px"><div class="split">{inner(ct)}</div></div>''', label='work-h')
 
     d = s.select_one('#deeper')
     cards = ''
     for a in d.select('.dp'):
         cards += f'<a class="card rv" href="{ctx.link(a["href"], "")}"><span class="k">{txt(a.select_one("em"))}</span><h3>{txt(a.select_one("b"))}</h3><p>{txt(a.select_one("span"))}</p></a>'
+    au = d.select_one('.audiences')
+    aud = f'<p class="audiences rv">{inner(translate(au, ctx, ""))}</p>' if au else ''
     body += seam('s4') + section('deeper', f'''<div class="sec-h rv"><p class="kick">{txt(d.select_one(".kicker"))}</p><h2 id="deeper-h">{txt(d.select_one("h2"))}</h2><p class="lead">{inner(d.select_one(".h-lead"))}</p></div>
-<div class="cards">{cards}</div><p class="quiet" style="margin-top:22px">{txt(d.select_one(".voices"))}</p>''', cls='deep', label='deeper-h')
-    sp = [('journey', 'מסע בין עולמות'), ('method', 'מהמסע לשיטה'), ('work', 'לאן השיטה מובילה'), ('deeper', 'לעומק')]
+{aud}<div class="cards">{cards}</div><p class="quiet" style="margin-top:22px">{txt(d.select_one(".voices"))}</p>''', cls='deep', label='deeper-h')
+    sp = [('journey', 'מסע בין עולמות'), ('method', 'מהמסע לשיטה'), ('work', 'לעבוד איתנו'), ('deeper', 'לעומק')]
     return page(ctx, 'המשוטט', txt(h.select_one('.lead')), body, sp, pre=threshold(ctx))
 
 
@@ -524,6 +536,16 @@ def p_academy(ctx):
             body += section(sid, f'<div class="acd">{inner(translate(sec.select_one(".wrap") or sec, ctx, "academy/"))}</div>')
             continue
         sp.append((sid, txt(h2)[:24]))
+        if sid == 'offers':  # three tracks (30.11), the same cards as on the home page
+            cards = ''
+            for a in sec.select('.offer'):
+                body_p = [x for x in a.select('p') if not x.get('class')][0]
+                go = ''.join((f'<a class="btn{" go" if "primary" in (l.get("class") or []) else ""}" href="{ctx.link(l["href"], "academy/")}">{txt(l)}</a>' if 'btn' in (l.get('class') or [])
+                              else f'<a class="more" href="{ctx.link(l["href"], "academy/")}">{txt(l)}</a>') for l in a.select('.go a'))
+                cards += (f'<article class="card track rv"><span class="k">{txt(a.select_one(".t-k"))}</span><h3>{txt(a.select_one("h3"))}</h3><p>{inner(body_p)}</p>'
+                          f'<p class="quiet small">{txt(a.select_one(".for"))}</p><div class="btns">{go}</div></article>')
+            body += seam(sid) + section(sid, f'<div class="sec-h rv"><p class="kick">{txt(sec.select_one(".kicker"))}</p><h2 id="offers-h">{txt(h2)}</h2></div><div class="cards tracks">{cards}</div>', cls='alt', label='offers-h')
+            continue
         if sid == 'contact':
             dl = translate(sec.select_one('dl'), ctx, 'academy/') if sec.select_one('dl') else ''
             body += seam(sid) + section(sid, f'<div class="sec-h"><p class="kick">{txt(sec.select_one(".num, .kicker"))}</p><h2 id="contact-h">{txt(h2)}</h2></div><div class="card">{inner(dl) if dl else ""}</div>', cls='deep', label='contact-h')
@@ -543,7 +565,7 @@ def p_academy(ctx):
         if k:
             h2n.insert_before(BeautifulSoup(f'<p class="kick">{txt(k)}</p>', 'html.parser'))
         body += seam(sid) + section(sid, f'<div class="acd">{inner(t)}</div>', cls={'offer': 'alt', 'for': 'alt', 'invite': 'deep'}.get(sid, ''), label=sid + '-h')
-    return page(ctx, 'אקדמי ומקצועי', 'הרצאות, סדנאות, הכשרה ושיתופי פעולה סביב המשוטט האקוסיסטמי.', body, sp)
+    return page(ctx, 'לעבוד איתנו', 'השראה, הכשרה ויישום סביב המשוטט האקוסיסטמי.', body, sp)
 
 
 def p_library(ctx):

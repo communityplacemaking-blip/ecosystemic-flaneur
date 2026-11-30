@@ -51,7 +51,7 @@ _i = [k for k, *_ in W.TERR].index('mechanism') + 1
 W.TERR = W.TERR[:_i] + [('field', 'שדה המילים', 'מושגים, מקומות והוגים לשוטט ביניהם', 62, 61)] + W.TERR[_i:]
 W.TLINKS = W.TLINKS + [('', 'field'), ('field', 'journey')]
 # the footer uses the same names as the doors (architecture review 11.11)
-W.TERR = [(k, {'journey': 'לצאת לשוטט', 'method': 'הדרך'}.get(k, t), *r) for k, t, *r in W.TERR]
+W.TERR = [(k, {'journey': 'לצאת לשוטט', 'method': 'הדרך', 'academy': 'לעבוד איתנו'}.get(k, t), *r) for k, t, *r in W.TERR]
 # footer: "דף הבית" and "דמות המשוטט", so the two are not confused (creator 12.11); the doors keep their own names
 _footer = W.footer
 def _footer_home(ctx):
@@ -528,10 +528,10 @@ def p_home(ctx):
 # The home page is also the installed app's start page, so all the wandering pages are listed on it, not only behind the map button.
 # The whole site is read through four doors and one button (author's choice 8.11: "too much", condense; the mechanism comes after the word field).
 # The same four doors appear in the top menu, in the map window on every page and in the home page legend.
-DOORS = [('the-wanderer', 'המשוטט', 'הדמות, והאורות שלה', ()),
-         ('method', 'הדרך', 'שבע התנועות, ומאיפה הן באות', (('flaneur', 'בקצרה'), ('echoes', 'הדים'))),
+DOORS = [('the-wanderer', 'המשוטט', 'הדמות, והמחקר עליה', (('research', 'בית המחקר'), ('echoes', 'הדים'))),
+         ('method', 'הדרך', 'העמדה, ושבע התנועות', (('flaneur', 'בקצרה'),)),
          ('journey', 'לצאת לשוטט', 'מסע אישי או משותף', (('field', 'שדה המילים'), ('library', 'הספרייה'))),  # one entrance (19.11): the five stages open from the personal path
-         ('academy', 'אקדמי ומקצועי', 'לעבוד יחד', (('research', 'בית המחקר'),))]
+         ('academy', 'לעבוד איתנו', 'השראה, הכשרה ויישום', ())]  # four doors (30.11): research sits with the figure, the professional door is "work with us"
 DOOR_OF = {k: k for k, *_ in DOORS}
 DOOR_OF.update({sk: k for k, _, _, subs in DOORS for sk, _ in subs})
 DOOR_OF.update({'library/toolbox': 'journey', 'library/participatory': 'journey'})  # the catalogs live under the library
@@ -639,7 +639,28 @@ def p_home_why(ctx):
     return html.replace('<a href="#paths"><i></i>', '<a href="#why"><i></i><span>למה המשוטט האקוסיסטמי</span></a><a href="#paths"><i></i>', 1)
 
 
-W.BUILDERS[''] = p_home_why
+HOME_WORK_CSS = ('<style>.hero .promise{font-weight:500;margin-top:clamp(10px,1.6vw,16px);color:var(--gold)}'
+                 '.hero .anchor{margin-top:clamp(10px,1.6vw,16px);letter-spacing:.02em;opacity:.9}'
+                 '.hero .hero-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-top:clamp(18px,3vw,30px)}.hero .hero-acts .hero-go{margin-top:0;flex-basis:100%}'
+                 '.cards.tracks .track{display:flex;flex-direction:column}.cards.tracks .track .btns{margin-top:auto;padding-top:14px}'
+                 '.research-line{margin-top:22px}.audiences{max-width:68ch;line-height:1.75;margin-bottom:22px}</style>\n</head>')
+
+
+def p_home_work(ctx):
+    """Work with us (30.11): the promise and the anchor in the hero, two quiet ways in beside the legend."""
+    html = p_home_why(ctx)
+    k = '<p class="lead" style="font-size:1.35em">שוטטות — מצב של היות בעולם.</p>'
+    assert k in html
+    html = html.replace(k, k + '<p class="promise">לראות מבעד לרעש. להבחין באפשרויות. ליצור תנועה.</p>', 1)
+    i = html.index('<p class="opening">'); j = html.index('</p>', i)
+    html = html[:j] + ' מתוך המפגש הזה צומחת היכולת להבחין: לראות מעבר לרעש ולדפוסים המוכרים, ולהפוך את מה שמתגלה לאפשרויות חדשות.</p><p class="anchor">מקשיבים. משתתפים. מבחינים. יוצרים.' + html[j:]
+    i = html.index('<details id="legend" class="hero-go">'); j = html.index('</details>', i) + len('</details>')
+    html = (html[:i] + f'<div class="hero-acts">{html[i:j]}<a class="btn" href="{ctx.to("method")}">להכיר את הגישה</a><a class="btn" href="{ctx.to("academy")}">לעבוד איתנו</a></div>' + html[j:])
+    html = html.replace('<details id="legend" class="hero-go">', '<details id="legend" class="hero-go" style="order:3">', 1)
+    return html.replace('</head>', HOME_WORK_CSS, 1)
+
+
+W.BUILDERS[''] = p_home_work
 if not LIVE_BUILD:
     W.BUILDERS['system'] = p_system
 
@@ -760,7 +781,8 @@ def stars_story(html):
     b = html.rindex('<div class="seam"', a, c)
     old = html[a:b]
     secs = re.findall(r'<section class="sec[^"]*" id="(\w+)"[^>]*>(.*?)</section>', old, re.S)
-    story = [x for x in secs if x[0] != 'invite']
+    after = ''.join(W.seam(m.group(1)) + m.group(0) for m in re.finditer(r'<section class="sec[^"]*" id="(osim|vision)"[^>]*>.*?</section>', old, re.S))
+    story = [x for x in secs if x[0] not in ('invite', 'osim', 'vision')]  # applied work and the long vision stay outside the story (30.11)
     invite = [x for x in secs if x[0] == 'invite'][0][1]
     n = len(story)
 
@@ -797,7 +819,7 @@ def stars_story(html):
     new = ('<section class="sec vc-sec" id="path" aria-label="סיפור הדרך"><script>document.documentElement.classList.add("js-c")</script>'
            '<div class="vc" id="vc"><div class="wrap"><div class="lane"><svg class="trail" aria-hidden="true"></svg>'
            + ''.join(cards) + '<div class="tail"></div></div>' + end + '</div></div></section>')
-    html = html[:a] + new + html[b:]
+    html = html[:a] + new + after + html[b:]
     src = re.search(r'<script src="([^"]*)worlds\.js"></script>', html).group(1)
     return html.replace('</body>', f'<script src="{src}stars.js"></script>\n</body>', 1)
 

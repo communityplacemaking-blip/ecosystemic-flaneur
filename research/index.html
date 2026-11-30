@@ -36,6 +36,7 @@
 .am .k-ext{color:var(--t-ext)}
 .am .k-insp{color:var(--terra)}
 .am .k-res{color:var(--t-prop)}
+.am .layers{margin:10px 0 18px}.am .layers .seq{font-weight:500;margin:4px 0 10px}.am .layers .plain{margin:0}.am .layers li{margin-bottom:6px;line-height:1.6}
 .am h3{margin-bottom:6px}
 .am .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .am .card{padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
@@ -91,14 +92,14 @@
 <a class="skip" href="#main">דלגו לתוכן</a>
 <header class="wb"><div class="wb-in">
 <a class="brand" href="../"><span class="fig-mini"><img src="../img/flaneur-figure.png" alt="" width="25" height="22"></span>המשוטט</a>
-<nav class="wb-nav" aria-label="עמודים"><a href="../the-wanderer/">המשוטט</a><a href="../method/">הדרך</a><a href="../journey/">לצאת לשוטט</a><a href="../academy/" aria-current="true">אקדמי ומקצועי</a><a class="wb-ten" href="../try/">טעימה ראשונה</a></nav>
+<nav class="wb-nav" aria-label="עמודים"><a href="../the-wanderer/" aria-current="true">המשוטט</a><a href="../method/">הדרך</a><a href="../journey/">לצאת לשוטט</a><a href="../academy/">לעבוד איתנו</a><a class="wb-ten" href="../try/">טעימה ראשונה</a></nav>
 <nav class="langs" aria-label="שפה · Language"><b aria-current="true">עב</b><a href="../en/research/" hreflang="en" lang="en">EN</a><a href="../fr/" hreflang="fr" lang="fr">FR</a></nav><button class="sky" type="button" aria-pressed="false"><span class="sky-ic" aria-hidden="true"></span><span class="sky-l">לילה</span></button>
 <button class="terr-btn" type="button" aria-expanded="false" aria-controls="terr"><span class="tl">נצא לדרך</span></button>
 </div></header>
 <div class="terr" id="terr" role="dialog" aria-modal="true" aria-labelledby="terr-h" hidden>
 <div class="terr-in">
 <div class="terr-h"><h2 id="terr-h">נצא לדרך</h2><button class="terr-close" type="button">לסגור</button></div>
-<div class="terr-doors"><ul class="doors"><li><a class="dr" href="../the-wanderer/"><i aria-hidden="true"></i><b>המשוטט</b><small>הדמות, והאורות שלה</small></a></li><li><a class="dr" href="../method/"><i aria-hidden="true"></i><b>הדרך</b><small>שבע התנועות, ומאיפה הן באות</small></a><div class="dr-subs"><a href="../flaneur/">בקצרה</a><a href="../echoes/">הדים</a></div></li><li><a class="dr" href="../journey/"><i aria-hidden="true"></i><b>לצאת לשוטט</b><small>מסע אישי או משותף</small></a><div class="dr-subs"><a href="../field/">שדה המילים</a><a href="../library/">הספרייה</a></div></li><li class="here"><a class="dr" href="../academy/"><i aria-hidden="true"></i><b>אקדמי ומקצועי</b><small>לעבוד יחד</small></a><div class="dr-subs"><a href="./" aria-current="page">בית המחקר</a></div></li></ul><a class="dr-ten" href="../try/">טעימה ראשונה · 10 דקות</a></div>
+<div class="terr-doors"><ul class="doors"><li class="here"><a class="dr" href="../the-wanderer/"><i aria-hidden="true"></i><b>המשוטט</b><small>הדמות, והמחקר עליה</small></a><div class="dr-subs"><a href="./" aria-current="page">בית המחקר</a><a href="../echoes/">הדים</a></div></li><li><a class="dr" href="../method/"><i aria-hidden="true"></i><b>הדרך</b><small>העמדה, ושבע התנועות</small></a><div class="dr-subs"><a href="../flaneur/">בקצרה</a></div></li><li><a class="dr" href="../journey/"><i aria-hidden="true"></i><b>לצאת לשוטט</b><small>מסע אישי או משותף</small></a><div class="dr-subs"><a href="../field/">שדה המילים</a><a href="../library/">הספרייה</a></div></li><li><a class="dr" href="../academy/"><i aria-hidden="true"></i><b>לעבוד איתנו</b><small>השראה, הכשרה ויישום</small></a></li></ul><a class="dr-ten" href="../try/">טעימה ראשונה · 10 דקות</a></div>
 </div></div>
 
 <main id="main">
@@ -208,6 +209,8 @@
         <li>כיצד שוטטות מאפשרת לזהות מפגשים, יחסים ותהליכים שאינם נראים דרך התבוננות תכליתית וממוקדת מטרה?</li>
         <li>כיצד ידע גופני, חווייתי ומקומי משתתף ביצירת הבנה של המרחב?</li>
         <li>כיצד האדם, כחלק מהמערכת שאותה הוא חוקר, משתתף ביצירת ידע חדש עליה?</li>
+        <li>האם שהייה באי־ידיעה, בלי מטרה קבועה מראש, יכולה להיות מקור לידע חדש, וכיצד?</li>
+        <li>מה משתנה בידע שנוצר כאשר המשוטט עובר מצופה למשתתף, ומה מאפשר להבחין מבעד לרעש?</li>
       </ol>
       <ul class="plain">
         <li>ספר על השוטטות נמצא בכתיבה.</li>
@@ -219,7 +222,18 @@
     <section id="methodology">
       <p class="num">05</p>
       <h2>מתודולוגיה: שוטטות כעמדת מחקר</h2>
-      <p class="prose">השוטטות כאן אינה רק הליכה במרחב. היא עמדת מחקר ודרך ליצירת ידע, שנעה בין חמישה מרכיבים: התנסות אישית, התבוננות, פרשנות, מפגש עם אנשים, ויצירה של ידע חדש מתוך מה שנפגש.</p>
+      <p class="prose">השוטטות כאן אינה רק הליכה במרחב. היא עמדת מחקר ודרך ליצירת ידע, שאפשר לתאר בשני רבדים, שאין לערבב ביניהם.</p>
+      <span class="k k-res">מחקר בתהליך</span>
+      <div class="two layers">
+        <div class="card"><h3>העמדה האפיסטמולוגית</h3><p class="seq">עצירה · אי־ידיעה · התבוננות · הקשבה</p><p>התנאים והעמדה שמאפשרים מפגש פתוח עם העולם ויצירת ידע.</p></div>
+        <div class="card"><h3>מהלך השוטטות היוצר</h3><p class="seq">הקשבה ← השתתפות ← הבחנה ← יצירה</p><ul class="plain">
+          <li><b>הקשבה:</b> השהיית הידיעה המוקדמת, יציאה מהאוטומט ופתיחות למה שמתרחש.</li>
+          <li><b>השתתפות:</b> כניסה למערכת ומעורבות ביצירת ידע, ולא רק צפייה מבחוץ.</li>
+          <li><b>הבחנה:</b> היכולת לראות מבעד לרעש הפנימי והחיצוני, לזהות דפוסים, קשרים, הזדמנויות ומה שעד כה לא היה גלוי.</li>
+          <li><b>יצירה:</b> להפוך את ההבחנה לאפשרויות חדשות, רעיונות, פרשנות, פעולה ומציאות חדשה.</li>
+        </ul></div>
+      </div>
+      <p class="prose">שני הרבדים הם מסגרת רעיונית ומתודולוגית מתפתחת, ולא רצף קשיח. שבע התנועות של השיטה, בהמשך הסעיף, הן רצף התרגול של מסע. הן משלימות את שני הרבדים ונפגשות איתם, בלי התאמה של תנועה מול תנועה. המושג "גישה מבחינה" מופיע כבר בתזה מ־2012; שני הרבדים עצמם הם ניסוח מאוחר יותר.</p>
       <p class="prose">השיטה לא נבחנה במחקר אמפירי שיטתי, ואין לה עדיין פרוטוקול מחקרי מגובש. מה שמוצג כאן הוא פרקטיקה מתפתחת, שנוסתה בסדנאות, בהוראה ובעבודה עם קבוצות, ואת היסודות המושגיים שלה.</p>
       <ul class="legend">
         <li><span class="k k-thesis">התזה, 2012</span><br>מה שהתזה עצמה עסקה בו והציגה.</li>
@@ -302,12 +316,15 @@
 
     <section id="axes">
       <p class="num">06</p>
-      <h2>נקודות מפגש עם עושים קהילה</h2>
+      <h2>מהמשוטט לעושים קהילה</h2>
+      <p class="prose">עושים קהילה נולדו מתוך השוטטות, לא לפניה. שוטטות מאפשרת להיכנס למקום בלי להניח מראש מה הוא צריך. מהמפגש עם המקום ועם האנשים נולדת השתתפות, ומתוך ההשתתפות נולדת יצירה קהילתית.</p>
+      <blockquote class="quote">לא מתחילים במיפוי כדי לבנות קהילה. מתחילים במפגש עם המקום והאנשים, ומתוך המפגש נוצרים ידע, קשרים ופעולה משותפת. המפה היא תשתית שמאפשרת להם להמשיך להתפתח.</blockquote>
+      <p class="prose">המיפוי הקהילתי הוא אחד האמצעים המרכזיים של עושים קהילה: תשתית ידע משותפת, שתושבים, רשויות וארגונים ממשיכים לכתוב יחד.</p>
       <div class="two">
-        <div class="card"><h3>המשוטט האקוסיסטמי</h3><p>חוקר את האקולוגיה האנושית במרחב העירוני.</p></div>
-        <div class="card"><h3>עושים קהילה</h3><p>מפתח תהליכים השתתפותיים ליצירת ידע מקומי, קשרים ופעולה משותפת. <a href="https://osimkehila.co.il/">לאתר עושים קהילה</a></p></div>
+        <div class="card"><h3>המשוטט האקוסיסטמי</h3><p>שואל מה קורה בין אדם, מקום וחברה כשעוצרים לפני שיודעים.</p></div>
+        <div class="card"><h3>עושים קהילה</h3><p>עושה מזה עבודה קהילתית משתתפת, עם מחקר ושפה משלו. <a href="https://osimkehila.co.il/">לאתר עושים קהילה</a></p></div>
       </div>
-      <p class="prose">שני הצירים עצמאיים, ויכולים להזין זה את זה: השוטטות מחדדת את הקשב למקום ולמה שנוצר בו, והתהליכים ההשתתפותיים פותחים את המפגש לאנשים נוספים ולידע שהם נושאים.</p>
+      <p class="prose">אלה שני צירים עצמאיים שנפגשים. הם מזינים זה את זה, ואף אחד מהם אינו כלי בשירות השני.</p>
     </section>
 
     <section id="collaborate">
@@ -321,7 +338,7 @@
         <li>סמינרים וקורסים.</li>
         <li>שיתופי פעולה בין מחקר לפרקטיקה.</li>
       </ul>
-      <p class="btns"><a class="btn go" href="mailto:info@osimkehila.co.il?subject=%D7%A9%D7%99%D7%AA%D7%95%D7%A3%20%D7%A4%D7%A2%D7%95%D7%9C%D7%94%20%D7%9E%D7%97%D7%A7%D7%A8%D7%99%3A%20%D7%94%D7%9E%D7%A9%D7%95%D7%98%D7%98%20%D7%94%D7%90%D7%A7%D7%95%D7%A1%D7%99%D7%A1%D7%98%D7%9E%D7%99">לכתוב לנו</a> <a class="more" href="../academy/">אקדמי ומקצועי: הדרך והעבודה בשטח</a></p>
+      <p class="btns"><a class="btn go" href="mailto:info@osimkehila.co.il?subject=%D7%A9%D7%99%D7%AA%D7%95%D7%A3%20%D7%A4%D7%A2%D7%95%D7%9C%D7%94%20%D7%9E%D7%97%D7%A7%D7%A8%D7%99%3A%20%D7%94%D7%9E%D7%A9%D7%95%D7%98%D7%98%20%D7%94%D7%90%D7%A7%D7%95%D7%A1%D7%99%D7%A1%D7%98%D7%9E%D7%99">לכתוב לנו</a> <a class="more" href="../academy/">לעבוד איתנו: הדרך והעבודה בשטח</a></p>
     </section>
 
     <section id="publications">
@@ -403,7 +420,7 @@
 </div>
 </main>
 
-<footer class="wf"><div class="wrap"><span class="wf-brand">המשוטט · <span lang="en" dir="ltr">The Ecosystemic Flâneur</span></span><a href="../">דף הבית</a><a href="../the-wanderer/">דמות המשוטט</a><a href="../flaneur/">השיטה בקצרה</a><a href="../method/">הדרך</a><a href="../journey/">לצאת לשוטט</a><a href="../field/">שדה המילים</a><a href="../academy/">אקדמי ומקצועי</a><a href="../library/">הספרייה</a><a href="../try/">טעימה ראשונה</a><a href="../echoes/">הדים</a><a href="./">בית המחקר</a><span>איורים: ליאל</span></div></footer>
+<footer class="wf"><div class="wrap"><span class="wf-brand">המשוטט · <span lang="en" dir="ltr">The Ecosystemic Flâneur</span></span><a href="../">דף הבית</a><a href="../the-wanderer/">דמות המשוטט</a><a href="../flaneur/">השיטה בקצרה</a><a href="../method/">הדרך</a><a href="../journey/">לצאת לשוטט</a><a href="../field/">שדה המילים</a><a href="../academy/">לעבוד איתנו</a><a href="../library/">הספרייה</a><a href="../try/">טעימה ראשונה</a><a href="../echoes/">הדים</a><a href="./">בית המחקר</a><span>איורים: ליאל</span></div></footer>
 
 <script>
 (function(){

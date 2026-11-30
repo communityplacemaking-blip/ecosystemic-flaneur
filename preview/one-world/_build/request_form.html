@@ -5,7 +5,7 @@
 <label><input type="radio" name="kind" value="סדנת שוטטות" checked><span>סדנת שוטטות</span></label>
 <label><input type="radio" name="kind" value="הרצאה"><span>הרצאה</span></label>
 <label><input type="radio" name="kind" value="תהליך משתף או קהילתי"><span>תהליך משתף או קהילתי</span></label>
-<label><input type="radio" name="kind" value="הכשרה מקצועית"><span>הכשרה מקצועית</span></label>
+<label><input type="radio" name="kind" value="עדכון על ההכשרה כשתיפתח"><span>עדכון על ההכשרה</span></label>
 <label><input type="radio" name="kind" value="שיתוף פעולה אחר"><span>שיתוף פעולה אחר</span></label>
 </div></fieldset>
 <label class="rq-f"><span>עבור מי?</span><input name="who" placeholder="למשל: צוות ברשות מקומית, קהילה, כיתה, ארגון"></label>
@@ -48,3 +48,8 @@ document.getElementById('rq-copy').addEventListener('click',function(){var t=dra
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){fb(t);ok()});else{fb(t);ok()}});
 function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
 })()</script>
+<script>(function(){var map={'#request-workshop':'סדנת שוטטות','#request-process':'תהליך משתף או קהילתי'};
+function go(){var v=map[location.hash];if(!v)return;var f=document.getElementById('request');if(!f)return;
+var r=f.querySelector('input[name=kind][value="'+v+'"]');if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}
+f.scrollIntoView({block:'start'})}
+window.addEventListener('hashchange',go);if(document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go)})();</script>
