@@ -243,3 +243,6 @@ html[data-sky="day"] .btn:not(.go):not(.primary) { border-color: rgba(13, 31, 56
 html[data-sky="day"] .sky, html[data-sky="day"] .terr-btn, html[data-sky="day"] .wb-app { border-color: rgba(13, 31, 56, .16); background: rgba(255, 255, 255, .65); }
 html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; color: #0D1F38; }
 @media (prefers-reduced-motion: reduce) { html[data-sky] .btn.go::before, html[data-sky] .btn.primary::before { transition: none; } }
+
+/* mobile: a lower header leaves more of the first screen to the page (creator 30.11) */
+@media (max-width: 600px) { .wb-in { min-height: 50px; padding-block: 5px; } }

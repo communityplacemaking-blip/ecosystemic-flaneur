@@ -329,3 +329,4 @@ HOME.update({
     'להיכנס לשדה': ('Enter the field', 'Entrer dans le champ'),
     'שדה המילים: מילים, הוגים ומקומות מפוזרים סביב הדמות ההולכת': ('The word field: words, thinkers and places scattered around the walking figure', 'Le champ des mots : mots, penseurs et lieux dispersés autour de la figure qui marche'),
 })
+HOME.update({'לסיפור המסע המלא': ('The full story of the journey (in Hebrew)', 'L\'histoire complète du parcours (en hébreu)')})

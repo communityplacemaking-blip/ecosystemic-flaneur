@@ -794,6 +794,9 @@ html[data-sky="day"] .sky, html[data-sky="day"] .terr-btn, html[data-sky="day"] 
 html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; color: #0D1F38; }
 @media (prefers-reduced-motion: reduce) { html[data-sky] .btn.go::before, html[data-sky] .btn.primary::before { transition: none; } }
 
+/* mobile: a lower header leaves more of the first screen to the page (creator 30.11) */
+@media (max-width: 600px) { .wb-in { min-height: 50px; padding-block: 5px; } }
+
 /* ---------- star map as discovery (the Wanderer page) ---------- */
 .lights.disc .sky-map .route { display: none; }
 .sky-map .hist { fill: none; stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 2s var(--ease); }

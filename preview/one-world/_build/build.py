@@ -530,12 +530,12 @@ def p_home(ctx):
 # The home page is also the installed app's start page, so all the wandering pages are listed on it, not only behind the map button.
 # The whole site is read through four doors and one button (author's choice 8.11: "too much", condense; the mechanism comes after the word field).
 # The same four doors appear in the top menu, in the map window on every page and in the home page legend.
-DOORS = [('journey', 'לגלות', 'לשוטט, לקרוא, להתנסות', (('the-wanderer', 'המשוטט'), ('field', 'שדה המילים'), ('library', 'הספרייה'))),
-         ('research', 'להעמיק', 'המחקר, המקורות והגישה', (('method', 'הגישה לעומק'), ('echoes', 'הדים'), ('research/sources', 'מקורות'))),
+DOORS = [('journey', 'לגלות', 'לשוטט, לקרוא, להתנסות', (('the-wanderer', 'המשוטט'), ('field', 'שדה המילים'))),
+         ('research', 'להעמיק', 'המחקר, המקורות והגישה', (('method', 'הגישה לעומק'), ('library', 'הספרייה'), ('echoes', 'הדים'), ('research/sources', 'מקורות'))),
          ('academy', 'לעבוד איתנו', 'סדנאות, למידה ותהליכים', ())]  # three doors, three energies (creator 30.11): the curious, the deep, the client
 DOOR_OF = {k: k for k, *_ in DOORS}
 DOOR_OF.update({sk: k for k, _, _, subs in DOORS for sk, _ in subs})
-DOOR_OF.update({'library/toolbox': 'journey', 'library/participatory': 'journey'})  # the catalogs live under the library
+DOOR_OF.update({'library/toolbox': 'research', 'library/participatory': 'research'})  # the catalogs live under the library, behind the deepen door (creator 30.11)
 DOOR_OF['mechanism'] = 'journey'  # the five stages live inside the one entrance, under personal wandering (19.11)
 DOOR_OF['en/research'] = 'research'
 _footer_doors = W.footer
@@ -686,7 +686,15 @@ MAIL = 'info@osimkehila.co.il'
 THREE_CSS = ('<style>'
              '.hero .promise{font-weight:500;margin-top:clamp(10px,1.6vw,16px);color:var(--gold)}'
              '.hero .opening{max-width:54ch;margin-top:clamp(12px,2vw,20px);line-height:1.75;font-weight:300;opacity:.92}'
-             '.hero .door-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(18px,3vw,28px)}'
+             '.h3-hero .door-btns{display:none}.h3-hero .hero-fig{z-index:3}'
+             '.h3-hero .wrap{min-height:0;padding-block:clamp(28px,4.4vw,56px) clamp(8px,1.6vw,18px)}'
+             '.h3-hero .hero-fig{width:min(260px,62%)}'
+             '#doors{padding-top:clamp(8px,1.6vw,18px)}#doors .sec-h{margin-bottom:clamp(14px,2vw,22px)}#doors h2{font-size:clamp(1.35rem,2.4vw,1.9rem)}'
+             '@media (max-width:860px){.h3-hero .wrap{position:relative;padding-block:18px 6px;gap:4px}.h3-hero .hero-fig{position:absolute;top:30px;left:var(--gut,16px);width:96px;margin:0;order:0}.h3-hero .hero-text .lead{max-width:calc(100% - 100px)}.h3-hero .hero-cap{display:none}'
+             '@media (max-width:380px){.h3-hero .hero-fig{width:80px;top:30px}}.h3-hero .kick{margin-bottom:4px}.h3-hero .promise{margin-top:12px;line-height:1.55}'
+             '.h3-hero .door-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.h3-hero .door-btns .btn{justify-content:center;text-align:center;padding-inline:6px;white-space:nowrap}'
+             '.h3-hero h1{font-size:clamp(2.2rem,11vw,2.9rem)}.h3-hero .lead{margin-top:10px}.h3-hero .opening{margin-top:10px;line-height:1.65}'
+             '.doors3 .card{padding:16px 18px;gap:6px}.doors3 h3{font-size:1.35rem}.doors3 .btns{padding-top:4px}}'
              '.doors3{display:grid;gap:clamp(14px,2vw,22px)}@media (min-width:860px){.doors3{grid-template-columns:repeat(3,minmax(0,1fr))}}'
              '.doors3 .card{display:flex;flex-direction:column;gap:10px}.doors3 h3{margin:0;font-size:clamp(1.5rem,2.4vw,1.9rem)}'
              '.doors3 .who{margin:0;color:var(--ink-2);line-height:1.65}.doors3 .sub{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 0;padding:0;list-style:none}'
@@ -719,6 +727,18 @@ def field_window(ctx):
             '<span class="btn go">להיכנס לשדה</span></span></a>')
 
 
+def story_invite(ctx):
+    """The story of the way belongs to discovery too (creator 30.11): an invitation from the discover door, the full story stays in one place."""
+    src = W.soup('index.html').select_one('#journey')
+    return (f'<div class="story-inv rv"><p class="kick">{W.txt(src.select_one(".kicker")).split("·")[-1].strip()}</p><h3>{W.txt(src.select_one("h2"))}</h3>'
+            f'<p>{W.inner(src.select_one(".h-lead"))}</p>'
+            f'<p class="btns"><a class="btn" href="{ctx.link("academy/#story", "")}">לסיפור המסע המלא</a></p></div>')
+
+
+STORY_CSS = ('<style>.story-inv{margin-top:clamp(22px,3.4vw,40px);padding:clamp(18px,2.6vw,30px);border-radius:var(--r);border:1px dashed var(--line-2,var(--line));max-width:72ch}'
+             '.story-inv h3{margin:4px 0 8px;font-size:clamp(1.3rem,2vw,1.6rem)}.story-inv p{margin:0;color:var(--ink-2);line-height:1.75}.story-inv .btns{margin-top:14px}</style>\n</head>')
+
+
 def p_home_three(ctx):
     """Three energies, three doors, one idea (creator 30.11): the home page orients; the long explanations live behind the doors."""
     s = W.soup('index.html')
@@ -727,8 +747,8 @@ def p_home_three(ctx):
             '<p class="lead" style="font-size:1.35em">שוטטות — מצב של היות בעולם.</p>'
             '<p class="promise">לראות מבעד לרעש. להבחין באפשרויות. ליצור תנועה.</p>'
             '<p class="opening">גישה שמזמינה לעצור לפני שיודעים, להקשיב ולהבחין במה שמתגלה: ברחוב, בקהילה ובארגון. אפשר להיכנס אליה בשלוש דרכים.</p>'
-            f'<div class="door-btns"><a class="btn" href="{ctx.to("journey")}">לגלות</a><a class="btn" href="{ctx.to("research")}">להעמיק</a><a class="btn" href="{ctx.to("academy")}">לעבוד איתנו</a></div>')
-    body = W.hero(ctx, 'home', labels, text, inner_cls='', anchor='.28,.78', density=1.15)
+            f'<nav class="door-btns" aria-label="שלוש דלתות"><a class="btn" href="{ctx.to("journey")}">לגלות</a><a class="btn" href="{ctx.to("research")}">להעמיק</a><a class="btn" href="{ctx.to("academy")}">לעבוד איתנו</a></nav>')
+    body = W.hero(ctx, 'home', labels, text, inner_cls='h3-hero', anchor='.28,.78', density=1.15)
 
     def href(k):
         return ctx.link(k, '') if '#' in k else ctx.to(k)
@@ -736,16 +756,16 @@ def p_home_three(ctx):
         ('לגלות', 'למי שנמשך לסקרנות, להליכה לאיבוד ולמפגש פתוח עם העולם.',
          [('try', 'עשר דקות ראשונות'), ('the-wanderer', 'המשוטט'), ('field', 'שדה המילים')], ('journey', 'לצאת לשוטט')),
         ('להעמיק', 'למי שמבקש את המקורות: הפלנר, המחקר והרעיונות שמאחורי הגישה.',
-         [('method', 'הגישה לעומק'), ('echoes', 'הדים'), ('research/sources', 'מקורות')], ('research', 'לבית המחקר')),
+         [('method', 'הגישה לעומק'), ('library', 'הספרייה'), ('echoes', 'הדים'), ('research/sources', 'מקורות')], ('research', 'לבית המחקר')),
         ('לעבוד איתנו', 'לארגונים, רשויות, בתי ספר וקהילות שמחפשים דרך חדשה לפעול.',
          [('academy/#offer-inspire', 'השראה והתנסות'), ('academy/#offer-learn', 'למידה והכשרה'), ('academy/#offer-apply', 'יישום וליווי')], ('academy', 'מה אפשר לעשות יחד')),
     ]
     dc = ''
     for name, who, subs, (gk, gl) in cards:
         sub = ''.join(f'<li><a class="more" href="{href(k)}">{t}</a></li>' for k, t in subs)
-        dc += (f'<article class="card rv"><h3>{name}</h3><p class="who">{who}</p><ul class="sub">{sub}</ul>'
+        dc += (f'<article class="card"><h3>{name}</h3><p class="who">{who}</p><ul class="sub">{sub}</ul>'
                f'<div class="btns"><a class="btn go" href="{ctx.to(gk)}">{gl}</a></div></article>')
-    body += W.seam('d3') + W.section('doors', '<div class="sec-h rv"><p class="kick">שלוש דלתות, גישה אחת</p><h2 id="doors-h">מאיפה תרצו להיכנס?</h2></div>'
+    body += W.section('doors', '<div class="sec-h"><p class="kick">שלוש דלתות, גישה אחת</p><h2 id="doors-h">מאיפה תרצו להיכנס?</h2></div>'
                                      f'<div class="doors3">{dc}</div>', label='doors-h')
 
     anchor = [('מקשיבים.', 'משהים את מה שחושבים שיודעים, ויוצאים מהאוטומט.'), ('משתתפים.', 'נכנסים למקום ולמערכת, ולא רק מתבוננים מבחוץ.'),
@@ -763,11 +783,11 @@ def p_home_three(ctx):
                                      f'<h2 id="discover-h">{W.txt(why.select_one("h2"))}</h2>'
                                      + (f'<p class="lead">{W.inner(close)}</p>' if close else '') +
                                      f'<div class="btns"><a class="btn go" href="{ctx.to("try")}">עשר דקות ראשונות</a><a class="more" href="{ctx.to("the-wanderer")}">לפגוש את המשוטט</a></div></div>'
-                                     f'<div class="mini">{st}</div></div>' + field_window(ctx), label='discover-h')
+                                     f'<div class="mini">{st}</div></div>' + field_window(ctx) + story_invite(ctx), label='discover-h')
 
     body += W.seam('w2') + W.section('deep', '<div class="win"><div class="sec-h rv"><p class="kick">להעמיק</p><h2 id="deep-h">שאלה פתוחה, לא ממצא</h2>'
                                      '<p class="q-big">האם שהייה באי־ידיעה, בלי מטרה קבועה מראש, יכולה להיות מקור לידע חדש, וכיצד?</p>'
-                                     f'<div class="btns"><a class="btn go" href="{ctx.to("research")}">לבית המחקר</a><a class="more" href="{ctx.to("research/sources")}">מקורות</a></div></div>'
+                                     f'<div class="btns"><a class="btn go" href="{ctx.to("research")}">לבית המחקר</a><a class="more" href="{ctx.to("research/sources")}">מקורות</a><a class="more" href="{ctx.to("library")}">הספרייה</a></div></div>'
                                      '<div class="mini one"><article class="card rv"><h4>העמדה</h4><p>עצירה · אי־ידיעה · התבוננות · הקשבה</p></article>'
                                      '<article class="card rv"><h4>המהלך היוצר</h4><p>הקשבה ← השתתפות ← הבחנה ← יצירה</p></article>'
                                      '<p class="quiet small">שני רבדים של גישה מתפתחת, ולא פרוטוקול מחקרי מגובש.</p></div></div>', cls='alt', label='deep-h')
@@ -789,7 +809,7 @@ def p_home_three(ctx):
                                      cls='deep', label='contact-h')
     spine = [('doors', 'שלוש דלתות'), ('common', 'מה משותף'), ('discover', 'לגלות'), ('deep', 'להעמיק'), ('work', 'לעבוד איתנו'), ('contact', 'יצירת קשר')]
     html = W.page(ctx, 'המשוטט · The Ecosystemic Flâneur', '', body, spine)
-    return html.replace('</head>', THREE_CSS.replace('</head>', '') + FIELD_CSS, 1)
+    return html.replace('</head>', THREE_CSS.replace('</head>', '') + FIELD_CSS.replace('</head>', '') + STORY_CSS, 1)
 
 
 W.BUILDERS[''] = p_home_three
@@ -847,7 +867,7 @@ DISCOVER, DEEPEN, WORK = 'לגלות', 'להעמיק', 'לעבוד איתנו'
 _W = ('academy', WORK, 'מה אפשר לעשות יחד')
 CONTINUE = {
     'the-wanderer': [('journey', DISCOVER, 'לצאת לשוטט'), ('research', DEEPEN, 'לבית המחקר'), _W],
-    'library': [('journey', DISCOVER, 'לצאת לשוטט'), ('research', DEEPEN, 'לבית המחקר'), _W],
+    'library': [('journey', DISCOVER, 'לצאת לשוטט'), ('research/sources', DEEPEN, 'מקורות'), _W],
     'try': [('journey', DISCOVER, 'למסע המלא'), ('flaneur', 'הגישה', 'הגישה בקצרה'), _W],
     'journey': [('the-wanderer', DISCOVER, 'לפגוש את המשוטט'), ('research', DEEPEN, 'לבית המחקר'), _W],
     'research': [('journey', DISCOVER, 'לצאת לשוטט'), ('research/sources', DEEPEN, 'מקורות'), _W],
@@ -868,7 +888,7 @@ def continue_strip(ctx, key):
     return f'<nav class="sec cont" aria-labelledby="cont-h"><div class="wrap"><h2 id="cont-h">להמשיך מכאן</h2><ul>{items}</ul></div></nav>\n'
 
 
-JOURNEY_WAYS = (('try', 'עשר דקות ראשונות'), ('the-wanderer', 'המשוטט'), ('field', 'שדה המילים'), ('library', 'הספרייה'))
+JOURNEY_WAYS = (('try', 'עשר דקות ראשונות'), ('the-wanderer', 'המשוטט'), ('field', 'שדה המילים'))
 COMMUNITY_MAIL = ('mailto:info@osimkehila.co.il?subject=%D7%A8%D7%A9%D7%99%D7%9E%D7%AA%20%D7%A2%D7%A0%D7%99%D7%99%D7%9F%3A%20'
                   '%D7%A7%D7%94%D7%99%D7%9C%D7%AA%20%D7%94%D7%9E%D7%A9%D7%95%D7%98%D7%98%D7%99%D7%9D')
 
@@ -890,7 +910,9 @@ def journey_hub(html, ctx):
     i = html.index('<section aria-label="השיחה עם המשוטט"')
     html = html[:i] + f'<section class="sec jr-field"><div class="wrap">{field_window(ctx)}</div></section>\n' + html[i:]
     html = html.replace('</head>', FIELD_CSS.replace('</head>', '') + '<style>.jr-field{padding-block:0 clamp(10px,2vw,20px)}.jr-field .fw{margin-top:0}</style>\n</head>', 1)
-    return html.replace('</main>', community + '</main>', 1)
+    html = html.replace('</head>', STORY_CSS, 1)
+    story = f'<section class="sec" id="story-invite"><div class="wrap">{story_invite(ctx)}</div></section>\n'
+    return html.replace('</main>', story + community + '</main>', 1)
 
 
 def flaneur_layers(html, ctx):
