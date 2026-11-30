@@ -49,6 +49,7 @@ html[data-sky="night"] .tie-note b { color: var(--gold); }
 .echo-map { display: grid; gap: 14px; justify-items: center; position: sticky; top: 80px; }
 @media (max-width: 900px) { .echo-map { position: static; } }
 .echo-stage { position: relative; width: 100%; max-width: 560px; aspect-ratio: 1; }
+@media (max-width: 360px) { .echo-stage { max-width: calc(100% - 8px); } }
 .echo-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .echo-stage .halo { fill: none; stroke: var(--line); vector-effect: non-scaling-stroke; }
 .echo-stage .ray { stroke: var(--line-2); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity .8s; }
