@@ -158,7 +158,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       if (S.intro < 2) nav.appendChild(h('button', { type: 'button', 'class': 'btn primary', onclick: function () { S.intro++; render(); } }, ['הלאה']));
       else nav.appendChild(h('button', { type: 'button', 'class': 'btn primary', onclick: function () { S.introSeen = true; next(); } }, ['מוכנים? יוצאים למסע']));
       if (S.intro > 0) nav.appendChild(h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.intro--; render(); } }, ['אחורה']));
-      nav.appendChild(h('a', { 'class': 'linkish', href: '../flaneur/' }, ['לעמוד השיטה']));
+      nav.appendChild(h('a', { 'class': 'linkish', href: '../flaneur/' }, ['לעמוד הגישה']));
       box.appendChild(dots); box.appendChild(nav);
       return box;
     },
@@ -167,7 +167,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       var box = h('div', { 'class': 'q' }, [
         h('p', { 'class': 'q-k', text: 'דרגת השוטטות' }),
         h('h2', { 'class': 'q-t', id: 'q-t', tabindex: '-1', text: 'באיזו דרגה תרצו לשוטט היום?' }),
-        h('p', { 'class': 'q-sub', text: 'הדרגה משנה את עומק המסע, לא את השיטה. היא בוחרת כמה תחנות יהיו, כמה הכוונה תקבלו ואילו שאלות ילוו אתכם. מי שמנוסה יכול לבחור היום דרגה פשוטה.' })
+        h('p', { 'class': 'q-sub', text: 'הדרגה משנה את עומק המסע, לא את הגישה. היא בוחרת כמה תחנות יהיו, כמה הכוונה תקבלו ואילו שאלות ילוו אתכם. מי שמנוסה יכול לבחור היום דרגה פשוטה.' })
       ]);
       var list = h('div', { 'class': 'levels' });
       K.LEVELS.forEach(function (l, i) {

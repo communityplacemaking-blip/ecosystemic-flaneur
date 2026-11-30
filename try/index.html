@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="../assets/worlds.css">
+<style>.cont{padding-block:clamp(26px,4vw,44px)}.cont h2{font-size:1rem;font-weight:500;margin:0 0 12px;color:var(--ink-2)}.cont ul{display:grid;gap:10px;margin:0;padding:0;list-style:none}@media (min-width:700px){.cont ul{grid-template-columns:repeat(3,minmax(0,1fr))}}.cont a{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);text-decoration:none;color:inherit}.cont a:hover,.cont a:focus-visible{border-color:var(--gold)}.cont small{color:var(--gold-t);font-size:.8rem}.cont b{font-weight:500}</style>
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../img/app/favicon-32.png">
 <link rel="icon" type="image/png" sizes="96x96" href="../img/app/favicon-96.png">
@@ -24,22 +25,22 @@
 <a class="skip" href="#main">דלגו לתוכן</a>
 <header class="wb"><div class="wb-in">
 <a class="brand" href="../"><span class="fig-mini"><img src="../img/flaneur-figure.png" alt="" width="25" height="22"></span>המשוטט</a>
-<nav class="wb-nav" aria-label="עמודים"><a href="../the-wanderer/">המשוטט</a><a href="../method/">הדרך</a><a href="../journey/">לצאת לשוטט</a><a href="../academy/">לעבוד איתנו</a><a class="wb-ten" href="./" aria-current="page">טעימה ראשונה</a></nav>
+<nav class="wb-nav" aria-label="עמודים"><a href="../journey/">לגלות</a><a href="../research/">להעמיק</a><a href="../academy/">לעבוד איתנו</a><a class="wb-ten" href="./" aria-current="page">טעימה ראשונה</a></nav>
 <nav class="langs" aria-label="שפה · Language"><b aria-current="true">עב</b><a href="../en/" hreflang="en" lang="en">EN</a><a href="../fr/" hreflang="fr" lang="fr">FR</a></nav><button class="sky" type="button" aria-pressed="false"><span class="sky-ic" aria-hidden="true"></span><span class="sky-l">לילה</span></button>
 <button class="terr-btn" type="button" aria-expanded="false" aria-controls="terr"><span class="tl">נצא לדרך</span></button>
 </div></header>
 <div class="terr" id="terr" role="dialog" aria-modal="true" aria-labelledby="terr-h" hidden>
 <div class="terr-in">
 <div class="terr-h"><h2 id="terr-h">נצא לדרך</h2><button class="terr-close" type="button">לסגור</button></div>
-<div class="terr-doors"><ul class="doors"><li><a class="dr" href="../the-wanderer/"><i aria-hidden="true"></i><b>המשוטט</b><small>הדמות, והמחקר עליה</small></a><div class="dr-subs"><a href="../research/">בית המחקר</a><a href="../echoes/">הדים</a></div></li><li><a class="dr" href="../method/"><i aria-hidden="true"></i><b>הדרך</b><small>העמדה, ושבע התנועות</small></a><div class="dr-subs"><a href="../flaneur/">בקצרה</a></div></li><li><a class="dr" href="../journey/"><i aria-hidden="true"></i><b>לצאת לשוטט</b><small>מסע אישי או משותף</small></a><div class="dr-subs"><a href="../field/">שדה המילים</a><a href="../library/">הספרייה</a></div></li><li><a class="dr" href="../academy/"><i aria-hidden="true"></i><b>לעבוד איתנו</b><small>השראה, הכשרה ויישום</small></a></li></ul><a class="dr-ten" href="./" aria-current="page">טעימה ראשונה · 10 דקות</a></div>
+<div class="terr-doors"><ul class="doors"><li><a class="dr" href="../journey/"><i aria-hidden="true"></i><b>לגלות</b><small>לשוטט, לקרוא, להתנסות</small></a><div class="dr-subs"><a href="../the-wanderer/">המשוטט</a><a href="../field/">שדה המילים</a><a href="../library/">הספרייה</a></div></li><li><a class="dr" href="../research/"><i aria-hidden="true"></i><b>להעמיק</b><small>המחקר, המקורות והגישה</small></a><div class="dr-subs"><a href="../method/">הגישה לעומק</a><a href="../echoes/">הדים</a><a href="../research/sources/">מקורות</a></div></li><li><a class="dr" href="../academy/"><i aria-hidden="true"></i><b>לעבוד איתנו</b><small>סדנאות, למידה ותהליכים</small></a></li></ul><a class="dr-ten" href="./" aria-current="page">טעימה ראשונה · 10 דקות</a></div>
 </div></div>
 <main id="main">
 <section class="hero inner short try-hero" data-listen>
 <div class="field" data-field="try-w" data-labels="קשב|שאלה|ליקוט" data-anchor=".3,.6" data-density=".6"></div>
 <div class="wrap"><div class="hero-text"><p class="kick">שוטטות של 10 דקות</p>
 <h1>לצאת לשוטט, עכשיו<small>לחדד את הקשב, לנסח שאלה, וללקט מהמרחב.</small></h1>
-<p class="lead"><b>ההבטחה שלנו: סרנדיפיות.</b> אי אפשר לדעת מראש מה תמצאו, אבל אפשר לצאת מוכנים להבחין במה שלא חיפשתם. לא צריך הכנה ולא צריך להכיר את השיטה. מספיקים מקום אחד, עשר דקות וסקרנות.</p>
-<details class="try-what"><summary>מהי סרנדיפיות?</summary><p>גילוי של משהו שלא חיפשנו, שקורה כשמקרה פוגש תשומת לב. את המילה טבע הסופר הוראס וולפול ב־1754, בעקבות האגדה "שלושת הנסיכים מסרנדיפ", שגיבוריה "גילו כל הזמן, במקרה ובתבונה, דברים שלא חיפשו". <a href="../method/#serendipity">עוד בעמוד השיטה</a></p></details>
+<p class="lead"><b>ההבטחה שלנו: סרנדיפיות.</b> אי אפשר לדעת מראש מה תמצאו, אבל אפשר לצאת מוכנים להבחין במה שלא חיפשתם. לא צריך הכנה ולא צריך להכיר את הגישה. מספיקים מקום אחד, עשר דקות וסקרנות.</p>
+<details class="try-what"><summary>מהי סרנדיפיות?</summary><p>גילוי של משהו שלא חיפשנו, שקורה כשמקרה פוגש תשומת לב. את המילה טבע הסופר הוראס וולפול ב־1754, בעקבות האגדה "שלושת הנסיכים מסרנדיפ", שגיבוריה "גילו כל הזמן, במקרה ובתבונה, דברים שלא חיפשו". <a href="../method/#serendipity">עוד בעמוד הגישה</a></p></details>
 <div class="btns"><a class="btn go" href="#try">להתחיל</a></div></div><div class="hero-fig"><img src="../img/flaneur-figure.png" alt="הדמות ההולכת: איור מקורי של ליאל" width="480" height="415"><span class="hero-cap">הדמות ההולכת: איור מקורי של ליאל</span></div></div>
 </section>
 <div class="seam" aria-hidden="true"><svg viewBox="0 0 1440 54" preserveAspectRatio="none"><path d="M-20 40 C40 40 43 35 103 35 C163 35 236 20 296 20 C356 20 373 32 433 32 C493 32 485 40 545 40 C605 40 602 36 662 36 C722 36 770 34 830 34 C890 34 934 20 994 20 C1054 20 1059 14 1119 14 C1179 14 1223 31 1283 31 C1343 31 1357 28 1417 28"/><circle cx="830" cy="34" r="4.0"/><circle cx="103" cy="35" r="2.2"/><circle cx="545" cy="40" r="3.0"/></svg></div>
@@ -77,8 +78,9 @@
 </div>
 </div></section>
 <script>window.TRY={"attn": [{"id": "three-things", "text": "עמדו בנקודה כלשהי כדקה. מתוך הבלאגן, התמקדו בשלושה דברים. אחר כך הסתובבו ונסו לחשוב: מה האופי של שלושת הדברים האלה?"}, {"id": "ten-eyes-closed", "text": "באותו מקום, עצמו עיניים ונסו לזהות מה יש סביבכם. מנו עשרה דברים שאתם מזהים. אחר כך פקחו עיניים ובדקו."}, {"id": "body-in-noise", "text": "באמצע הרעש, עצרו והקשיבו לשלוש תחושות שיש בגוף שלכם ממש עכשיו. אל אילו איברים הרעש מפנה אתכם? ואיזה ייצוג מקבלים האיברים האלה ברחוב?"}, {"id": "brown-green", "text": "חפשו במרחב כמה שיותר דברים חומים. אחר כך עצמו עיניים: כמה דברים ירוקים ראיתם?"}, {"id": "city-listening", "text": "עמדו והקשיבו. הפרידו בין שכבות הצליל: ציפורים, רוח, צעדים, מכוניות. אחר כך הקשיבו שוב, הפעם כאל יצירה מוזיקלית."}, {"id": "slow-walk", "text": "לכו לאט במרחב, לאט יותר ממה שנוח. שימו לב לפרטים קטנים שבדרך כלל לא מושכים את העין."}]};</script>
+<nav class="sec cont" aria-labelledby="cont-h"><div class="wrap"><h2 id="cont-h">להמשיך מכאן</h2><ul><li><a href="../journey/"><small>לגלות</small><b>למסע המלא</b></a></li><li><a href="../flaneur/"><small>הגישה</small><b>הגישה בקצרה</b></a></li><li><a href="../academy/"><small>לעבוד איתנו</small><b>מה אפשר לעשות יחד</b></a></li></ul></div></nav>
 </main>
-<footer class="wf"><div class="wrap"><span class="wf-brand">המשוטט · <span lang="en" dir="ltr">The Ecosystemic Flâneur</span></span><a href="../">דף הבית</a><a href="../the-wanderer/">דמות המשוטט</a><a href="../flaneur/">השיטה בקצרה</a><a href="../method/">הדרך</a><a href="../journey/">לצאת לשוטט</a><a href="../field/">שדה המילים</a><a href="../academy/">לעבוד איתנו</a><a href="../library/">הספרייה</a><a href="./">טעימה ראשונה</a><a href="../echoes/">הדים</a><a href="../research/">בית המחקר</a><span>איורים: ליאל</span></div></footer>
+<footer class="wf"><div class="wrap"><span class="wf-brand">המשוטט · <span lang="en" dir="ltr">The Ecosystemic Flâneur</span></span><span class="wf-g"><a href="../">דף הבית</a><a href="../flaneur/">הגישה בקצרה</a><a href="./">עשר דקות ראשונות</a></span><span class="wf-g"><a class="wf-d" href="../journey/">לגלות</a><a href="../the-wanderer/">המשוטט</a><a href="../field/">שדה המילים</a><a href="../library/">הספרייה</a></span><span class="wf-g"><a class="wf-d" href="../research/">להעמיק</a><a href="../method/">הגישה לעומק</a><a href="../echoes/">הדים</a><a href="../research/sources/">מקורות</a></span><span class="wf-g"><a class="wf-d" href="../academy/">לעבוד איתנו</a></span><span>איורים: ליאל</span></div></footer><style>.wf .wf-g{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.wf .wf-d{font-weight:600}</style>
 <script src="../assets/field.js?v=still"></script>
 <script src="../assets/try.js"></script>
 <script src="../assets/worlds.js"></script>

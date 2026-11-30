@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="../assets/worlds.css">
+<style>.cont{padding-block:clamp(26px,4vw,44px)}.cont h2{font-size:1rem;font-weight:500;margin:0 0 12px;color:var(--ink-2)}.cont ul{display:grid;gap:10px;margin:0;padding:0;list-style:none}@media (min-width:700px){.cont ul{grid-template-columns:repeat(3,minmax(0,1fr))}}.cont a{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);text-decoration:none;color:inherit}.cont a:hover,.cont a:focus-visible{border-color:var(--gold)}.cont small{color:var(--gold-t);font-size:.8rem}.cont b{font-weight:500}</style>
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../img/app/favicon-32.png">
 <link rel="icon" type="image/png" sizes="96x96" href="../img/app/favicon-96.png">
@@ -31,14 +32,14 @@
 <a class="skip" href="#main">דלגו לתוכן</a>
 <header class="wb"><div class="wb-in">
 <a class="brand" href="../"><span class="fig-mini"><img src="../img/flaneur-figure.png" alt="" width="25" height="22"></span>המשוטט</a>
-<nav class="wb-nav" aria-label="עמודים"><a href="./" aria-current="page">המשוטט</a><a href="../method/">הדרך</a><a href="../journey/">לצאת לשוטט</a><a href="../academy/">לעבוד איתנו</a><a class="wb-ten" href="../try/">טעימה ראשונה</a></nav>
+<nav class="wb-nav" aria-label="עמודים"><a href="../journey/" aria-current="true">לגלות</a><a href="../research/">להעמיק</a><a href="../academy/">לעבוד איתנו</a><a class="wb-ten" href="../try/">טעימה ראשונה</a></nav>
 <nav class="langs" aria-label="שפה · Language"><b aria-current="true">עב</b><a href="../en/" hreflang="en" lang="en">EN</a><a href="../fr/" hreflang="fr" lang="fr">FR</a></nav><button class="sky" type="button" aria-pressed="false"><span class="sky-ic" aria-hidden="true"></span><span class="sky-l">לילה</span></button>
 <button class="terr-btn" type="button" aria-expanded="false" aria-controls="terr"><span class="tl">נצא לדרך</span></button>
 </div></header>
 <div class="terr" id="terr" role="dialog" aria-modal="true" aria-labelledby="terr-h" hidden>
 <div class="terr-in">
 <div class="terr-h"><h2 id="terr-h">נצא לדרך</h2><button class="terr-close" type="button">לסגור</button></div>
-<div class="terr-doors"><ul class="doors"><li class="here"><a class="dr" href="./" aria-current="page"><i aria-hidden="true"></i><b>המשוטט</b><small>הדמות, והמחקר עליה</small></a><div class="dr-subs"><a href="../research/">בית המחקר</a><a href="../echoes/">הדים</a></div></li><li><a class="dr" href="../method/"><i aria-hidden="true"></i><b>הדרך</b><small>העמדה, ושבע התנועות</small></a><div class="dr-subs"><a href="../flaneur/">בקצרה</a></div></li><li><a class="dr" href="../journey/"><i aria-hidden="true"></i><b>לצאת לשוטט</b><small>מסע אישי או משותף</small></a><div class="dr-subs"><a href="../field/">שדה המילים</a><a href="../library/">הספרייה</a></div></li><li><a class="dr" href="../academy/"><i aria-hidden="true"></i><b>לעבוד איתנו</b><small>השראה, הכשרה ויישום</small></a></li></ul><a class="dr-ten" href="../try/">טעימה ראשונה · 10 דקות</a></div>
+<div class="terr-doors"><ul class="doors"><li class="here"><a class="dr" href="../journey/"><i aria-hidden="true"></i><b>לגלות</b><small>לשוטט, לקרוא, להתנסות</small></a><div class="dr-subs"><a href="./" aria-current="page">המשוטט</a><a href="../field/">שדה המילים</a><a href="../library/">הספרייה</a></div></li><li><a class="dr" href="../research/"><i aria-hidden="true"></i><b>להעמיק</b><small>המחקר, המקורות והגישה</small></a><div class="dr-subs"><a href="../method/">הגישה לעומק</a><a href="../echoes/">הדים</a><a href="../research/sources/">מקורות</a></div></li><li><a class="dr" href="../academy/"><i aria-hidden="true"></i><b>לעבוד איתנו</b><small>סדנאות, למידה ותהליכים</small></a></li></ul><a class="dr-ten" href="../try/">טעימה ראשונה · 10 דקות</a></div>
 </div></div><nav class="spine" aria-label="בעמוד הזה"><a href="#figure"><i></i><span>דמות פשוטה. רעיון גדול.</span></a><a href="#see"><i></i><span>בעולם שאומר לנו כל הזמן לאן…</span></a><a href="#constellation"><i></i><span>קבוצת כוכבים</span></a><a href="#discern"><i></i><span>מן המשוטט המבחין אל המשוטט…</span></a><a href="#spaces"><i></i><span>יותר מהליכה</span></a><a href="#compass"><i></i><span>ללכת לאיבוד בלי לאבד את…</span></a><a href="#invite"><i></i><span>אולי זה מתחיל במשהו קטן</span></a></nav>
 <main id="main">
 <section class="hero inner" data-listen>
@@ -229,7 +230,7 @@ draw()})()</script></div></section><div class="seam" aria-hidden="true"><svg vie
 <p>המתנה של המשוטט לעולם איננה רק התובנות שלו.</p>
 <p>היא היכולת שלו לאפשר לאחרים להגיע לתובנות משלהם.</p>
 </div>
-<div><p class="quiet">איך עושים את זה בפועל: היסודות, שבע התנועות וחמש התובנות.</p><p><a href="../flaneur/">השיטה בקצרה</a><a href="../method/">השיטה לעומק</a></p></div></div></section><div class="seam" aria-hidden="true"><svg viewBox="0 0 1440 54" preserveAspectRatio="none"><path d="M-20 40 C40 40 97 40 157 40 C217 40 223 37 283 37 C343 37 366 34 426 34 C486 34 554 27 614 27 C674 27 747 39 807 39 C867 39 914 38 974 38 C1034 38 1072 21 1132 21 C1192 21 1239 38 1299 38"/><circle cx="1132" cy="21" r="2.2"/><circle cx="614" cy="27" r="3.0"/><circle cx="807" cy="39" r="3.0"/></svg></div><section class="sec  w-spaces" id="spaces" aria-labelledby="spaces-h"><div class="wrap"><p class="kick">V</p><h2 id="spaces-h">יותר מהליכה</h2>
+<div><p class="quiet">איך עושים את זה בפועל: היסודות, שבע התנועות וחמש התובנות.</p><p><a href="../flaneur/">הגישה בקצרה</a><a href="../method/">הגישה לעומק</a></p></div></div></section><div class="seam" aria-hidden="true"><svg viewBox="0 0 1440 54" preserveAspectRatio="none"><path d="M-20 40 C40 40 97 40 157 40 C217 40 223 37 283 37 C343 37 366 34 426 34 C486 34 554 27 614 27 C674 27 747 39 807 39 C867 39 914 38 974 38 C1034 38 1072 21 1132 21 C1192 21 1239 38 1299 38"/><circle cx="1132" cy="21" r="2.2"/><circle cx="614" cy="27" r="3.0"/><circle cx="807" cy="39" r="3.0"/></svg></div><section class="sec  w-spaces" id="spaces" aria-labelledby="spaces-h"><div class="wrap"><p class="kick">V</p><h2 id="spaces-h">יותר מהליכה</h2>
 <p class="lead">השוטטות היא אופן של מפגש עם העולם, ולכן היא לא נעצרת ברחוב. אפשר לשוטט בכמה מרחבים.</p>
 <div class="cards">
 <article class="card">
@@ -300,8 +301,9 @@ draw()})()</script></div></section><div class="seam" aria-hidden="true"><svg vie
 <li>מרטין בובר, "אני ואתה" (<span dir="ltr" lang="de">Ich und Du</span>, 1923).</li>
 <li><span dir="ltr" lang="en">Mike Featherstone, "The Flâneur, the City and Virtual Public Life", Urban Studies (1998); Marén Hartmann, Technologies and Utopias: The Cyberflâneur and the Experience of "Being Online" (2004).</span></li>
 </ul></details></div></section>
+<nav class="sec cont" aria-labelledby="cont-h"><div class="wrap"><h2 id="cont-h">להמשיך מכאן</h2><ul><li><a href="../journey/"><small>לגלות</small><b>לצאת לשוטט</b></a></li><li><a href="../research/"><small>להעמיק</small><b>לבית המחקר</b></a></li><li><a href="../academy/"><small>לעבוד איתנו</small><b>מה אפשר לעשות יחד</b></a></li></ul></div></nav>
 </main>
-<footer class="wf"><div class="wrap"><span class="wf-brand">המשוטט · <span lang="en" dir="ltr">The Ecosystemic Flâneur</span></span><a href="../">דף הבית</a><a href="./">דמות המשוטט</a><a href="../flaneur/">השיטה בקצרה</a><a href="../method/">הדרך</a><a href="../journey/">לצאת לשוטט</a><a href="../field/">שדה המילים</a><a href="../academy/">לעבוד איתנו</a><a href="../library/">הספרייה</a><a href="../try/">טעימה ראשונה</a><a href="../echoes/">הדים</a><a href="../research/">בית המחקר</a><span>איורים: ליאל</span></div></footer>
+<footer class="wf"><div class="wrap"><span class="wf-brand">המשוטט · <span lang="en" dir="ltr">The Ecosystemic Flâneur</span></span><span class="wf-g"><a href="../">דף הבית</a><a href="../flaneur/">הגישה בקצרה</a><a href="../try/">עשר דקות ראשונות</a></span><span class="wf-g"><a class="wf-d" href="../journey/">לגלות</a><a href="./">המשוטט</a><a href="../field/">שדה המילים</a><a href="../library/">הספרייה</a></span><span class="wf-g"><a class="wf-d" href="../research/">להעמיק</a><a href="../method/">הגישה לעומק</a><a href="../echoes/">הדים</a><a href="../research/sources/">מקורות</a></span><span class="wf-g"><a class="wf-d" href="../academy/">לעבוד איתנו</a></span><span>איורים: ליאל</span></div></footer><style>.wf .wf-g{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.wf .wf-d{font-weight:600}</style>
 <script src="../assets/field.js?v=still"></script>
 <script src="../assets/worlds.js"></script>
 <script src="../assets/drift.js?v=still"></script>
