@@ -454,10 +454,10 @@ function page(){
  const P=$('page'),st=S.step,def=intentDef();let h='';
  $('book').classList.toggle('whole',st===4);
  if(st===0){
-  h=`<p class="fac">פותחים את הפנקס</p><h2>כיצד?</h2><p class="note">כוונת השוטטות מנוסחת תמיד כשאלת "כיצד". אפשר לנסח שאלה חדשה או להתחיל מדוגמה.</p>
+  h=`<p class="fac">פותחים את הפנקס</p><h2>כיצד?</h2><p class="note">למשל: "כיצד נגלה מה מחבר בין האנשים בשכונה?" זה הרגע להביט פנימה ולדייק את השאלה שלך.</p>
   <h3>שוטטים</h3><div class="row"><button class="btn" data-mode="solo" aria-pressed="${S.mode==='solo'}">לבד</button><button class="btn" data-mode="group" aria-pressed="${S.mode==='group'}">בקבוצה</button></div>
   <h3>שאלת הכוונה</h3><textarea id="intent" class="q hw" rows="2" aria-label="שאלת הכוונה">${esc(S.intent)}</textarea>
-  <p class="honest" id="howhint" ${/^\s*כיצד/.test(S.intent)?'hidden':''}>כוונת השוטטות מנוסחת תמיד כשאלת "כיצד". למשל: "כיצד נגלה מה מחבר בין האנשים בשכונה?"</p>
+  <p class="honest" id="howhint" ${/^\s*כיצד/.test(S.intent)?'hidden':''}>אולי לנסח אותה כ"כיצד…"? למשל: "כיצד נגלה מה מחבר בין האנשים בשכונה?"</p>
   <h3>כוונות לדוגמה</h3><div class="row">${INTENTS.map((x,i)=>`<button class="chip" data-ex="${i}" aria-pressed="${S.intent===x.q}">${esc(x.q)}${x.grounds?'':' <small>(בלי קרקע מוכנה)</small>'}</button>`).join('')}</div>
   <p class="honest">רק לשלוש הכוונות הראשונות הוכנה מראש קרקע, לצורך ההדגמה. כוונה אחרת תיפתח על דף פתוח, בלי קרקע מוכנה.</p>
   <div class="row" style="margin-top:14px"><button class="btn go" data-step="1">להמשיך: מה לוקחים איתך</button></div>`;
