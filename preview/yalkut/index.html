@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
+.ed{width:100%;min-height:52px;margin-top:2px;resize:vertical}
+
 .sumbox{border:1px solid #d8c9a3;border-radius:14px;padding:12px 14px;margin:14px 0;background:#fbf4e2}
 .here{font-weight:500;align-self:center}
 
@@ -210,7 +212,7 @@ const PEOPLE={me:{n:'אני',c:NAVY},dana:{n:'דנה',c:TUR},yossi:{n:'יוסי'
 const STAMPS=[['tree','עץ',1],['bench','ספסל',1],['meet','מפגש',1],['talk','שיחה',1],['walkers','אנשים',1],['cafe','בית קפה',1],['sign','סימן',1],['idea','רעיון',1],['bike','אופניים',1],['child','ילד',1],['elder','מבוגר',1],['vendor','דוכן',1],['sound','קול',1],['smell','ריח',1],['spark','הפתעה',1]];
 const ELEM={tree:1,bench:1,meet:1,talk:1,walkers:1,cafe:1,sign:1,idea:1,bike:1,child:1,elder:1,vendor:1,sound:1,smell:1,spark:1};
 const MK=['stone','leaf','cloth','arrow','steps'];
-const VNOTE=1;const KIND={photo:'צילום',sketch:'שרבוט',word:'מילה',aha:'אה אה!',voice:'הקלטה',icon:'סמל'};
+const VNOTE=1;const KIND={photo:'צילום',sketch:'שרבוט',word:'משפט',aha:'אה אה!',voice:'הקלטה',icon:'סמל'};
 const CELEB=['על מה אנחנו אסירי תודה?','מה היה מאתגר?','מה גילינו שלא ציפינו לו?','מה הצעד הראשון הבא?'];
 const STEPS=['כוונה','קרקע','ליקוט','פלואו','חגיגה'];
 const DEMO={
@@ -324,6 +326,7 @@ function signSvg(s,p){
  ${s.skip?`<text x="${bx+w/2}" y="${p.y-70}" text-anchor="middle" font-family="Heebo" font-size="11" fill="${TER}">הונחה בצד</text>`:''}</g>`;
 }
 const tape=(x,y,r)=>`<rect x="${x}" y="${y}" width="26" height="10" fill="${MUS}" opacity=".55" transform="rotate(${r} ${x+13} ${y+5})"/>`;
+function wrapLines(t,n,max){const out=[];let cur='';for(const wd of String(t).split(/\s+/).filter(Boolean)){if(cur&&(cur+' '+wd).length>n){out.push(cur);cur=wd;}else cur=cur?cur+' '+wd:wd;}if(cur)out.push(cur);if(out.length>max){out.length=max;out[max-1]=cut(out[max-1]+' …',n+2);}return out.length?out:[''];}
 function fruitSvg(f){
  const w=esc(cut(f.w||'',20));let g='';
  if(f.k==='photo'){
@@ -342,8 +345,8 @@ function fruitSvg(f){
  }else if(f.k==='icon'){
   g=`<circle r="23" fill="#ecd391" opacity=".8" filter="url(#pen)"/><circle r="23" fill="none" stroke="${PEN}" stroke-width="1.4" stroke-dasharray="3 3"/><use href="#i-${f.ic}" x="-15" y="-15" width="30" height="30" fill="none" stroke="${PEN}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
  }else{
-  const a=f.k==='aha',tw=Math.min(150,Math.max(64,w.length*7.6+20)),hx=tw/2;
-  g=`<ellipse rx="${hx+8}" ry="19" fill="${a?TER:'#fffaf0'}" opacity="${a?.32:.85}" filter="url(#wc)"/>${a?`<use href="#i-aha" x="-36" y="-66" width="72" height="50"/>`:''}<text y="5" text-anchor="middle" class="hw" font-size="20" fill="${NAVY}" stroke="#fbf3df" stroke-width="3" paint-order="stroke">${w}</text>`;
+  const a=f.k==='aha',ln=wrapLines(f.w||'',20,4),mx=Math.max(...ln.map(x=>x.length)),hx=Math.min(110,Math.max(32,mx*3.9+10)),lh=19,top=-(ln.length-1)*lh/2;
+  g=`<ellipse rx="${hx+10}" ry="${ln.length*lh/2+10}" fill="${a?TER:'#fffaf0'}" opacity="${a?.32:.85}" filter="url(#wc)"/>${a?`<use href="#i-aha" x="-36" y="${top-66}" width="72" height="50"/>`:''}<text text-anchor="middle" class="hw" font-size="20" fill="${NAVY}" stroke="#fbf3df" stroke-width="3" paint-order="stroke">${ln.map((x,i)=>`<tspan x="0" y="${top+6+i*lh}">${esc(x)}</tspan>`).join('')}</text>`;
  }
  if(S.mode==='group'&&(S.view==='basket'||f.who!=='me'))g+=`<circle cx="32" cy="-32" r="10" fill="${PEOPLE[f.who].c}"/><text x="32" y="-28" text-anchor="middle" font-family="Heebo" font-weight="700" font-size="11" fill="#fff">${esc(PEOPLE[f.who].n[0])}</text>`;
  else if(S.mode==='group'&&f.sh)g+=`<circle cx="32" cy="-32" r="9" fill="${TUR}"/><path d="M27-32l4 4 6-7" stroke="#fff" stroke-width="2" fill="none"/>`;
@@ -442,11 +445,11 @@ function page(){
   <h3>איפה אני</h3><div class="row"><span class="here">${S.place&&PL(S.place)?'אני עכשיו: '+esc(placeName(S.place)):'הפרי הבא יפתח מקום חדש על השביל'}</span>${S.place&&PL(S.place)?'<button class="btn" data-act="newplace">המשכתי ללכת</button>':''}<button class="ghost" data-act="inv">תן לי הזמנה</button></div>
   ${S.inv&&L(S.inv)?stationCard(S.inv):''}
   <h3>לקטוף</h3><div class="row"><button class="btn" data-act="photo">${ico('camera')}תמונה</button><button class="btn" data-act="sketch">${ico('pencil')}שרבוט</button><button class="btn" data-act="voice">${ico('voice')}הקלטה</button></div>
-  <div class="row" style="margin-top:8px"><input id="w" class="word" placeholder="מילה או מחשבה קצרה" aria-label="מילה או מחשבה קצרה"><button class="btn" data-act="word">${ico('word')}מילה</button><button class="btn" data-act="aha" style="color:${TER};font-weight:700"><svg width="34" height="24" aria-hidden="true"><use href="#i-aha"/></svg>אה אה!</button></div>
+  <div class="row" style="margin-top:8px"><textarea id="w" class="word" rows="2" placeholder="משפט, מחשבה או מילה" aria-label="משפט, מחשבה או מילה"></textarea><button class="btn" data-act="word">${ico('word')}משפט</button><button class="btn" data-act="aha" style="color:${TER};font-weight:700"><svg width="34" height="24" aria-hidden="true"><use href="#i-aha"/></svg>אה אה!</button></div>
   <h3>סמל מהיר למה שפגשנו</h3><div class="row">${STAMPS.map(([k,l])=>`<button class="btn tool" data-stamp="${k}">${ELEM[k]?`<img src="img/el-${k}.jpg" alt="">`:ico(k)}${l}</button>`).join('')}</div>
   ${MSG?`<p class="honest" role="status">${esc(MSG)}</p>`:''}
   <h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>${basket?'בסל הקבוצתי':'בילקוט שלי'}</span>${viewSeg()}</h3>
-  ${basket?basketList():`<ul class="fl">${mine.map(f=>`<li><time>${f.t}</time><span class="w">${fLine(f)}</span><select data-move="${f.id}" aria-label="איפה הפרי מונח">${active().map(s=>`<option value="${s.id}" ${s.id===f.st?'selected':''}>${esc(placeName(s.id))}</option>`).join('')}<option value="free" ${f.st==='free'||!PL(f.st)?'selected':''}>גילוי צדדי</option></select>${S.mode==='group'?`<label class="share"><input type="checkbox" data-sh="${f.id}" ${f.sh?'checked':''}>להניח בסל</label>`:''}</li>`).join('')||'<li class="note">עוד לא נקטף פרי.</li>'}</ul>`}
+  ${basket?basketList():`<ul class="fl">${mine.map(f=>`<li><time>${f.t}</time>${f.k==='word'||f.k==='aha'||f.k==='voice'?`<span class="w"><span class="note">${KIND[f.k]}</span><textarea class="word ed" rows="2" data-edit="${f.id}" aria-label="לערוך">${esc(f.w)}</textarea></span>`:`<span class="w">${fLine(f)}</span>`}<select data-move="${f.id}" aria-label="איפה הפרי מונח">${active().map(s=>`<option value="${s.id}" ${s.id===f.st?'selected':''}>${esc(placeName(s.id))}</option>`).join('')}<option value="free" ${f.st==='free'||!PL(f.st)?'selected':''}>גילוי צדדי</option></select>${S.mode==='group'?`<label class="share"><input type="checkbox" data-sh="${f.id}" ${f.sh?'checked':''}>להניח בסל</label>`:''}</li>`).join('')||'<li class="note">עוד לא נקטף פרי.</li>'}</ul>`}
   <div class="row"><button class="ghost" data-act="undo">לבטל את הפרי האחרון שלי</button></div>
   <div class="row" style="margin-top:10px"><button class="btn go" data-step="3">לראות את הפלואו</button></div>`;
  }else if(st===3){
@@ -460,7 +463,7 @@ function page(){
   ${S.mine.length?S.mine.map((c,i)=>{const a=byId(c.a),b=byId(c.b);return a&&b?`<div class="conn yes"><div>${whoTag(a)} ${fLine(a)}<br>${whoTag(b)} ${fLine(b)}</div><input class="word" data-why="${i}" value="${esc(c.why)}" placeholder="מה מחבר ביניהם?" aria-label="מה מחבר ביניהם"><div class="row">${c.ins?'<span class="note">הפך לתובנה על הקרקע</span>':`<button class="btn" data-ins="${i}">להפוך לתובנה</button>`}<button class="ghost" data-unlink="${i}">להסיר</button></div></div>`:'';}).join(''):'<p class="note">עוד לא חיברתם פירות.</p>'}
   ${fs.length>1?`<details><summary class="ghost">או לבחור שני פירות מרשימה</summary><div class="row" style="margin-top:6px"><select id="ca" class="word" aria-label="פרי ראשון">${fs.map((f,i)=>opt(f,i===0)).join('')}</select><select id="cb" class="word" aria-label="פרי שני">${fs.map((f,i)=>opt(f,i===1)).join('')}</select><button class="btn" data-act="link">לחבר</button></div></details>`:''}
   <h3>תובנה או שאלה חדשה על הקרקע</h3><div class="row"><input id="nw" class="word" placeholder="מה עולה מתוך מה שנאסף?" aria-label="תובנה או שאלה"><button class="btn" data-note="i">תובנה</button><button class="btn" data-note="q">שאלה חדשה</button></div>
-  ${S.notes.length?`<ul class="fl">${S.notes.map((n,i)=>`<li><span class="w">${n.k==='q'?'שאלה':'תובנה'}: ${esc(n.w)}</span><button class="ghost" data-unnote="${i}">להסיר</button></li>`).join('')}</ul>`:''}
+  ${S.notes.length?`<ul class="fl">${S.notes.map((n,i)=>`<li><span class="w"><span class="note">${n.k==='q'?'שאלה':'תובנה'}</span><textarea class="word ed" rows="2" data-noteed="${i}" aria-label="לערוך">${esc(n.w)}</textarea></span><button class="ghost" data-unnote="${i}">להסיר</button></li>`).join('')}</ul>`:''}
   <details class="tech"><summary>הצעה טכנית ראשונית של המערכת (${sg.filter(c=>!S.conn[c.key]).length})</summary><p class="note">המערכת רק השוותה מילים חוזרות, סמלים זהים ופירות שהונחו ליד אותה הזמנה. זו לא הבנה של משמעות, אלא רמז שאפשר לבדוק ולדחות.</p>
   ${sg.length?sg.map(c=>{const a=byId(c.a),b=byId(c.b),v=S.conn[c.key];return `<div class="conn"><div>${whoTag(a)} ${fLine(a)}<br>${whoTag(b)} ${fLine(b)}</div><div class="note">${esc(c.why)}</div>${v==='no'?`<div class="note">נדחה <button class="ghost" data-conn="${c.key}" data-v="">לשנות</button></div>`:`<div class="row"><button class="btn" data-conn="${c.key}" data-v="yes">יש כאן קשר</button><button class="btn" data-conn="${c.key}" data-v="no">לא קשור</button></div>`}</div>`;}).join(''):'<p class="note">אין הצעות כרגע.</p>'}</details>
   <h3>אותה קרקע לאורך הדרך</h3>${evoStrip()}
@@ -667,6 +670,8 @@ document.addEventListener('change',e=>{const t=e.target;
  else if(t.dataset.move){const f=byId(t.dataset.move);f.st=t.value;delete f.x;delete f.y;MSG=`הפרי עבר: ${stVerb(t.value)}.`;render();MSG='';}});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='intent'){S.intent=t.value;drawGround();save();const hh=$('howhint');if(hh)hh.hidden=/^\s*כיצד/.test(t.value);}
+ else if(t.dataset.edit){const f=byId(t.dataset.edit);if(f){f.w=t.value;drawGround();save();}}
+ else if(t.dataset.noteed){const n=S.notes[+t.dataset.noteed];if(n){n.w=t.value;drawGround();save();}}
  else if(t.dataset.why){S.mine[+t.dataset.why].why=t.value;drawGround();save();}
  else if(t.dataset.cel){S.end.c[+t.dataset.cel]=t.value;save();}
  else if(t.dataset.end){S.end[t.dataset.end]=t.value;save();}});
