@@ -755,6 +755,10 @@ html[data-sky="night"] .wb-app-pop .wap-t { color: var(--gold); }
   html[dir="ltr"] .langs a, html[dir="ltr"] .langs b { padding-inline: 2px; }
 }
 
+/* the cloud model (Uri Alon) under "machine and living being" on /method/: a modest explanatory diagram, not a main illustration */
+#machine .ill { max-width: 560px; margin: 40px auto 14px; }
+#machine .ill + h3 { margin-top: 8px; }
+
 /* ---------- star map as discovery (the Wanderer page) ---------- */
 .lights.disc .sky-map .route { display: none; }
 .sky-map .hist { fill: none; stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 2s var(--ease); }
