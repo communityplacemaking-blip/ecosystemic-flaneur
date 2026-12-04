@@ -83,7 +83,7 @@ h1{font-size:clamp(30px,4.2vw,44px);line-height:1.05;letter-spacing:-.02em;margi
 .note{font-size:14px;color:#6a6352}
 .dots{display:flex;gap:6px;margin:0 0 6px}.dots span{width:9px;height:9px;border-radius:50%;background:#d9ccac}.dots span.on{background:#1f3a5f}
 .exs{font-size:14px;color:#8a7e66;margin:6px 0}.exq{background:none;border:none;padding:4px 0;font:inherit;color:#8a7e66;cursor:pointer;text-align:start;min-height:32px}.exq:hover{color:#1f3a5f;text-decoration:underline}
-.modetag{margin:4px 0}.modetag .chip{font-size:13px;min-height:32px;padding:3px 12px}
+.modetag{margin:8px 0}
 .wq{font-size:30px;line-height:1.15;color:#1f3a5f;margin:10px 0}
 .honest{font-size:14px;background:#efe3c4;border-radius:8px;padding:8px 10px;margin:10px 0}
 .gopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
@@ -264,7 +264,11 @@ const HATW={'מוטרד':'red','חסר ודאות':'red','עדיין לא יוד
 const HATS=['white','red','black','yellow','green','blue'];
 function hatOf(){const w=(S.ci||[])[0];if(w&&HATW[w])return HATW[w];if(/חסם|חסמים|סיכון|סכנ|פחד|חשש|מכשול/.test(S.intent||''))return 'black';return 'white';}
 const curHat=()=>HATS.includes(S.hat)?S.hat:'white';
-function modeOf(t){t=t||'';if(/(^|\s)(נ[א-ת]+|אנחנו|שלנו|הקהילה|קהילת|קהילה|השכונה|הצוות|הארגון|ביחד)(?=[\s?.!,]|$)/.test(t.replace(/^\s*כיצד\s*/,' ')))return 'group';return 'solo';}
+/* personal wins: "I", "my", or a first-person verb after "כיצד" means a personal inquiry, even when it is about a community */
+function modeOf(t){t=(t||'').trim();const w=t.replace(/^כיצד\s+/,'').split(/\s+/)[0]||'',B='(?=[\s?.!,]|$)';
+ if(new RegExp('(^|\\s)(אני|שלי|לי|אותי|עצמי|בי|ממני)'+B).test(t)||(/^כיצד\s/.test(t)&&/^א/.test(w)))return 'solo';
+ if(new RegExp('(^|\\s)(אנחנו|שלנו|לנו|אותנו|ביחד|יחד)'+B).test(t)||(/^כיצד\s/.test(t)&&/^נ/.test(w)))return 'group';
+ return 'solo';}
 /* inquiry quality from words in the intention, then the ground of that quality (spec section 6) */
 const GRULES=[[/מגוון|זהות|שייכ|תרבו|חגיג|לחגוג|נחגוג/,'mosaic'],[/חוסן|עתיד|איתן|יציב|משאב|מתח/,'cairn'],[/מחבר|מחברים|קשרים בין|שכנ|מפגש/,'net'],
  [/אהב|זוג|יחסים|אבא|אמא|הור|ילד|משפח|שותפ|חבר/,'bridge'],[/להחליט|החלט|מתלבט|התלבט|צעד|כיוון|לאן|לבחור|בחירה|קריירה|מקצוע|האם /,'crossroads'],
@@ -453,7 +457,7 @@ function markup(o){
 function layout(){const cov=S.step===0||(S.step===1&&!S.kitOk),land=cov||!!G[S.ground].land,[W,H]=cov?[600,400]:VB(S.ground);$('g').setAttribute('viewBox',`0 0 ${W} ${H}`);$('groundBox').style.aspectRatio=`${W}/${H}`;$('book').classList.toggle('land',land);}
 function drawGround(){
  const st=S.step,svg=$('g');layout();
- if(st===0||(st===1&&!S.kitOk)){svg.innerHTML=`${IMG('cover')}<ellipse cx="370" cy="352" rx="235" ry="38" fill="#f8efd9" opacity=".85" filter="url(#wc)"/><text x="370" y="350" text-anchor="middle" class="hw" font-size="28" fill="${NAVY}">${esc(cut(S.wq||S.intent||'כיצד…?',38))}</text><text x="370" y="374" text-anchor="middle" font-family="Heebo" font-size="12" fill="#6a6352">מתוך הכוונה תיפתח הקרקע</text>`;return;}
+ if(st===0||(st===1&&!S.kitOk)){svg.innerHTML=`<image href="img/cover-street.jpg" width="600" height="400" preserveAspectRatio="xMidYMid slice"/><ellipse cx="370" cy="352" rx="235" ry="38" fill="#f8efd9" opacity=".85" filter="url(#wc)"/><text x="370" y="350" text-anchor="middle" class="hw" font-size="28" fill="${NAVY}">${esc(cut(S.wq||S.intent||'כיצד…?',38))}</text><text x="370" y="374" text-anchor="middle" font-family="Heebo" font-size="12" fill="#6a6352">מתוך הכוונה תיפתח הקרקע</text>`;return;}
  svg.innerHTML=markup({intent:true,fruits:st===1?0:null,conn:st>=3,notes:st>=3,drag:st===2,pick:st===3,dim:st>=3?.85:1});
 }
 function mini(o){const [W,H]=VB(S.ground);return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${markup(o)}</svg>`;}
@@ -501,7 +505,7 @@ function page(){
    h=dots+`<p class="fac">פותחים את הפנקס</p><h2>מה מבקש את תשומת הלב שלך?</h2>
    <textarea id="intent" class="q hw" rows="2" aria-label="הכוונה">${esc(S.intent)}</textarea>
    <p class="exs">למשל: ${ex.map(([x,i])=>`<button class="exq" data-ex="${i}">${esc(x.q)}</button>`).join(' · ')}</p>
-   <p class="modetag"><button class="chip" data-act="mswap" aria-label="להחליף בין אישי לקבוצתי">${S.mode==='group'?'קבוצתי':'אישי'}</button></p>
+   <div class="modetag seg" role="group" aria-label="תהליך אישי או קבוצתי"><button data-mset="solo" aria-pressed="${S.mode!=='group'}">אישי</button><button data-mset="group" aria-pressed="${S.mode==='group'}">קבוצתי</button></div>
    <div class="row" style="margin-top:14px"><button class="btn go" data-act="sub1">להמשיך</button></div>`;
   }else if(sub===1){
    const q=S.wq||S.intent;
@@ -723,6 +727,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t||t.closest('.pad'))return;const d=t.dataset;
  if(d.step){goStep(+d.step);return;}
  if(d.mode){S.mode=d.mode;S.view='mine';return render();}
+ if(d.mset){S.mode=d.mset;S.modeSet=1;S.view='mine';return render();}
  if(d.ex){return setIntent(+d.ex);}
  if(d.ci||d.ci2){const key=d.ci?'ci':'ci2',w=d.ci||d.ci2,a=S[key]=S[key]||[];const i=a.indexOf(w);if(i>=0)a.splice(i,1);else{a.push(w);if(a.length>2)a.shift();}return render();}
  if(d.ground){S.ground=d.ground;S.fruits.forEach(f=>{delete f.x;delete f.y;});return render();}
@@ -779,7 +784,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.sh){byId(t.dataset.sh).sh=t.checked;render();}
  else if(t.dataset.move){const f=byId(t.dataset.move);f.st=t.value;delete f.x;delete f.y;MSG=`הפרי עבר: ${stVerb(t.value)}.`;render();MSG='';}});
 document.addEventListener('input',e=>{const t=e.target;
- if(t.id==='intent'){S.intent=t.value;if(!S.modeSet){const m=modeOf(t.value);if(m!==S.mode){S.mode=m;const b=document.querySelector('[data-act=mswap]');if(b)b.textContent=m==='group'?'קבוצתי':'אישי';}}drawGround();save();}
+ if(t.id==='intent'){S.intent=t.value;if(!S.modeSet){const m=modeOf(t.value);if(m!==S.mode){S.mode=m;document.querySelectorAll('[data-mset]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mset===m));}}drawGround();save();}
  else if(t.id==='wq'){S.wq=t.value;drawGround();save();}
  else if(t.id==='cifree'){S.ciFree=t.value;save();}
  else if(t.dataset.edit){const f=byId(t.dataset.edit);if(f){f.w=t.value;drawGround();save();}}
