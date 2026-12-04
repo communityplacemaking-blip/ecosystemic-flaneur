@@ -347,10 +347,13 @@ const G={
 };
 const IMG=(k)=>`<image href="img/ground-${k}.jpg" width="600" height="400" preserveAspectRatio="xMidYMid slice"/>`;
 /* colour is softened here, not in the drawings: less saturation and a thin paper veil, so fruits and words stay readable */
-const SOFT={sat:.72,veil:.26};
+const SOFT={sat:.5,veil:.6};
+/* the ground stays almost white; each hat keeps only a tone. The gathered layer carries the hat colour and the watercolour texture. */
+const HVEIL={white:'#fdfbf6',red:'#fcefe9',black:'#f5f4f1',yellow:'#fdf6e2',green:'#eef9f4',blue:'#eef4fb'};
+const HACC={white:'#9a8d70',red:'#c0603f',black:'#2f3a4a',yellow:'#c9962b',green:'#2f8f83',blue:'#3d6a9a'};
 const OLDF={white:'saturate(.45) brightness(1.06)',red:'sepia(.3) saturate(1.15) hue-rotate(-12deg)',black:'grayscale(1) contrast(1.15)',yellow:'sepia(.18) saturate(1.1) brightness(1.06)',green:'saturate(1.25) hue-rotate(12deg)',blue:'saturate(.55) hue-rotate(-8deg) brightness(1.04)'};
-const HIMG=(k)=>{const h=curHat(),v=h==='white'?.08:SOFT.veil;return `<image href="img/g-${k}-${h}.jpg" width="600" height="400" preserveAspectRatio="xMidYMid slice" style="filter:saturate(${SOFT.sat})"/><rect width="600" height="400" fill="#fbf6ea" opacity="${v}"/>`;};
-const OIMG=(k)=>`<image href="img/ground-${k}.jpg" width="600" height="400" preserveAspectRatio="xMidYMid slice" style="filter:${OLDF[curHat()]}"/>`;
+const HIMG=(k)=>{const h=curHat(),v=h==='white'?.35:SOFT.veil;return `<image href="img/g-${k}-${h}.jpg" width="600" height="400" preserveAspectRatio="xMidYMid slice" style="filter:saturate(${SOFT.sat})"/><rect width="600" height="400" fill="${HVEIL[h]}" opacity="${v}"/>`;};
+const OIMG=(k)=>`<image href="img/ground-${k}.jpg" width="600" height="400" preserveAspectRatio="xMidYMid slice" style="filter:${OLDF[curHat()]}"/><rect width="600" height="400" fill="${HVEIL[curHat()]}" opacity="${SOFT.veil}"/>`;
 G.net={land:1,name:'רשת שבילים',by:'tm',fit:'שבילים שנפגשים בצמתים, בין כתמי צבע. מתאים כשמחפשים מה מחבר בין אנשים ומקומות.',scene:()=>OIMG('net'),
  anchors:()=>[{x:92,y:262,s:-1},{x:130,y:140,s:1},{x:395,y:105,s:-1},{x:548,y:190,s:-1},{x:465,y:252,s:1},{x:250,y:322,s:1},{x:148,y:305,s:-1},{x:300,y:205,s:1}],
  free:[[330,215],[390,335],[60,370],[545,350],[235,65],[560,70]],notes:[[255,190],[515,330],[360,372]]};
@@ -394,25 +397,25 @@ function signSvg(s,p){
 const tape=(x,y,r)=>`<rect x="${x}" y="${y}" width="26" height="10" fill="${MUS}" opacity=".55" transform="rotate(${r} ${x+13} ${y+5})"/>`;
 function wrapLines(t,n,max){const out=[];let cur='';for(const wd of String(t).split(/\s+/).filter(Boolean)){if(cur&&(cur+' '+wd).length>n){out.push(cur);cur=wd;}else cur=cur?cur+' '+wd:wd;}if(cur)out.push(cur);if(out.length>max){out.length=max;out[max-1]=cut(out[max-1]+' …',n+2);}return out.length?out:[''];}
 function fruitSvg(f){
- const w=esc(cut(f.w||'',20));let g='';
+ const w=esc(cut(f.w||'',20)),A=HACC[curHat()];let g=`<ellipse cx="2" cy="4" rx="50" ry="42" fill="${A}" opacity=".3" filter="url(#wc)"/>`;
  if(f.k==='photo'){
   let inner;
   if(f.img)inner=`<image href="${f.img}" x="-30" y="-36" width="60" height="52" preserveAspectRatio="xMidYMid slice"/>`;
   else if(f.sample==='board')inner=`<rect x="-30" y="-36" width="60" height="52" fill="#d9c9a4"/><rect x="-20" y="-28" width="40" height="30" fill="#f6eedc" stroke="${PEN}"/><path d="M-14-20h12M-14-14h22M-14-8h16" stroke="${PEN}"/><rect x="2" y="-24" width="10" height="8" fill="${TER}" opacity=".6"/>`;
   else if(f.sample==='door')inner=`<rect x="-30" y="-36" width="60" height="52" fill="#e2d2b4"/><path d="M-12 16v-40a12 12 0 0 1 24 0v40z" fill="#9fb9ae" stroke="${PEN}"/><rect x="-8" y="-12" width="16" height="6" fill="#f6eedc" stroke="${PEN}" stroke-width=".8"/><circle cx="7" cy="2" r="1.6" fill="${PEN}"/>`;
   else inner=`<rect x="-30" y="-36" width="60" height="52" fill="#c8d8d1"/><path d="M-30 6h60" stroke="#77705f" stroke-width="2"/><path d="M-22-4h26M-20-4v10M2-4v10" stroke="${PEN}" stroke-width="2.2"/><rect x="8" y="-28" width="18" height="34" fill="#e8c4b2" stroke="${PEN}"/>`;
-  g=`<rect x="-36" y="-42" width="72" height="86" fill="#fffdf6" stroke="#b5a98d"/>${inner}${tape(-13,-48,-6)}<text y="34" text-anchor="middle" class="hw" font-size="15" fill="${PEN}">${w}</text>`;
+  g+=`<rect x="-36" y="-42" width="72" height="86" fill="#fffdf6" stroke="#b5a98d"/>${inner}${tape(-13,-48,-6)}<text y="34" text-anchor="middle" class="hw" font-size="15" fill="${PEN}">${w}</text>`;
  }else if(f.k==='sketch'){
-  g=`<rect x="-36" y="-36" width="72" height="72" fill="#fffdf6" stroke="#b5a98d" transform="rotate(3)"/>${f.img?`<image href="${f.img}" x="-32" y="-32" width="64" height="64"/>`:`<path d="M-24 18C-26-6-6-26 20-24 22 2 4 18-24 18ZM-24 18 14-14M-14 8l18 2M-22-2l24-6" fill="none" stroke="${PEN}" stroke-width="2" filter="url(#pen)"/>`}${tape(-13,-42,4)}<text y="52" text-anchor="middle" class="hw" font-size="16" fill="${PEN}">${w}</text>`;
+  g+=`<rect x="-36" y="-36" width="72" height="72" fill="#fffdf6" stroke="#b5a98d" transform="rotate(3)"/>${f.img?`<image href="${f.img}" x="-32" y="-32" width="64" height="64"/>`:`<path d="M-24 18C-26-6-6-26 20-24 22 2 4 18-24 18ZM-24 18 14-14M-14 8l18 2M-22-2l24-6" fill="none" stroke="${PEN}" stroke-width="2" filter="url(#pen)"/>`}${tape(-13,-42,4)}<text y="52" text-anchor="middle" class="hw" font-size="16" fill="${PEN}">${w}</text>`;
  }else if(f.k==='voice'){
-  g=`<ellipse rx="44" ry="24" fill="#fffaf0" opacity=".85" filter="url(#wc)"/><circle cx="-24" cy="-2" r="6" fill="none" stroke="${TER}"/><circle cx="24" cy="-2" r="6" fill="none" stroke="${TER}"/><path d="M-14-2h4M-8-8v12M-2-12v20M4-6v8M10-3v2" stroke="${TER}" stroke-width="2.4" stroke-linecap="round"/><text y="36" text-anchor="middle" class="hw" font-size="16" fill="${PEN}">${w}</text>`;
+  g+=`<ellipse rx="44" ry="24" fill="#fffaf0" opacity=".85" filter="url(#wc)"/><circle cx="-24" cy="-2" r="6" fill="none" stroke="${TER}"/><circle cx="24" cy="-2" r="6" fill="none" stroke="${TER}"/><path d="M-14-2h4M-8-8v12M-2-12v20M4-6v8M10-3v2" stroke="${TER}" stroke-width="2.4" stroke-linecap="round"/><text y="36" text-anchor="middle" class="hw" font-size="16" fill="${PEN}">${w}</text>`;
  }else if(f.k==='icon'&&ELEM[f.ic]){
-  g=`<ellipse rx="34" ry="28" fill="#fbf3df" opacity=".9"/><image href="img/el-${f.ic}.jpg" x="-34" y="-28" width="68" height="56" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:multiply"/>`;
+  g+=`<ellipse rx="34" ry="28" fill="#fbf3df" opacity=".9"/><image href="img/el-${f.ic}.jpg" x="-34" y="-28" width="68" height="56" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:multiply"/>`;
  }else if(f.k==='icon'){
-  g=`<circle r="23" fill="#ecd391" opacity=".8" filter="url(#pen)"/><circle r="23" fill="none" stroke="${PEN}" stroke-width="1.4" stroke-dasharray="3 3"/><use href="#i-${f.ic}" x="-15" y="-15" width="30" height="30" fill="none" stroke="${PEN}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  g+=`<circle r="23" fill="#ecd391" opacity=".8" filter="url(#pen)"/><circle r="23" fill="none" stroke="${PEN}" stroke-width="1.4" stroke-dasharray="3 3"/><use href="#i-${f.ic}" x="-15" y="-15" width="30" height="30" fill="none" stroke="${PEN}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
  }else{
   const a=f.k==='aha',ln=wrapLines(f.w||'',20,4),mx=Math.max(...ln.map(x=>x.length)),hx=Math.min(110,Math.max(32,mx*3.9+10)),lh=19,top=-(ln.length-1)*lh/2;
-  g=`<ellipse rx="${hx+10}" ry="${ln.length*lh/2+10}" fill="${a?TER:'#fffaf0'}" opacity="${a?.32:.85}" filter="url(#wc)"/>${a?`<use href="#i-aha" x="-36" y="${top-66}" width="72" height="50"/>`:''}<text text-anchor="middle" class="hw" font-size="20" fill="${NAVY}" stroke="#fbf3df" stroke-width="3" paint-order="stroke">${ln.map((x,i)=>`<tspan x="0" y="${top+6+i*lh}">${esc(x)}</tspan>`).join('')}</text>`;
+  g+=`<ellipse rx="${hx+10}" ry="${ln.length*lh/2+10}" fill="${a?TER:'#fffaf0'}" opacity="${a?.32:.85}" filter="url(#wc)"/>${a?`<use href="#i-aha" x="-36" y="${top-66}" width="72" height="50"/>`:''}<text text-anchor="middle" class="hw" font-size="20" fill="${NAVY}" stroke="#fbf3df" stroke-width="3" paint-order="stroke">${ln.map((x,i)=>`<tspan x="0" y="${top+6+i*lh}">${esc(x)}</tspan>`).join('')}</text>`;
  }
  if(S.mode==='group'&&(S.view==='basket'||f.who!=='me'))g+=`<circle cx="32" cy="-32" r="10" fill="${PEOPLE[f.who].c}"/><text x="32" y="-28" text-anchor="middle" font-family="Heebo" font-weight="700" font-size="11" fill="#fff">${esc(PEOPLE[f.who].n[0])}</text>`;
  else if(S.mode==='group'&&f.sh)g+=`<circle cx="32" cy="-32" r="9" fill="${TUR}"/><path d="M27-32l4 4 6-7" stroke="#fff" stroke-width="2" fill="none"/>`;
@@ -553,14 +556,12 @@ function page(){
   ${S.notes.length?`<ul class="fl">${S.notes.map((n,i)=>`<li><span class="w"><span class="note">${n.k==='q'?'שאלה':'תובנה'}</span><textarea class="word ed" rows="2" data-noteed="${i}" aria-label="לערוך">${esc(n.w)}</textarea></span><button class="ghost" data-unnote="${i}">להסיר</button></li>`).join('')}</ul>`:''}
   <details class="tech"><summary>הצעה טכנית ראשונית של המערכת (${sg.filter(c=>!S.conn[c.key]).length})</summary><p class="note">המערכת רק השוותה מילים חוזרות, סמלים זהים ופירות שהונחו ליד אותה הזמנה. זו לא הבנה של משמעות, אלא רמז שאפשר לבדוק ולדחות.</p>
   ${sg.length?sg.map(c=>{const a=byId(c.a),b=byId(c.b),v=S.conn[c.key];return `<div class="conn"><div>${whoTag(a)} ${fLine(a)}<br>${whoTag(b)} ${fLine(b)}</div><div class="note">${esc(c.why)}</div>${v==='no'?`<div class="note">נדחה <button class="ghost" data-conn="${c.key}" data-v="">לשנות</button></div>`:`<div class="row"><button class="btn" data-conn="${c.key}" data-v="yes">יש כאן קשר</button><button class="btn" data-conn="${c.key}" data-v="no">לא קשור</button></div>`}</div>`;}).join(''):'<p class="note">אין הצעות כרגע.</p>'}</details>
-  <h3>אותה קרקע לאורך הדרך</h3>${evoStrip()}
   <div class="row" style="margin-top:14px"><button class="btn" data-step="2">לחזור ללקט</button><button class="btn go" data-step="4">לחגיגה</button></div>`;
  }else{
   const vs=visible(),aha=vs.filter(f=>f.k==='aha'),skipped=S.st.filter(s=>s.skip),touched=active().filter(s=>vs.some(f=>f.st===s.id)).length,free=vs.filter(f=>f.st==='free'||!active().find(s=>s.id===f.st)).length;
   h=trail()+`<p class="fac">המנחה הגרפי · בסיום</p><img class="basket" src="img/basket.jpg" alt=""><h2>הפלואו שהתגלה</h2>
   <p>יצאנו עם השאלה <span class="hw" style="font-size:25px;color:${NAVY}">"${esc(S.wq||S.intent)}"</span>. מההליכה נולדו על הקרקע ${active().length} מקומות${active().some(s=>s.name)?': '+active().filter(s=>s.name).map(s=>s.name).join(', '):''}. ${free?`${free} פירות נאספו בצד השביל. `:''}${S.mode==='group'?`בסל הקבוצתי ${S.fruits.filter(f=>f.sh).length} פירות, ו־${S.fruits.filter(f=>f.who==='me'&&!f.sh).length} מהפירות שלך נשארו אישיים.`:''}</p>
   <div class="row">${viewSeg()}<button class="btn" data-act="full">להציג במסך מלא</button></div>
-  <h3>אותה קרקע לאורך הדרך</h3>${evoStrip()}
   <p class="fac" style="margin-top:14px">התוצר הראשון: הפלואו, למעלה</p>
   <div class="cols2"><div>${aha.length?`<h3>רגעי הפתעה</h3><ul class="fl">${aha.map(f=>`<li>${whoTag(f)}<span class="w">${esc(f.w)}</span></li>`).join('')}</ul>`:''}
   <h3>קשרים שראינו</h3>${S.mine.length?`<ul class="fl">${S.mine.map(c=>{const a=byId(c.a),b=byId(c.b);return a&&b?`<li><span class="w">${esc(a.w)} ↔ ${esc(b.w)}${c.why?`<br><span class="note">${esc(c.why)}</span>`:''}</span></li>`:'';}).join('')}</ul>`:'<p class="note">עוד לא נוצרו קשרים.</p>'}
