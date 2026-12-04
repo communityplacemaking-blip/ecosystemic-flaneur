@@ -457,7 +457,7 @@ function markup(o){
 function layout(){const cov=S.step===0||(S.step===1&&!S.kitOk),land=cov||!!G[S.ground].land,[W,H]=cov?[600,400]:VB(S.ground);$('g').setAttribute('viewBox',`0 0 ${W} ${H}`);$('groundBox').style.aspectRatio=`${W}/${H}`;$('book').classList.toggle('land',land);}
 function drawGround(){
  const st=S.step,svg=$('g');layout();
- if(st===0||(st===1&&!S.kitOk)){svg.innerHTML=`${IMG('cover')}<ellipse cx="370" cy="352" rx="235" ry="38" fill="#f8efd9" opacity=".85" filter="url(#wc)"/><text x="370" y="350" text-anchor="middle" class="hw" font-size="28" fill="${NAVY}">${esc(cut(S.wq||S.intent||'כיצד…?',38))}</text><text x="370" y="374" text-anchor="middle" font-family="Heebo" font-size="12" fill="#6a6352">מתוך הכוונה תיפתח הקרקע</text>`;return;}
+ if(st===0||(st===1&&!S.kitOk)){svg.innerHTML=`<image href="img/cover-street.jpg" width="600" height="400" preserveAspectRatio="xMidYMid slice"/><ellipse cx="370" cy="352" rx="235" ry="38" fill="#f8efd9" opacity=".85" filter="url(#wc)"/><text x="370" y="350" text-anchor="middle" class="hw" font-size="28" fill="${NAVY}">${esc(cut(S.wq||S.intent||'כיצד…?',38))}</text><text x="370" y="374" text-anchor="middle" font-family="Heebo" font-size="12" fill="#6a6352">מתוך הכוונה תיפתח הקרקע</text>`;return;}
  svg.innerHTML=markup({intent:true,fruits:st===1?0:null,conn:st>=3,notes:st>=3,drag:st===2,pick:st===3,dim:st>=3?.85:1});
 }
 function mini(o){const [W,H]=VB(S.ground);return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${markup(o)}</svg>`;}
