@@ -31,7 +31,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     step: 'mode', back: [], ret: null, path: null, level: null, mode: null, intro: 0,
     a: { place: '', placeType: '', magic: '', challenge: '', curiosity: '', minutes: 45, boundaries: '',
       people: '', groupSize: '', forces: '', purposes: [], purpose: '', done: '', meetings: 2, meetingMinutes: 90 },
-    themes: null, journey: null, fruits: [], swaps: {}
+    themes: null, journey: null, fruits: [], swaps: {}, flowAt: null
   };
 
   var panel = $('#panel'), trail = $('#trail'), out = $('#out'), center = $('#f-center');
@@ -328,7 +328,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   function build() {
     S.a.themes = S.themes.slice();
     S.journey = E.compose({ level: S.level, mode: S.mode }, S.a, IDEAS);
-    S.swaps = {};
+    S.swaps = {}; S.flowAt = null;
     S.step = 'journey';
     var n = S.mode === 'group' ? S.journey.meetings.length : S.journey.stations.length;
     field.emerge(n, JSON.stringify(S.a));
@@ -349,26 +349,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     ]);
     if (r.note && (S.mode === 'group' || lv === 'l1')) card.appendChild(h('p', { 'class': 'note' }, [h('b', { text: S.mode === 'group' ? 'למנחה: ' : 'טיפ: ' }), r.note]));
     if (r.border && S.mode === 'group') card.appendChild(h('p', { 'class': 'small' }, [h('span', { 'class': 'verify', text: 'שיוך למאגר בבדיקה' })]));
-    var why = h('details', { 'class': 'why' }, [h('summary', { text: 'למה כאן?' }),
-      h('ul', {}, (cur.why.length ? cur.why : ['מתאים לזמן ולמקום שתיארתם']).map(function (w) { return h('li', { text: w }); })),
-      h('p', { 'class': 'src', text: r.credit ? r.credit + ' · מקור: ' + (r.src || '') : 'מקור: ' + (r.src || 'לא צוין') + ' · סוג המקור עוד לא הוכרע' })]);
-    card.appendChild(why);
-    if (st.alts.length) {
-      var all = [{ rec: st.rec }].concat(st.alts);
-      if (st.choose) {
-        var row = h('div', { 'class': 'chips alt', role: 'group', 'aria-label': 'לבחור תרגול לתחנה' }, [h('span', { 'class': 'small quiet', text: 'מרכיבים בדרך, בחרו:' })]);
-        all.forEach(function (x, i) {
-          var on = (sw == null ? 0 : sw === -1 ? 0 : sw + 1) === i;
-          row.appendChild(h('button', { type: 'button', 'class': 'opt' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false',
-            onclick: function () { S.swaps[key] = i === 0 ? -1 : i - 1; renderJourney(); } }, [x.rec.name]));
-        });
-        card.appendChild(row);
-      } else {
-        card.appendChild(h('button', { type: 'button', 'class': 'linkish swap', onclick: function () {
-          var s = S.swaps[key]; s = s == null || s === -1 ? 0 : s + 1; if (s >= st.alts.length) s = -1; S.swaps[key] = s; renderJourney();
-        } }, ['להחליף ברעיון אחר']));
-      }
-    }
+    /* 05.12 (creator): we are the source of knowledge and propose the process. No "why here", no swapping. */
     return card;
   }
 
@@ -398,25 +379,28 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var story = h('div', { 'class': 'j-story' });
     if (!g && J.intention) story.appendChild(h('div', { 'class': 'intent' }, [
       h('span', { 'class': 'intent-k', text: 'שאלת הכוונה' }), h('p', { 'class': 'intent-q', text: howQ(J.intention) })]));
-    if (J.magic || J.challenge) story.appendChild(h('dl', { 'class': 'mc' }, [
+    if (false) story.appendChild(h('dl', { 'class': 'mc' }, [
       h('p', { 'class': 'mc-k', text: 'סיפור המקום, במילים שלכם' }),
       J.magic ? h('div', { 'class': 'mc-i magic' }, [h('dt', { text: 'הקסם' }), h('dd', { text: J.magic })]) : null,
       J.challenge ? h('div', { 'class': 'mc-i challenge' }, [h('dt', { text: 'האתגר' }), h('dd', { text: J.challenge })]) : null]));
     if (J.boundaries) story.appendChild(h('p', { 'class': 'bound' }, [h('b', { text: 'מה חשוב לשמור: ' }), J.boundaries]));
     out.appendChild(story);
-    out.appendChild(band());
 
     if (!g) {
-      if (J.lenses && J.lenses.offered.length) out.appendChild(lensBlock(J.lenses));
-      out.appendChild(h('h3', { 'class': 'j-sec', text: 'המסע, צעד אחר צעד' }));
-      out.appendChild(h('p', { 'class': 'j-why', text: whyShape(lv.id, J.stations.length) }));
+      var fb = flowBlock(J);
+      if (fb) out.appendChild(fb);
+      var more = h('details', { 'class': 'j-list' }, [h('summary', { text: 'המסע כרשימה' })]);
+      if (J.lenses && J.lenses.offered.length) more.appendChild(lensBlock(J.lenses));
       var list = h('div', { 'class': 'stations' });
       J.stations.forEach(function (st, i) { list.appendChild(stationCard(st, i + 1, 's' + i)); });
       if (!J.stations.length) list.appendChild(h('p', { text: 'לא מצאתי רעיון שמתאים לזמן ולמקום שתיארתם. אפשר להאריך את הזמן או לבחור מקום אחר.' }));
-      out.appendChild(list);
-      out.appendChild(toolBlock(J));
-      out.appendChild(fruits());
+      more.appendChild(list);
+      more.appendChild(toolBlock(J));
+      if (!fb) more.open = true;
+      out.appendChild(more);
     } else {
+      var gfb = flowBlock(J);
+      if (gfb) out.appendChild(gfb);
       out.appendChild(h('div', { 'class': 'prep' }, [
         h('b', { text: 'הכנה עם המנחה' }),
         h('p', { 'class': 'small', text: 'הנושאים: ' + K.PREP.join(', ') + '. מה שכתבתם מופיע כאן במילים שלכם, ונשאר בדף הזה בלבד.' }),
@@ -441,12 +425,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
           h('h4', { text: t0 ? t0.name : 'כלי למפגש' }),
           h('p', { 'class': 'inv', text: t0 ? t0.essence : (m.tool.avail != null && m.tool.avail < 15 ? 'הרעיונות של המפגש ממלאים את רוב הזמן שלו, ולא נשאר מקום לכלי נוסף.' : 'לא מצאתי כלי שמתאים גם למטרה או למילים שכתבתם וגם לזמן שנשאר במפגש. אפשר לבחור כלי מהקטלוג, או להשתמש בכלי שאתם מכירים.') }),
           t0 && t0.discover ? h('p', { 'class': 'note' }, [h('b', { text: 'מה הוא יכול לעזור לגלות: ' }), t0.discover]) : null,
-          t0 ? h('details', { 'class': 'why' }, [h('summary', { text: 'למה כאן?' }), h('ul', {}, t0.why.map(function (w) { return h('li', { text: w }); }))]) : null,
           h('p', { 'class': 'tool-go' }, [
             t0 ? h('a', { 'class': 'more', href: '../' + t0.href, target: '_blank', rel: 'noopener', text: 'לפתוח את הכלי המלא' }) : null,
-            tf.length > 1 ? h('span', { 'class': 'small quiet', text: ' או: ' }) : null
-          ].concat([].concat.apply([], tf.slice(1).map(function (x, i) { return [i ? h('span', { 'class': 'small quiet', text: '·' }) : null, h('a', { 'class': 'small', href: '../' + x.href, target: '_blank', rel: 'noopener', text: x.name })]; })))
-            .concat([h('a', { 'class': 'small quiet tool-all', href: '../library/participatory/', target: '_blank', rel: 'noopener', text: 'כל הכלים ההשתתפותיים' })]))
+          ])
         ]));
         ms.appendChild(mt);
         if (m.harvestAfter) ms.appendChild(h('div', { 'class': 'harvest' }, [h('b', { text: 'קציר משותף' }),
@@ -460,15 +441,12 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var end = h('div', { 'class': 'j-end' }, [
       h('h3', { text: 'בחזרה' }),
       h('p', { 'class': 'depth' }, [h('span', { 'class': 'small quiet', text: 'השאלה של הדרגה: ' }), h('b', { text: J.depthQ })]),
-      h('p', { 'class': 'cel' }, [h('b', { text: 'חגיגה. ' }), J.celebration])
     ]);
-    if (lv.id === 'l4' && (J.magic || J.challenge)) end.appendChild(h('p', { 'class': 'small' }, ['ועוד שאלה לחזרה: מה השתנה בסיפור שלכם על הקסם והאתגר? ', h('span', { 'class': 'verify', text: 'הצעה' })]));
+    if (false) end.appendChild(h('p', { 'class': 'small' }, ['ועוד שאלה לחזרה: מה השתנה בסיפור שלכם על הקסם והאתגר? ', h('span', { 'class': 'verify', text: 'הצעה' })]));
     out.appendChild(end);
 
     var act = h('div', { 'class': 'j-act' }, [
       h('button', { type: 'button', 'class': 'btn primary', onclick: function () { window.print(); } }, ['להדפיס או לשמור כ-PDF']),
-      h('button', { type: 'button', 'class': 'btn', onclick: function () { go('level'); S.ret = 'reflect'; } }, ['לשנות דרגה']),
-      h('button', { type: 'button', 'class': 'btn', onclick: function () { S.ret = null; go('reflect'); } }, ['לתקן תשובות']),
       h('button', { type: 'button', 'class': 'linkish', onclick: restart }, ['להתחיל מחדש'])
     ]);
     out.appendChild(act);
@@ -478,31 +456,18 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
      route may emerge. The matching stays soft: no word of the person is quoted back, only "from what you wrote, perhaps...".
      Where the lens comes from in the method is kept apart from external echoes. */
   function lensCard(l, i, soft) {
-    var more = l.origin || l.source || l.href || l.field;
     return h('article', { 'class': 'lens-c' }, [
-      soft ? h('p', { 'class': 'lens-why', text: 'מתוך מה שכתבתם, אולי תעניין אתכם העדשה הזו:' }) : null,
       h('h4', { text: l.name }),
       h('p', { 'class': 'lens-p', text: l.practice }),
       l.try ? h('p', { 'class': 'lens-t' }, [h('b', { text: 'אם תרצו: ' }), l.try]) : null,
       /* Depth stays behind a tap (creator 27.11: "the tool short and clear, most content behind the scenes"). */
-      more ? h('details', { 'class': 'lens-src' }, [h('summary', { text: 'מאיפה זה בא' }),
-        l.origin ? h('p', { 'class': 'lens-s', text: l.origin }) : null,
-        l.source ? h('p', { 'class': 'lens-s', text: l.source }) : null,
-        l.refs ? h('p', { 'class': 'lens-r', dir: 'ltr', lang: 'en', text: l.refs.join(' · ') }) : null,
-        l.href || l.field ? h('p', { 'class': 'lens-s' }, [
-          l.href ? h('a', { href: '../' + l.href, target: '_blank', rel: 'noopener', text: 'לקרוא עוד' }) : null,
-          l.href && l.field ? ' · ' : null,
-          l.field ? h('a', { href: '../field/#n-' + l.field, target: '_blank', rel: 'noopener', text: 'המילה בשדה המילים' }) : null]) : null]) : null
     ]);
   }
   function lensBlock(L) {
     var one = L.offered.length === 1;
     var box = h('section', { 'class': 'lenses', 'aria-labelledby': 'ln-h' }, [
-      h('h3', { id: 'ln-h', text: one ? 'עדשה לדרך' : 'עדשות לדרך' }),
-      h('p', { 'class': 'small', text: 'הזמנה לדרך, לא הוראה. קחו אותה איתכם לכל התחנות.' })
-    ].concat(L.offered.map(function (l, i) { return lensCard(l, i, l.because && l.because.length); })));
-    box.appendChild(h('p', { 'class': 'lens-play', text: 'ואפשר גם לשחק עם זה. אין דרך נכונה.' }));
-    if (L.more.length) box.appendChild(h('details', { 'class': 'lens-more' }, [h('summary', { text: 'להחליף או להוסיף עדשה' })].concat(L.more.map(function (l, i) { return lensCard(l, i, false); }))));
+      h('h3', { id: 'ln-h', text: 'עדשה לדרך' }),
+    ].concat(L.offered.slice(0, 1).map(function (l, i) { return lensCard(l, i, l.because && l.because.length); })));
     return box;
   }
 
@@ -516,15 +481,11 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       box.appendChild(h('article', { 'class': 'stn jt' }, [
         h('div', { 'class': 'stn-h' }, [h('span', { 'class': 'stn-role', text: t.collection === 'toolbox' ? 'ארגז הכלים של המשוטט' : 'כלי השתתפותי' })]),
         h('h4', {}, [t.name, t.subtitle ? h('small', { text: ' · ' + t.subtitle }) : null]),
-        h('ul', { 'class': 'jt-why' }, t.why.map(function (w) { return h('li', { text: w }); })),
         t.discover ? h('p', { 'class': 'note' }, [h('b', { text: 'מה הוא יכול לעזור לגלות: ' }), t.discover]) : null,
         t.focus && t.focus.length ? h('p', { 'class': 'small' }, [h('b', { text: 'אפשר להתחיל מ: ' }), t.focus.join(', ')]) : null,
         h('p', {}, [h('a', { 'class': 'more', href: '../' + t.href, target: '_blank', rel: 'noopener', text: 'לפתוח את הכלי המלא' })])
       ]));
     });
-    box.appendChild(h('p', { 'class': 'small quiet jt-all' }, [list.length ? 'לעיין בעוד כלים: ' : 'המסע עצמו מספיק. ומי שרוצה כלי לדרך: ',
-      h('a', { href: '../library/toolbox/', target: '_blank', rel: 'noopener', text: 'ארגז הכלים של המשוטט' })].concat(g ? [' · ',
-      h('a', { href: '../library/participatory/', target: '_blank', rel: 'noopener', text: 'כלים השתתפותיים' })] : [])));
     return box;
   }
 
@@ -535,6 +496,136 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       l3: 'בדרגת משוטט מיומן המסע משלב ' + n + ' תחנות ועדשות, עם מעט הכוונה.',
       l4: 'בדרגת משוטט אקוסיסטמי מרכיבים את המסע בדרך: בכל תחנה יש כמה רעיונות, ואתם בוחרים.'
     }[l];
+  }
+
+
+  /* -------- the wandering flow (05.12, creator): our illustration in a white tone, a path of points on it.
+     Each point is one tool of this journey; a tap opens it full screen. On the walk, a pocket capture (photo, voice,
+     word) lands on the point you are at. Everything stays in this page's memory only, like the rest of the journey. -------- */
+  var GROUNDS = [[/מגוון|זהות|שייכ|תרבו|חגיג|קהיל|שכונ|יחד|ביחד/, 'mosaic'], [/אהב|זוג|יחסים|אבא|אמא|הור|ילד|משפח|שותפ|חבר|קשר/, 'bridge']];
+  function groundFor(J) {
+    var t = [J.intention, S.a.curiosity, S.a.purpose, S.a.magic].join(' ');
+    for (var i = 0; i < GROUNDS.length; i++) if (GROUNDS[i][0].test(t)) return GROUNDS[i][1];
+    return J.mode === 'group' ? 'mosaic' : 'crossroads';
+  }
+  function flowPoints(J) {
+    var P = [];
+    if (J.lenses && J.lenses.offered.length) P.push({ kind: 'lens', name: J.lenses.offered[0].name, role: 'עדשה לדרך', lens: J.lenses.offered[0] });
+    if (J.mode === 'group') J.meetings.forEach(function (m, mi) {
+      m.ideas.forEach(function (st, i) { P.push({ kind: 'st', st: st, key: 'm' + mi + 'i' + i, idx: m.n + '.' + (i + 1), role: 'מפגש ' + m.n + ' · ' + st.roleName }); });
+      if (m.tool.found[0]) P.push({ kind: 'tool', t: m.tool.found[0], role: 'מפגש ' + m.n + ' · כלי השתתפותי' });
+    });
+    else J.stations.forEach(function (st, i) { P.push({ kind: 'st', st: st, key: 's' + i, idx: i + 1, role: st.roleName }); });
+    if (J.mode !== 'group' && J.tools && J.tools[0]) P.push({ kind: 'tool', t: J.tools[0], role: 'ועוד כלי' });
+    P.forEach(function (p) { if (p.kind === 'st') { var sw = S.swaps[p.key], c = sw != null && sw !== -1 ? p.st.alts[sw] : p.st; p.name = c.rec.name; } if (p.kind === 'tool') p.name = p.t.name; });
+    return P;
+  }
+  var NS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs, kids) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
+  function wrapTxt(t, n) { var w = String(t).split(/\s+/), L = [], c = ''; w.forEach(function (x) { if ((c + ' ' + x).trim().length > n && c) { L.push(c); c = x; } else c = (c + ' ' + x).trim(); }); if (c) L.push(c); return L.slice(0, 3); }
+  function flowSvg(J, P) {
+    var SEG = 300, W = 600, H = SEG * P.length + 130, g = groundFor(J);
+    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'wf-svg', role: 'img', 'aria-label': 'פלואו השוטטות: ' + P.map(function (p) { return p.name; }).join(', ') });
+    var defs = sv('defs', {}, [sv('filter', { id: 'wf-wc' }, [sv('feTurbulence', { type: 'fractalNoise', baseFrequency: '.04', numOctaves: '2', seed: '3' }), sv('feDisplacementMap', { 'in': 'SourceGraphic', scale: '10' })])]);
+    svg.appendChild(defs);
+    for (var y = 0, k = 0; y < H; y += 380, k++) {
+      var im = sv('image', { href: '../img/journey/g-' + g + '-white.jpg', x: 0, y: y, width: W, height: 400, preserveAspectRatio: 'xMidYMid slice', 'class': 'wf-img' });
+      if (k % 2) im.setAttribute('transform', 'translate(' + W + ' 0) scale(-1 1)');
+      svg.appendChild(im);
+    }
+    svg.appendChild(sv('rect', { width: W, height: H, fill: '#fdfbf6', opacity: '.62' }));
+    var pts = P.map(function (p, i) { return { x: i % 2 ? 170 : 430, y: 120 + SEG * i }; });
+    var d = 'M300 20'; pts.forEach(function (q, i) { var pr = i ? pts[i - 1] : { x: 300, y: 20 }; d += ' C' + pr.x + ' ' + (pr.y + SEG * .5) + ' ' + q.x + ' ' + (q.y - SEG * .5) + ' ' + q.x + ' ' + q.y; });
+    var last = pts[pts.length - 1]; d += ' C' + last.x + ' ' + (last.y + 120) + ' 300 ' + (H - 80) + ' 300 ' + (H - 20);
+    svg.appendChild(sv('path', { d: d, fill: 'none', stroke: '#1f3a5f', 'stroke-width': '3', 'stroke-dasharray': '2 11', 'stroke-linecap': 'round', opacity: '.7' }));
+    P.forEach(function (p, i) {
+      var q = pts[i], here = S.flowAt === i, side = i % 2 ? 1 : -1, lx = q.x + side * 0;
+      var gEl = sv('g', { 'class': 'wf-pt', tabindex: '0', role: 'button', 'data-i': i, 'aria-label': 'לפתוח: ' + p.name });
+      gEl.appendChild(sv('ellipse', { cx: q.x, cy: q.y + 62, rx: 150, ry: 52, fill: p.kind === 'lens' ? '#cfe9e4' : p.kind === 'tool' ? '#f3e2b8' : '#f6eedc', opacity: '.92', filter: 'url(#wf-wc)' }));
+      gEl.appendChild(sv('circle', { cx: q.x, cy: q.y, r: here ? 26 : 22, fill: here ? '#b5533c' : '#1f3a5f', stroke: '#fdfbf6', 'stroke-width': '4' }));
+      var num = sv('text', { x: q.x, y: q.y + 7, 'text-anchor': 'middle', 'class': 'wf-n' }); num.textContent = p.kind === 'lens' ? '◎' : (i + (P[0].kind === 'lens' ? 0 : 1)); gEl.appendChild(num);
+      var rl = sv('text', { x: lx, y: q.y + 44, 'text-anchor': 'middle', 'class': 'wf-role' }); rl.textContent = p.role; gEl.appendChild(rl);
+      wrapTxt(p.name, 22).forEach(function (ln, j) { var t = sv('text', { x: lx, y: q.y + 72 + j * 26, 'text-anchor': 'middle', 'class': 'wf-name' }); t.textContent = ln; gEl.appendChild(t); });
+      svg.appendChild(gEl);
+      /* fruits gathered at this point sit around it */
+      S.fruits.filter(function (f) { return f.at === i; }).forEach(function (f, j) {
+        var fx = (q.x > 300 ? 130 : 470) + (j % 2 ? 40 : 0), fy = q.y - 30 + j * 52;
+        var fg = sv('g', { 'class': 'wf-fr' });
+        fg.appendChild(sv('circle', { cx: fx, cy: fy, r: 20, fill: f.k === 'קול' ? '#b5533c' : f.k === 'צילום' ? '#3FB7A8' : '#E3A857', opacity: '.9' }));
+        if (f.img) { var cid = 'wfc' + i + '-' + j; defs.appendChild(sv('clipPath', { id: cid }, [sv('circle', { cx: fx, cy: fy, r: 18 })])); fg.appendChild(sv('image', { href: f.img, x: fx - 18, y: fy - 18, width: 36, height: 36, 'clip-path': 'url(#' + cid + ')', preserveAspectRatio: 'xMidYMid slice' })); }
+        else { var ic = sv('text', { x: fx, y: fy + 6, 'text-anchor': 'middle', 'class': 'wf-ic' }); ic.textContent = f.k === 'קול' ? '♪' : '✎'; fg.appendChild(ic); }
+        if (f.w) { var wt = sv('text', { x: fx, y: fy + 36, 'text-anchor': 'middle', 'class': 'wf-fw' }); wt.textContent = f.w.length > 18 ? f.w.slice(0, 17) + '…' : f.w; fg.appendChild(wt); }
+        svg.appendChild(fg);
+      });
+    });
+    var endT = sv('text', { x: 300, y: H - 40, 'text-anchor': 'middle', 'class': 'wf-role' }); endT.textContent = 'בחזרה: מה גילינו?'; svg.appendChild(endT);
+    svg.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('.wf-pt'); if (t) openPoint(+t.getAttribute('data-i')); });
+    svg.addEventListener('keydown', function (e) { var t = e.target.closest && e.target.closest('.wf-pt'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPoint(+t.getAttribute('data-i')); } });
+    return svg;
+  }
+  function openPoint(i) {
+    var P = flowPoints(S.journey), p = P[i]; if (!p) return;
+    var prev = document.activeElement;
+    var body = p.kind === 'lens' ? lensCard(p.lens, 0, false) : p.kind === 'st' ? stationCard(p.st, p.idx, p.key) : toolCard(p.t);
+    var dlg = h('div', { 'class': 'wf-full', role: 'dialog', 'aria-modal': 'true', 'aria-label': p.name }, [
+      h('div', { 'class': 'wf-full-in' }, [
+        body,
+        h('div', { 'class': 'wf-full-act' }, [
+          h('button', { type: 'button', 'class': 'btn primary', onclick: function () { S.flowAt = i; close(); } }, ['אני כאן עכשיו']),
+          h('button', { type: 'button', 'class': 'btn', onclick: close }, ['לסגור'])])])]);
+    function close() { dlg.remove(); document.removeEventListener('keydown', esc); renderJourney(); var f = $('.wf'); if (f) f.scrollIntoView({ block: 'nearest' }); if (prev && prev.focus) try { prev.focus(); } catch (e) {} }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(dlg); dlg.querySelector('button').focus();
+  }
+  function toolCard(t) {
+    return h('article', { 'class': 'stn jt' }, [
+      h('h4', {}, [t.name, t.subtitle ? h('small', { text: ' · ' + t.subtitle }) : null]),
+      t.essence ? h('p', { 'class': 'inv', text: t.essence }) : null,
+      t.discover ? h('p', { 'class': 'note' }, [h('b', { text: 'מה הוא יכול לעזור לגלות: ' }), t.discover]) : null,
+      h('p', {}, [h('a', { 'class': 'more', href: '../' + t.href, target: '_blank', rel: 'noopener', text: 'לפתוח את הכלי המלא' })])]);
+  }
+  var REC = null;
+  function pocketAdd(f) { f.at = S.flowAt == null ? 0 : S.flowAt; f.t = new Date().toTimeString().slice(0, 5); S.fruits.push(f); renderJourney(); var c = $('.wf-count'); if (c) c.focus(); }
+  function pocket() {
+    var file = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true, onchange: function (e) {
+      var fl = e.target.files[0]; if (!fl) return; var img = new Image(), url = URL.createObjectURL(fl);
+      img.onload = function () { var k = Math.min(1, 240 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); pocketAdd({ k: 'צילום', img: c.toDataURL('image/jpeg', .7), w: '' }); };
+      img.src = url; } });
+    var word = h('input', { type: 'text', 'class': 'ans small', placeholder: 'מילה או משפט', 'aria-label': 'מילה לליקוט', autocomplete: 'off', hidden: !S.wordOpen,
+      onkeydown: function (e) { if (e.key === 'Enter' && word.value.trim()) { S.wordOpen = false; pocketAdd({ k: 'מילה', w: word.value.trim() }); } } });
+    var msg = h('p', { 'class': 'small wf-msg', role: 'status' });
+    function recToggle() {
+      if (REC) { try { REC.stop(); } catch (e) {} return; }
+      if (!(navigator.mediaDevices && window.MediaRecorder)) { msg.textContent = 'הדפדפן הזה לא מאפשר הקלטה. אפשר לכתוב מילה.'; return; }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+        var ch = [], mr = new MediaRecorder(st); REC = mr; recB.textContent = 'לעצור'; recB.classList.add('on'); msg.textContent = 'מקליט, עד 20 שניות.';
+        var cap = setTimeout(function () { try { mr.stop(); } catch (e) {} }, 20000);
+        mr.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
+        mr.onstop = function () { clearTimeout(cap); st.getTracks().forEach(function (t) { t.stop(); }); REC = null; pocketAdd({ k: 'קול', au: URL.createObjectURL(new Blob(ch, { type: mr.mimeType || 'audio/webm' })), w: '' }); };
+        mr.start();
+      }).catch(function () { msg.textContent = 'לא ניתן אישור למיקרופון. אפשר לכתוב מילה.'; });
+    }
+    var recB = h('button', { type: 'button', onclick: recToggle }, ['קול']);
+    var P = flowPoints(S.journey), at = S.flowAt == null ? 0 : S.flowAt;
+    return h('div', { 'class': 'wf-pocket' }, [
+      h('p', { 'class': 'wf-here' }, ['ליקוט כיס · ', h('b', { text: 'אני ליד: ' + (P[at] ? P[at].name : 'תחילת הדרך') })]),
+      h('div', { 'class': 'wf-btns' }, [
+        h('button', { type: 'button', onclick: function () { file.click(); } }, ['צילום']), recB,
+        h('button', { type: 'button', onclick: function () { S.wordOpen = !S.wordOpen; word.hidden = !S.wordOpen; if (S.wordOpen) word.focus(); } }, ['מילה'])]),
+      word, file, msg,
+      h('p', { 'class': 'small quiet wf-count', tabindex: '-1', text: (S.fruits.length ? 'בכיס ' + S.fruits.length + ' · ' : '') + 'נשמר בדף הזה בלבד.' })]);
+  }
+  function flowBlock(J) {
+    var P = flowPoints(J);
+    if (!P.length) return null;
+    var box = h('section', { 'class': 'wf', 'aria-labelledby': 'wf-h' }, [
+      h('h3', { id: 'wf-h', 'class': 'j-sec', text: 'פלואו השוטטות' }),
+      h('p', { 'class': 'small', text: 'נוגעים בנקודה כדי לפתוח את הכלי.' }),
+      h('div', { 'class': 'wf-paper' }, [flowSvg(J, P)]), pocket()]);
+    if (S.fruits.some(function (f) { return f.au || f.w; })) box.appendChild(h('ul', { 'class': 'fr-list wf-list' }, S.fruits.map(function (f) {
+      return h('li', {}, [h('b', { text: f.k }), ' ', f.w || '', f.au ? h('audio', { controls: true, preload: 'none', src: f.au }) : null, h('small', { text: ' ' + f.t + ' · ' + (P[f.at] ? P[f.at].name : '') })]); })));
+    return box;
   }
 
   function fruits() {
@@ -550,6 +641,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     box.appendChild(h('p', { 'class': 'small quiet', text: 'הפירות נשארים בדף הזה בלבד, עד שתסגרו אותו.' }));
     return box;
   }
+
+  window.addEventListener('beforeprint', function () { document.querySelectorAll('.j-list').forEach(function (d) { d.open = true; }); });
 
   /* -------- navigation -------- */
   function next() {
@@ -579,7 +672,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   }
   function back() { var p = S.back.pop(); if (p) { S.step = p; render(true); } }
   function restart() {
-    S.step = 'mode'; S.back = []; S.ret = null; S.path = null; S.level = null; S.levelChosen = false; S.mode = null; S.themes = null; S.journey = null; S.fruits = [];
+    S.step = 'mode'; S.back = []; S.ret = null; S.path = null; S.level = null; S.levelChosen = false; S.mode = null; S.themes = null; S.journey = null; S.fruits = []; S.flowAt = null;
     Object.keys(S.a).forEach(function (k) { S.a[k] = Array.isArray(S.a[k]) ? [] : (k === 'minutes' ? 45 : k === 'meetings' ? 2 : k === 'meetingMinutes' ? 90 : ''); });
     field.reset(); out.hidden = true; render(true);
   }
