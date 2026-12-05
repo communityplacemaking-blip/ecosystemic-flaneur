@@ -444,7 +444,7 @@ const NOTE_SPOTS=[[330,150],[90,110],[335,430],[82,470],[330,700],[92,690]];
 const SPOTS_L=[[52,8],[58,60],[112,28],[108,78],[16,70],[160,50]];
 const VB=gid=>G[gid].land?[600,400]:[420,800];
 /* the ground at any moment: o.fruits = how many of the visible fruits; o.conn and o.notes show the flow; o.drag / o.pick make fruits movable / connectable */
-function kitMarks(W,H){if(!S.kitOk||!S.kit)return '';const items=[];const l=kitLens(),i=kitIdea(),t=kitTool();
+function kitMarks(W,H){if(!S.kit||(S.step>=2&&!S.kitOk))return '';const items=[];const l=kitLens(),i=kitIdea(),t=kitTool();
  if(l)items.push(['עדשה',l.name,'lens']);if(i)items.push(['כלי',i.rec.name,'tool']);if(t)items.push(['כלי',t.name,'tool']);
  const sp=G[S.ground].land?[[200,44],[390,44],[295,92]]:[[110,130],[310,130],[210,96]];
  return items.map((x,k)=>{const [cx,cy]=sp[k%sp.length],w=Math.max(80,x[1].length*9+30);
@@ -470,7 +470,8 @@ function markup(o){
   h+=`<g class="fr${o.drag&&mine?' mine':''}${o.pick?' pick':''}" data-id="${f.id}" transform="translate(${p.x.toFixed(0)} ${p.y.toFixed(0)}) rotate(${(i*37)%13-6}) scale(.78)">${picked?`<circle r="56" fill="${TUR}" fill-opacity=".12" stroke="${TUR}" stroke-width="3" stroke-dasharray="6 5"/>`:''}${fruitSvg(f)}</g>`;});
  return h;
 }
-function layout(){const cov=S.step===0||(S.step===1&&!S.kitOk),land=cov||!!G[S.ground].land,[W,H]=cov?[600,400]:VB(S.ground);$('g').setAttribute('viewBox',`0 0 ${W} ${H}`);$('groundBox').style.aspectRatio=`${W}/${H}`;$('book').classList.toggle('land',land);$('book').classList.toggle('pocket',S.step===2);}
+const onCover=()=>S.step===0&&(S.sub||0)<2;
+function layout(){const cov=onCover(),land=cov||!!G[S.ground].land,[W,H]=cov?[600,400]:VB(S.ground);$('g').setAttribute('viewBox',`0 0 ${W} ${H}`);$('groundBox').style.aspectRatio=`${W}/${H}`;$('book').classList.toggle('land',land);$('book').classList.toggle('pocket',S.step===2);}
 const covAsk=()=>S.step===0&&(S.sub||0)===1;
 function covOverlay(){const b=$('groundBox');let o=b.querySelector('.covq');
  if(!covAsk()){if(o)o.remove();return;}
@@ -479,8 +480,8 @@ function covOverlay(){const b=$('groundBox');let o=b.querySelector('.covq');
  b.appendChild(o);}
 function drawGround(){
  const st=S.step,svg=$('g');layout();
- if(st===0||(st===1&&!S.kitOk)){svg.innerHTML=`<image href="img/cover-street.jpg" width="600" height="400" preserveAspectRatio="xMidYMid slice" style="filter:saturate(${SOFT.sat})"/><rect width="600" height="400" fill="${HVEIL.white}" opacity="${SOFT.veil}"/>${covAsk()?'':(S.wq||'').trim()?`<ellipse cx="370" cy="352" rx="235" ry="38" fill="#f8efd9" opacity=".85" filter="url(#wc)"/><text x="370" y="350" text-anchor="middle" class="hw" font-size="28" fill="${NAVY}">${esc(cut(S.wq,38))}</text>`:''}`;return;}
- svg.innerHTML=markup({intent:true,fruits:st===1?0:null,conn:st>=3,notes:st>=3,drag:st===2,pick:st===3,dim:st>=3?.85:1});
+ if(onCover()){svg.innerHTML=`<image href="img/cover-street.jpg" width="600" height="400" preserveAspectRatio="xMidYMid slice" style="filter:saturate(${SOFT.sat})"/><rect width="600" height="400" fill="${HVEIL.white}" opacity="${SOFT.veil}"/>${covAsk()?'':(S.wq||'').trim()?`<ellipse cx="370" cy="352" rx="235" ry="38" fill="#f8efd9" opacity=".85" filter="url(#wc)"/><text x="370" y="350" text-anchor="middle" class="hw" font-size="28" fill="${NAVY}">${esc(cut(S.wq,38))}</text>`:''}`;return;}
+ svg.innerHTML=markup({intent:true,fruits:st<=1?0:null,conn:st>=3,notes:st>=3,drag:st===2,pick:st===3,dim:st>=3?.85:1});
 }
 function mini(o){const [W,H]=VB(S.ground);return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${markup(o)}</svg>`;}
 function evoStrip(){const n=visible().length;return `<div class="evo"><figure>${mini({fruits:0,intent:true})}<figcaption>לפני היציאה</figcaption></figure><figure>${mini({fruits:Math.ceil(n/2)})}<figcaption>באמצע הדרך</figcaption></figure><figure>${mini({conn:true,notes:true})}<figcaption>עכשיו</figcaption></figure></div>`;}
@@ -536,14 +537,14 @@ function page(){
    <div class="row"><button class="ghost" data-act="sub0">לחזור לכוונה</button></div>`;
   }else{
    const ci=S.ci||[];
-   h=dots+`<p class="fac">Check-in</p><h2>מאיזה מקום היית רוצה לצאת לשוטטות?</h2>${S.mode==='group'?'<p class="note">המנחה בוחר מילה אחת או שתיים בשם הקבוצה.</p>':''}
+   h=dots+`<p class="fac">Check-in</p><p class="note">הקרקע שנבחרה לשאלה שלך כבר למעלה. מילת ה־Check-in משנה את האווירה שלה.</p><h2>מאיזה מקום היית רוצה לצאת לשוטטות?</h2>${S.mode==='group'?'<p class="note">המנחה בוחר מילה אחת או שתיים בשם הקבוצה.</p>':''}
    <div class="row">${CIW.map(w=>`<button class="chip" data-ci="${esc(w)}" aria-pressed="${ci.includes(w)}">${esc(w)}</button>`).join('')}</div>
    <div class="row" style="margin-top:8px"><input id="cifree" class="word" value="${esc(S.ciFree||'')}" placeholder="או במילים שלי" aria-label="או במילים שלי"></div>
-   <div class="row" style="margin-top:14px"><button class="btn go" data-step="1">להמשיך: מה לוקחים איתך</button></div>
+   <div class="row" style="margin-top:14px"><button class="btn go" data-step="1">להמשיך: עדשה וכלים</button></div>
    <div class="row"><button class="ghost" data-act="sub1b">לחזור לשאלה</button></div>`;
   }
- }else if(st===1&&!S.kitOk){h=kitPage();
- }else if(st===1){
+ }else if(st===1){h=kitPage();
+ }else if(false){
   h=trail()+`<p class="fac">המנחה הגרפי · לפני היציאה</p><h2>הכוונה מציירת את הקרקע</h2>`+
   `<p class="note">הקרקע נקייה. כל מה שתאספו ינחת על השביל במקום שבו אתם נמצאים.</p><div class="row"><button class="ghost" data-act="gnext">קרקע אחרת</button><button class="ghost" data-act="hnext">אווירה אחרת</button><button class="ghost" data-act="kitback">לחזור לעדשה ולכלים</button></div>
   <div class="row" style="margin-top:16px"><button class="btn go" data-step="2">לצאת לשוטט</button></div>`;
@@ -679,15 +680,16 @@ ${JSON.stringify(items)}
 4 עד 7 משפטים קצרים בעברית חמה ופשוטה, בגוף ראשון רבים ("גילינו", "שמנו לב"). פתח במה שהתגלה ביחס לשאלה, ציין שאלה אחת שנשארה פתוחה, וסיים בצעד אפשרי אחד. אל תמציא פרטים שלא מופיעים כאן. בלי כותרות ובלי רשימות. החזר רק את הטקסט.`;
  try{const r=await SMP(prompt);S.end.sum=(r.text||'').trim();}catch(e){const c=e&&e.code;SUMS.err=c==='not_granted'?'לא ניתן אישור להשתמש ב־Claude. אפשר לכתוב את הסיכום לבד.':c==='rate_limited'?'יותר מדי בקשות כרגע. נסו שוב בעוד רגע.':'המנחה לא הצליח לנסח טיוטה הפעם.';}
  SUMS.busy=false;render();}
+const GROUNDBTN='<button class="ghost" data-act="gnext">קרקע אחרת</button><button class="ghost" data-act="hnext">אווירה אחרת</button>';
 function kitPage(){const K_=ensureKit();
- let h=trail()+`<p class="fac">לפני האיור</p><h2>מה לוקחים איתך</h2>`;
- if(!K_)return h+`<p class="honest">מנוע ההמלצות לא נטען כאן, ולכן אין הצעה. אפשר להמשיך לקרקע בלי עדשה ובלי כלים.</p><div class="row" style="margin-top:14px"><button class="btn go" data-act="kitok">להמשיך לקרקע</button></div>`;
+ let h=trail()+`<p class="fac">המנחה הגרפי · לפני היציאה</p><h2>מה לוקחים איתך</h2><p class="note">השאלה שלך כבר על הקרקע, עם העדשה והכלים. אפשר להחליף.</p>`;
+ if(!K_)return h+`<p class="honest">מנוע ההמלצות לא נטען כאן, ולכן אין הצעה. אפשר להמשיך לקרקע בלי עדשה ובלי כלים.</p><div class="row">${GROUNDBTN}</div><div class="row" style="margin-top:14px"><button class="btn go" data-step="2">לצאת לשוטט</button></div>`;
  const l=kitLens(),i=kitIdea(),t=kitTool();
  if(l)h+=`<div class="card kitc"><p class="fac" style="margin:0">עדשה</p><div class="hw" style="font-size:30px;line-height:1;color:${NAVY}">${esc(l.name)}</div><p style="margin:6px 0">${esc(l.practice)}</p>${l.try?`<p style="margin:4px 0"><b>אם תרצה:</b> ${esc(l.try)}</p>`:''}<div class="row" style="margin-top:8px"><button class="btn" data-act="kitlens">עדשה אחרת</button></div></div>`;
  if(i)h+=`<div class="card kitc"><p class="fac" style="margin:0">כלי לדרך</p><div class="hw" style="font-size:30px;line-height:1;color:${NAVY}">${esc(i.rec.name)}</div><p style="margin:6px 0">${esc(i.rec.invite||'')}</p><div class="row" style="margin-top:8px">${K_.idea.length>1?'<button class="btn" data-act="kitidea">כלי אחר</button>':''}</div></div>`;
  if(t)h+=`<div class="card kitc"><p class="fac" style="margin:0">ועוד כלי</p><div class="hw" style="font-size:30px;line-height:1;color:${NAVY}">${esc(t.name)}</div>${t.subtitle?`<p class="note" style="margin:2px 0">${esc(t.subtitle)}</p>`:''}${t.essence?`<p style="margin:6px 0">${esc(t.essence)}</p>`:''}${t.why?`<p class="note" style="margin:4px 0"><b>למה הוצע:</b> ${esc(Array.isArray(t.why)?t.why.join(' · '):t.why)}</p>`:''}<div class="row" style="margin-top:8px">${toolHref(t)?`<a class="btn" href="${toolHref(t)}" target="_blank" rel="noopener">לפתוח בספרייה</a>`:''}${K_.tool.length>1?'<button class="btn" data-act="kittool">כלי אחר</button>':''}<button class="ghost" data-act="kittoolx">בלי הכלי הזה</button></div></div>`;
  else if(K_.tool.length&&S.kit.ti<0)h+=`<p class="note">בלי כלי נוסף. <button class="ghost" data-act="kittoolback">להחזיר</button></p>`;
- return h+`<div class="row" style="margin-top:14px"><button class="btn go" data-act="kitok">לקחתי</button></div>`;}
+ return h+`<div class="row" style="margin-top:10px">${GROUNDBTN}</div><div class="row" style="margin-top:14px"><button class="btn go" data-step="2">לקחתי, לצאת לשוטט</button></div>`;}
 function gathered(){const mine=S.fruits.filter(f=>f.who==='me');if(S.mode==='group'&&S.view==='basket')return '';
  return `<details class="tech" ${mine.length&&!S.mine.length?'open':''}><summary>מה הבאתי מהדרך (${mine.length})</summary><p class="note">כאן אפשר לתת שם לכל פרי, להקשיב לקול ולהעביר פרי למקום אחר.${S.mode==='group'?' רק מה שסימנת יונח בסל.':''}</p><ul class="fl">${mine.map(f=>`<li><time>${f.t}</time><span class="w"><span class="note">${KIND[f.k]}</span>${f.au?`<audio controls preload="none" src="${f.au}"></audio>`:''}${f.k==='photo'&&f.img?`<img src="${f.img}" alt="" style="width:72px;border-radius:4px">`:''}<textarea class="word ed" rows="1" data-edit="${f.id}" aria-label="שם הפרי">${esc(f.w)}</textarea></span><select data-move="${f.id}" aria-label="איפה הפרי מונח">${active().map(s=>`<option value="${s.id}" ${s.id===f.st?'selected':''}>${esc(placeName(s.id))}</option>`).join('')}<option value="free" ${f.st==='free'||!PL(f.st)?'selected':''}>גילוי צדדי</option></select>${S.mode==='group'?`<label class="share"><input type="checkbox" data-sh="${f.id}" ${f.sh?'checked':''}>להניח בסל</label>`:''}</li>`).join('')||'<li class="note">לא נאסף פרי.</li>'}</ul></details>`;}
 function basketList(){const b=S.fruits.filter(f=>f.sh);return `<p class="note">רק מה שהונח בבחירה מפורשת. פירות שלא הונחו לא נראים לאף אחד. דנה ויוסי הם משתתפי הדגמה, ואין עדיין שיתוף אמיתי.</p><ul class="fl">${b.map(f=>`<li>${whoTag(f)}<span class="w">${fLine(f)}</span><time>${f.t}</time></li>`).join('')}</ul>`;}
@@ -705,8 +707,16 @@ function archive(){try{const a=JSON.parse(localStorage.getItem(AKEY)||'[]');a.pu
 const archived=()=>{try{return JSON.parse(localStorage.getItem(AKEY)||'[]');}catch(e){return [];}};
 function newNotebook(){if(hasGather())archive();Object.assign(S,{fruits:S.fruits.filter(f=>f.demo),notes:[],mine:[],conn:{},st:[],sel:null,place:null,inv:null,invSeen:[],pick:null,fac:null,ci2:[],end:{found:'',made:'',c:['','','','']}});}
 /* one notebook: moving between pages keeps the same ground; a new intention without a prepared ground opens a blank page */
+function prepGround(){const def=intentDef(),idx=def?INTENTS.indexOf(def):-1;
+ if(S.ik===-1){const k=nbKey();if(S.nbFor!==k){if(S.nbFor!==undefined)newNotebook();S.nbFor=k;}}
+ if(idx>=0&&S.ik!==idx){const k={mode:S.mode},e=keepEntry(S);S=fresh(idx);S.mode=k.mode;Object.assign(S,e);}
+ if(idx<0&&S.ik!==-1)startCustom();
+ const hk=(S.ci||[]).join('|')+'#'+S.intent;if(S.hFor!==hk){S.hat=hatOf();S.hFor=hk;}
+ if(idx<0&&S.gFor!==S.intent){S.ground=autoGround(S.intent,S.mode);S.gFor=S.intent;S.fruits.forEach(f=>{delete f.x;delete f.y;});}
+ ensureKit();}
 function goStep(n){const def=intentDef(),idx=def?INTENTS.indexOf(def):-1;
- if(n>=1&&S.ik===-1){const k=nbKey();if(S.nbFor!==k){if(S.nbFor!==undefined)newNotebook();S.nbFor=k;}}
+ if(n>=1)prepGround();if(n>=2&&S.kit)S.kitOk=true;
+ if(false&&n>=1&&S.ik===-1){const k=nbKey();if(S.nbFor!==k){if(S.nbFor!==undefined)newNotebook();S.nbFor=k;}}
  if(n>=1){if(idx>=0&&S.ik!==idx){const k={mode:S.mode},e=keepEntry(S);S=fresh(idx);S.mode=k.mode;Object.assign(S,e);}
   const hk=(S.ci||[]).join('|')+'#'+S.intent;if(S.hFor!==hk){S.hat=hatOf();S.hFor=hk;}else if(idx<0&&S.ik!==-1)startCustom();if(S.kitFor!==S.intent)S.kitOk=false;if(idx<0&&S.gFor!==S.intent){S.ground=autoGround(S.intent,S.mode);S.gFor=S.intent;S.fruits.forEach(f=>{delete f.x;delete f.y;});}}
  if(n===0&&S.sub==null)S.sub=0;S.step=n;S.pick=null;render();scrollTo({top:0});}
@@ -772,7 +782,7 @@ document.addEventListener('click',e=>{
  if(d.mode){S.mode=d.mode;S.view='mine';return render();}
  if(d.mset){S.mode=d.mset;S.modeSet=1;S.view='mine';return render();}
  if(d.ex){return setIntent(+d.ex);}
- if(d.ci||d.ci2){const key=d.ci?'ci':'ci2',w=d.ci||d.ci2,a=S[key]=S[key]||[];const i=a.indexOf(w);if(i>=0)a.splice(i,1);else{a.push(w);if(a.length>2)a.shift();}return render();}
+ if(d.ci||d.ci2){const key=d.ci?'ci':'ci2',w=d.ci||d.ci2,a=S[key]=S[key]||[];const i=a.indexOf(w);if(i>=0)a.splice(i,1);else{a.push(w);if(a.length>2)a.shift();}if(key==='ci'&&S.step===0)prepGround();return render();}
  if(d.ground){S.ground=d.ground;S.fruits.forEach(f=>{delete f.x;delete f.y;});return render();}
  if(d.sel){S.sel=d.sel;return render();}
  if(d.skip){const s=S.st.find(x=>x.id===d.skip);s.skip=!s.skip;if(S.place===s.id&&s.skip)S.place='free';return render();}
@@ -794,7 +804,7 @@ document.addEventListener('click',e=>{
  else if(a==='fac')runFac();
  else if(a==='hnext'){S.hat=HATS[(HATS.indexOf(curHat())+1)%HATS.length];render();}
  else if(a==='mswap'){S.mode=S.mode==='group'?'solo':'group';S.modeSet=1;S.view='mine';render();}
- else if(a==='sub0'||a==='sub1'||a==='sub1b'||a==='sub2'){if(a==='sub1'&&!(S.intent||'').trim()){$('intent').focus();return;}if(a==='sub2'&&$('wq')){S.wq=$('wq').value.trim();if(!S.wq){$('wq').focus();return;}}if(a==='sub1'&&S.wqFor!==S.intent){S.wq='';S.wqFor=S.intent;}S.sub=a==='sub0'?0:a==='sub2'?2:1;if(a==='sub2')S.wqEdit=false;render();scrollTo({top:0});}
+ else if(a==='sub0'||a==='sub1'||a==='sub1b'||a==='sub2'){if(a==='sub1'&&!(S.intent||'').trim()){$('intent').focus();return;}if(a==='sub2'&&$('wq')){S.wq=$('wq').value.trim();if(!S.wq){$('wq').focus();return;}}if(a==='sub1'&&S.wqFor!==S.intent){S.wq='';S.wqFor=S.intent;}S.sub=a==='sub0'?0:a==='sub2'?2:1;if(a==='sub2'){S.wqEdit=false;prepGround();}render();scrollTo({top:0});}
  else if(a==='wqedit'){S.wqEdit=true;render();const x=$('wq');if(x){x.focus();}}
  else if(a==='gnext'){const pool=GPOOL[S.mode]||GPOOL.solo;S.ground=pool[(pool.indexOf(S.ground)+1)%pool.length];S.fruits.forEach(f=>{delete f.x;delete f.y;});render();}
  else if(a==='kitok'){S.kitOk=true;render();scrollTo({top:0});}
