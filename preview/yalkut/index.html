@@ -591,6 +591,7 @@ function page(){
   <div class="row" style="margin-top:14px"><button class="btn go" data-act="export">לשמור את הילקוט לקובץ</button><button class="btn" data-act="svg">לשמור את הפלואו כתמונה</button></div>
   <div id="out" role="status"></div>
   <p class="note" style="margin-top:8px">הילקוט נשמר גם בדפדפן של המכשיר הזה, ואפשר לחזור אליו.</p>
+  ${archived().length?`<p class="note">${archived().length===1?'ילקוט קודם אחד שמור':archived().length+' ילקוטים קודמים שמורים'} בדפדפן הזה. <button class="ghost" data-act="arch">לשמור אותם לקובץ</button></p>`:''}
   <div class="row"><button class="ghost" data-act="reset">להחזיר את נתוני ההדגמה</button><button class="ghost" data-act="clear">לרוקן ולהתחיל מאפס</button></div>`;
  }
  P.innerHTML=h;
@@ -674,8 +675,15 @@ function steps(){$('steps').innerHTML=STEPS.map((n,i)=>`<li><button data-step="$
 function render(){steps();page();drawGround();covOverlay();save();}
 function add(f){if(!S.place||!PL(S.place)){const n=Math.min(S.st.length,G[S.ground].anchors().length-1);if(S.st.length<G[S.ground].anchors().length){S.st.push({id:'p'+Date.now(),name:''});S.place=S.st[S.st.length-1].id;}else S.place=S.st[n].id;}const st=S.place;S.fruits.push(Object.assign({id:'m'+Date.now(),who:'me',t:now(),sh:false,st},f));if(S.mode==='group')S.view='mine';MSG=`הפרי נחת על השביל: ${placeName(st)}.`;render();MSG='';}
 function setIntent(i){const I=INTENTS[i],keep={mode:I.m||S.mode,step:S.step},e=keepEntry(S);if(!I.grounds){S.intent=I.q;S.mode=keep.mode;startCustom();}else{S=fresh(i);Object.assign(S,e);}S.mode=keep.mode;S.step=keep.step;S.wq='';S.wqFor=I.q;render();}
+/* a new wandering question opens a fresh notebook; the previous gathering is kept aside on this device */
+const AKEY='yalkut-proto-v8-archive',nbKey=()=>(S.intent||'').trim()+'#'+(S.wq||'').trim();
+const hasGather=()=>S.fruits.some(f=>!f.demo)||(S.notes||[]).length>0||(S.mine||[]).length>0;
+function archive(){try{const a=JSON.parse(localStorage.getItem(AKEY)||'[]');a.push({נשמר:new Date().toISOString(),כוונה:S.intent,שאלה:S.wq,ילקוט:JSON.parse(JSON.stringify(S))});localStorage.setItem(AKEY,JSON.stringify(a.slice(-10)));}catch(e){}}
+const archived=()=>{try{return JSON.parse(localStorage.getItem(AKEY)||'[]');}catch(e){return [];}};
+function newNotebook(){if(hasGather())archive();Object.assign(S,{fruits:S.fruits.filter(f=>f.demo),notes:[],mine:[],conn:{},st:[],sel:null,place:null,inv:null,invSeen:[],pick:null,fac:null,ci2:[],end:{found:'',made:'',c:['','','','']}});}
 /* one notebook: moving between pages keeps the same ground; a new intention without a prepared ground opens a blank page */
 function goStep(n){const def=intentDef(),idx=def?INTENTS.indexOf(def):-1;
+ if(n>=1&&S.ik===-1){const k=nbKey();if(S.nbFor!==k){if(S.nbFor!==undefined)newNotebook();S.nbFor=k;}}
  if(n>=1){if(idx>=0&&S.ik!==idx){const k={mode:S.mode},e=keepEntry(S);S=fresh(idx);S.mode=k.mode;Object.assign(S,e);}
   const hk=(S.ci||[]).join('|')+'#'+S.intent;if(S.hFor!==hk){S.hat=hatOf();S.hFor=hk;}else if(idx<0&&S.ik!==-1)startCustom();if(S.kitFor!==S.intent)S.kitOk=false;if(idx<0&&S.gFor!==S.intent){S.ground=autoGround(S.intent,S.mode);S.gFor=S.intent;S.fruits.forEach(f=>{delete f.x;delete f.y;});}}
  if(n===0&&S.sub==null)S.sub=0;S.step=n;S.pick=null;render();scrollTo({top:0});}
@@ -787,6 +795,7 @@ document.addEventListener('click',e=>{
  else if(a==='link'){const x=$('ca').value,y=$('cb').value;if(x&&y&&x!==y){S.mine.push({a:x,b:y,why:''});render();}}
  else if(a==='unpick'){S.pick=null;render();}
  else if(a==='export')exportAll();
+ else if(a==='arch')offer('ילקוטים-קודמים.json','application/json',JSON.stringify(archived(),null,1),'הילקוטים הקודמים');
  else if(a==='svg')exportSvg();
  else if(a==='full'){const el=$('groundBox');try{const r=el.requestFullscreen&&el.requestFullscreen();r&&r.catch&&r.catch(()=>{});}catch(err){}}
  else if(a==='reset'){S=fresh(S.ik>=0?S.ik:0);render();}
@@ -805,6 +814,8 @@ document.addEventListener('input',e=>{const t=e.target;
  else if(t.dataset.cel){S.end.c[+t.dataset.cel]=t.value;save();}
  else if(t.dataset.end){S.end[t.dataset.end]=t.value;save();}});
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.sign');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
+/* notebooks saved before the question key existed: a gathering on a custom intention is put aside once, so a new question starts clean */
+if(S.nbFor===undefined&&S.ik===-1&&!S.nbChecked){if(hasGather())newNotebook();S.nbChecked=1;if(S.step>=1)S.nbFor=nbKey();}
 render();
 }
 </script>
