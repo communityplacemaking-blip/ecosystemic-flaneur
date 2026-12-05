@@ -233,7 +233,31 @@
   .prep dl div{grid-template-columns:minmax(0,1fr)}
   .harvest{margin-inline-start:8px}
 }
+/* the wandering flow (05.12) */
+.wf{display:grid;gap:12px}
+.wf-paper{background:#fdfbf6;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:560px;width:100%;justify-self:center}
+.wf-svg{display:block;width:100%;height:auto}
+.wf-img{filter:saturate(.5)}
+.wf-pt{cursor:pointer}.wf-pt:focus{outline:none}.wf-pt:focus circle{stroke:#E3A857}
+.wf-n{font:700 22px Heebo,sans-serif;fill:#fdfbf6}
+.wf-role{font:500 17px Heebo,sans-serif;fill:#6a6352}
+.wf-name{font:700 23px Heebo,sans-serif;fill:#1f3a5f}
+.wf-ic{font:700 20px Heebo,sans-serif;fill:#fff}.wf-fw{font:500 15px Heebo,sans-serif;fill:#1f3a5f;paint-order:stroke;stroke:#fdfbf6;stroke-width:4px}
+.wf-pocket{position:sticky;bottom:8px;z-index:5;background:var(--navy,#0F2D4A);color:#F7F2E8;border-radius:18px;padding:12px 14px;display:grid;gap:8px;max-width:560px;width:100%;justify-self:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.wf-here{margin:0;font-size:.92rem;color:#C9D3DD}.wf-here b{color:#F7F2E8}
+.wf-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wf-btns button{font:inherit;font-weight:700;font-size:1.05rem;min-height:54px;border-radius:14px;border:2px solid #E3A857;background:transparent;color:#F7F2E8;cursor:pointer}
+.wf-btns button.on{background:#b5533c;border-color:#b5533c}
+.wf-pocket .ans{background:#0B1A2E;border-color:#2A4058;color:#F7F2E8}
+.wf-pocket .quiet,.wf-msg{color:#C9D3DD;margin:0}
+.wf-list audio{height:30px;vertical-align:middle;max-width:200px}
+.wf-full{position:fixed;inset:0;z-index:1000;background:var(--bg,#0F2D4A);display:grid;justify-items:center;overflow:auto}
+.wf-full-in{width:min(100%,720px);min-height:100svh;padding:max(18px,env(safe-area-inset-top)) 16px 24px;display:grid;gap:14px;align-content:center}
+.wf-full-in .stn{font-size:1.08rem}
+.wf-full-act{display:flex;flex-wrap:wrap;gap:8px}
+.j-list>summary{cursor:pointer;font-weight:700;padding:8px 0}
 @media print{
+  .wf-pocket,.wf-full{display:none!important}
   .bar,.jr-top,.stage,.jr-foot,footer,.j-act,.swap,.chips.alt,.fr-row{display:none!important}
   .out{display:grid!important}
   body{background:#fff}
