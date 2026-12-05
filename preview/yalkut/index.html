@@ -279,6 +279,8 @@ const keepEntry=o=>{const k={};ENTRY.forEach(x=>{if(o&&o[x]!==undefined)k[x]=o[x
 function startCustom(){const k={mode:S.mode,intent:S.intent,step:S.step},e=keepEntry(S);S=fresh(0);Object.assign(S,{ik:-1,mode:k.mode,intent:k.intent,step:k.step,ground:autoGround(k.intent,k.mode),st:[],sel:null,place:null,inv:null,invSeen:[],fruits:[],notes:[]},e);}
 const KEY='yalkut-proto-v8';
 let S;try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;}
+/* earlier trial copied the intention into the wandering question; the wanderer now writes it */
+if(S&&S.wq&&S.wq===S.intent&&(S.sub||0)<2&&S.step===0)S.wq='';
 if(!S){S=fresh(0);startCustom();S.intent='';S.step=0;S.sub=0;S.mode='solo';}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -511,11 +513,10 @@ function page(){
    <div class="modetag seg" role="group" aria-label="תהליך אישי או קבוצתי"><button data-mset="solo" aria-pressed="${S.mode!=='group'}">אישי</button><button data-mset="group" aria-pressed="${S.mode==='group'}">קבוצתי</button></div>
    <div class="row" style="margin-top:14px"><button class="btn go" data-act="sub1">להמשיך</button></div>`;
   }else if(sub===1){
-   const q=S.wq||S.intent;
-   h=dots+`<p class="fac">שאלת השוטטות</p><h2>איזו שאלה תיקח אותך לדרך?</h2>`+
-   (S.wqEdit?`<textarea id="wq" class="q hw" rows="2" aria-label="שאלת השוטטות">${esc(q)}</textarea><div class="row" style="margin-top:14px"><button class="btn go" data-act="sub2">יוצא עם השאלה הזו</button></div>`
-   :`<p class="hw wq">${esc(q||'…')}</p><div class="row" style="margin-top:14px"><button class="btn go" data-act="sub2">יוצא עם השאלה הזו</button><button class="btn" data-act="wqedit">לערוך</button></div>`)+
-   `<div class="row"><button class="ghost" data-act="sub0">לחזור לכוונה</button></div>`;
+   h=dots+`<p class="fac">שאלת השוטטות</p><h2>מה השאלה שאתה יוצא איתה?</h2><p class="note">(מומלצת שאלת "כיצד")</p>
+   <textarea id="wq" class="q hw" rows="2" aria-label="השאלה שאתה יוצא איתה">${esc(S.wq||'')}</textarea>
+   <div class="row" style="margin-top:14px"><button class="btn go" data-act="sub2">להמשיך</button></div>
+   <div class="row"><button class="ghost" data-act="sub0">לחזור לכוונה</button></div>`;
   }else{
    const ci=S.ci||[];
    h=dots+`<p class="fac">Check-in</p><h2>מאיזה מקום היית רוצה לצאת לשוטטות?</h2>${S.mode==='group'?'<p class="note">המנחה בוחר מילה אחת או שתיים בשם הקבוצה.</p>':''}
@@ -662,7 +663,7 @@ function basketList(){const b=S.fruits.filter(f=>f.sh);return `<p class="note">�
 function steps(){$('steps').innerHTML=STEPS.map((n,i)=>`<li><button data-step="${i}" ${S.step===i?'aria-current="step"':''}><b>${i+1}</b>${n}</button></li>`).join('');}
 function render(){steps();page();drawGround();save();}
 function add(f){if(!S.place||!PL(S.place)){const n=Math.min(S.st.length,G[S.ground].anchors().length-1);if(S.st.length<G[S.ground].anchors().length){S.st.push({id:'p'+Date.now(),name:''});S.place=S.st[S.st.length-1].id;}else S.place=S.st[n].id;}const st=S.place;S.fruits.push(Object.assign({id:'m'+Date.now(),who:'me',t:now(),sh:false,st},f));if(S.mode==='group')S.view='mine';MSG=`הפרי נחת על השביל: ${placeName(st)}.`;render();MSG='';}
-function setIntent(i){const I=INTENTS[i],keep={mode:I.m||S.mode,step:S.step},e=keepEntry(S);if(!I.grounds){S.intent=I.q;S.mode=keep.mode;startCustom();}else{S=fresh(i);Object.assign(S,e);}S.mode=keep.mode;S.step=keep.step;S.wq=I.q;S.wqFor=I.q;S.wqEdit=false;render();}
+function setIntent(i){const I=INTENTS[i],keep={mode:I.m||S.mode,step:S.step},e=keepEntry(S);if(!I.grounds){S.intent=I.q;S.mode=keep.mode;startCustom();}else{S=fresh(i);Object.assign(S,e);}S.mode=keep.mode;S.step=keep.step;S.wq='';S.wqFor=I.q;render();}
 /* one notebook: moving between pages keeps the same ground; a new intention without a prepared ground opens a blank page */
 function goStep(n){const def=intentDef(),idx=def?INTENTS.indexOf(def):-1;
  if(n>=1){if(idx>=0&&S.ik!==idx){const k={mode:S.mode},e=keepEntry(S);S=fresh(idx);S.mode=k.mode;Object.assign(S,e);}
@@ -752,7 +753,7 @@ document.addEventListener('click',e=>{
  else if(a==='fac')runFac();
  else if(a==='hnext'){S.hat=HATS[(HATS.indexOf(curHat())+1)%HATS.length];render();}
  else if(a==='mswap'){S.mode=S.mode==='group'?'solo':'group';S.modeSet=1;S.view='mine';render();}
- else if(a==='sub0'||a==='sub1'||a==='sub1b'||a==='sub2'){if(a==='sub1'&&!(S.intent||'').trim()){$('intent').focus();return;}if(a==='sub2'&&$('wq'))S.wq=$('wq').value.trim();if(a==='sub1'&&S.wqFor!==S.intent){S.wq=S.intent.trim();S.wqFor=S.intent;S.wqEdit=false;}S.sub=a==='sub0'?0:a==='sub2'?2:1;if(a==='sub2')S.wqEdit=false;render();scrollTo({top:0});}
+ else if(a==='sub0'||a==='sub1'||a==='sub1b'||a==='sub2'){if(a==='sub1'&&!(S.intent||'').trim()){$('intent').focus();return;}if(a==='sub2'&&$('wq')){S.wq=$('wq').value.trim();if(!S.wq){$('wq').focus();return;}}if(a==='sub1'&&S.wqFor!==S.intent){S.wq='';S.wqFor=S.intent;}S.sub=a==='sub0'?0:a==='sub2'?2:1;if(a==='sub2')S.wqEdit=false;render();scrollTo({top:0});}
  else if(a==='wqedit'){S.wqEdit=true;render();const x=$('wq');if(x){x.focus();}}
  else if(a==='gnext'){const pool=GPOOL[S.mode]||GPOOL.solo;S.ground=pool[(pool.indexOf(S.ground)+1)%pool.length];S.fruits.forEach(f=>{delete f.x;delete f.y;});render();}
  else if(a==='kitok'){S.kitOk=true;render();scrollTo({top:0});}
