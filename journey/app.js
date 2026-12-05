@@ -68,7 +68,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   function ask(o) {
     // o: {q, sub, key, area, example, chips:[{v,t}], chipKey, multi, skip}
     var box = h('div', { 'class': 'q' });
-    box.appendChild(h('p', { 'class': 'q-k', text: o.kicker || SHORT[S.step] }));
+    // 05.12: no kicker on the questions. The progress line above already names the step.
     box.appendChild(h('h2', { 'class': 'q-t', id: 'q-t', tabindex: '-1', text: o.q }));
     if (o.sub) box.appendChild(h('p', { 'class': 'q-sub', text: o.sub }));
     var g = guide(o.example); if (g) box.appendChild(g);
@@ -109,6 +109,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var nav = h('div', { 'class': 'q-nav' });
     nav.appendChild(h('button', { type: 'button', 'class': 'btn primary', onclick: next }, [S.ret ? 'חזרה לסיכום' : 'המשך']));
     if (o.skip !== false) nav.appendChild(h('button', { type: 'button', 'class': 'linkish', onclick: function () { if (o.key) S.a[o.key] = ''; next(); } }, ['עוד לא יודעים, לדלג']));
+    // 05.12: earlier choices are reached by stepping back, not by chips on every screen
+    if (S.back.length && !S.ret) nav.appendChild(h('button', { type: 'button', 'class': 'linkish', onclick: back }, ['אחורה']));
     box.appendChild(nav);
     return box;
   }
@@ -191,22 +193,22 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       var box = h('div', { 'class': 'q q-door' }, [
         h('p', { 'class': 'q-k', text: 'הכול מתחיל ביכולת לשהות באי־ידיעה' }),
         h('h2', { 'class': 'q-t', id: 'q-t', tabindex: '-1', text: 'איך תרצו לשוטט?' }),
-        h('p', { 'class': 'q-sub', text: 'יש שני שבילים, ושניהם מתחילים כאן. השביל שתבחרו קובע את המשך המסע: עם מי מתנהל הדיאלוג, אילו שאלות יבואו, ואיך תיראה היציאה. אפשר להחליף שביל בכל רגע.' })
+        h('p', { 'class': 'q-sub', text: 'שני שבילים. בחרו אחד, ואפשר להחליף בכל רגע.' })
       ]);
       var ECO = { solo: 'האקוסיסטם העירוני', group: 'האקוסיסטם הקהילתי' };
       /* what each path leads to, so the choice explains itself (28.11) */
-      var NEXT = { solo: 'בהמשך: בוחרים מקום, מנסחים שאלה אחת ויוצאים לשוטט. המסע נבנה כיציאה אחת.',
-        group: 'בהמשך: מכינים עם המנחה את המקום, האנשים, הכוחות והמטרה. המסע נבנה כתהליך של מפגש אחד או כמה.' };
+      var NEXT = { solo: 'בוחרים מקום, מנסחים שאלה אחת ויוצאים לשוטט.',
+        group: 'מכינים את המקום, האנשים והמטרה, ומקבלים תהליך של מפגש אחד או כמה.' };
       var list = h('div', { 'class': 'modes2' });
       K.MODES.forEach(function (m) {
         var on = S.mode === m.id;
         list.appendChild(h('button', { type: 'button', 'class': 'mode-b m-' + m.id + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false',
           onclick: function () { S.mode = m.id; field.set('mode', 0, m.id); next(); } }, [
+          /* 05.12: a card says only who it is for and what comes next */
           h('small', { 'class': 'eco', text: ECO[m.id] }),
-          h('b', { text: m.name }), h('span', { text: m.say }),
+          h('b', { text: m.name }),
           h('small', { 'class': 'who', text: m.id === 'group' ? 'למי שמנחה קבוצה או קהילה' : 'לבד, אתם והמקום' }),
-          h('small', { 'class': 'next', text: NEXT[m.id] }),
-          h('span', { 'class': 'pick', 'aria-hidden': 'true', text: 'לבחור ←' })
+          h('span', { 'class': 'next', text: NEXT[m.id] })
         ]));
       });
       box.appendChild(list);
@@ -281,7 +283,6 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var u = E.understand(S.a);
     if (!S.themes) S.themes = u.themes.map(function (t) { return t.id; });
     var box = h('div', { 'class': 'q reflect' }, [
-      h('p', { 'class': 'q-k', text: 'מה הבנתי' }),
       h('h2', { 'class': 'q-t', id: 'q-t', tabindex: '-1', text: 'הנה מה ששמעתי. נכון?' }),
       h('p', { 'class': 'q-sub', text: 'אפשר לתקן כל דבר, להוסיף או להוריד נושא. המשוטט לא מוסיף ידע על המקום משלו.' })
     ]);
@@ -584,36 +585,41 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   }
 
   function renderTrail() {
+    // 05.12 (creator): a step shows only what it needs. Choices already made are not repeated on every question;
+    // they appear once, on the summary step, where they can be changed. "חזרה" still goes back at any time.
     trail.innerHTML = '';
     var items = [];
-    if (S.mode) items.push(['שביל', byId(K.MODES, S.mode).name, 'mode']);
-    if (S.path) items.push(['מסלול', byId(K.PATHS, S.path).label, 'path']);
-    if (S.level) items.push(['דרגה', byId(K.LEVELS, S.level).name, 'level']);
+    if (S.step === 'reflect' || S.step === 'journey') {
+      if (S.mode) items.push(['שביל', byId(K.MODES, S.mode).name, 'mode']);
+      if (S.path) items.push(['מסלול', byId(K.PATHS, S.path).label, 'path']);
+      if (S.level) items.push(['דרגה', byId(K.LEVELS, S.level).name, 'level']);
+    }
     items.forEach(function (it) {
       trail.appendChild(h('button', { type: 'button', 'class': 'tr', onclick: function () { if (S.step === 'journey' || S.step === 'reflect') S.ret = 'reflect'; go(it[2]); } },
         [h('small', { text: it[0] }), it[1]]));
     });
     trail.hidden = !items.length;
+    // the word-field invitation belongs to the threshold, before a path is chosen
+    var hint = $('#field-hint'); if (hint) hint.hidden = S.step !== 'mode';
   }
 
-  var PHASES = ['הכניסה', 'המקום', 'הכוונה', 'לפני היציאה'];
+  /* 05.12: one quiet line and one thin bar. The count covers only the questions of the chosen path
+     (the entrance steps are not counted), no phase labels. */
   function renderProg() {
     prog.innerHTML = '';
-    var f = flow(), done = S.step === 'journey', i = done ? f.length : f.indexOf(S.step);
-    var cur = done ? 4 : RING[S.step];
-    var names = PHASES.slice(); if (S.mode === 'group') names[2] = 'המטרה';
-    prog.appendChild(h('p', { 'class': 'prog-t' }, done
-      ? [h('b', { text: 'המסע מוכן' })]
-      : S.step === 'mode'  /* before the choice the length of the way is still open */
-        ? [h('b', { text: SHORT[S.step] }), h('span', { text: ' · כאן מתחילים' })]
-        : [h('b', { text: SHORT[S.step] }), h('span', { text: ' · צעד ' + (i + 1) + ' מתוך ' + f.length })]));
-    var bar = h('div', { 'class': 'prog-bar', role: 'progressbar', 'aria-valuemin': '1', 'aria-valuemax': String(f.length),
-      'aria-valuenow': String(Math.min(i + 1, f.length)), 'aria-label': 'ההתקדמות במסע' });
-    f.forEach(function (st, k) { bar.appendChild(h('i', { 'class': (k < i ? 'done' : k === i ? 'now' : '') + ' r' + RING[st] })); });
+    if (S.step === 'journey') { prog.hidden = true; return; }
+    prog.hidden = false;
+    var f = flow(), qs = f.filter(function (st) { return st !== 'mode' && st !== 'path' && st !== 'intro'; });
+    var i = qs.indexOf(S.step);
+    if (i < 0) {  /* the entrance: no count yet, the length depends on the path */
+      prog.appendChild(h('p', { 'class': 'prog-t' }, [h('b', { text: SHORT[S.step] })]));
+      return;
+    }
+    prog.appendChild(h('p', { 'class': 'prog-t' }, [h('b', { text: SHORT[S.step] }), h('span', { text: ' · ' + (i + 1) + ' מתוך ' + qs.length })]));
+    var bar = h('div', { 'class': 'prog-bar', role: 'progressbar', 'aria-valuemin': '1', 'aria-valuemax': String(qs.length),
+      'aria-valuenow': String(i + 1), 'aria-label': 'ההתקדמות בשאלות' });
+    bar.appendChild(h('i', { style: 'width:' + Math.round((i + 1) / qs.length * 100) + '%' }));
     prog.appendChild(bar);
-    prog.appendChild(h('ol', { 'class': 'prog-ph', 'aria-hidden': 'true' }, names.map(function (n, k) {
-      return h('li', { 'class': k < cur ? 'done' : k === cur ? 'now' : '', text: n });
-    })));
   }
 
   function render(focus) {
@@ -631,8 +637,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     } else panel.appendChild(STEPS[step]());
     field.focus(RING[step]);
     center.querySelector('b').textContent = S.step === 'journey' ? 'המסע' : SHORT[step];
-    var f = flow(), i = f.indexOf(step);
-    center.querySelector('span').textContent = S.step === 'journey' ? '' : (i + 1) + ' / ' + f.length;
+    var qs = flow().filter(function (st) { return st !== 'mode' && st !== 'path' && st !== 'intro'; }), i = qs.indexOf(step);
+    center.querySelector('span').textContent = i < 0 ? '' : (i + 1) + ' / ' + qs.length;
     renderTrail(); renderProg();
     if (focus) {
       var t = $('#q-t'); if (t) t.focus({ preventScroll: true });
