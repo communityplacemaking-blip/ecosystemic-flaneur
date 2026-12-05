@@ -238,6 +238,9 @@
 .wf-paper{background:#fdfbf6;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:560px;width:100%;justify-self:center}
 .wf-svg{display:block;width:100%;height:auto}
 .wf-img{filter:saturate(.5)}
+.wf-fr{cursor:grab;touch-action:none}.wf-fr:focus{outline:none}.wf-fr:focus circle{stroke:#E3A857;stroke-width:3}
+.wf-big{width:100%;max-height:70svh;object-fit:contain;border-radius:12px;background:#000}
+.wf-paper{touch-action:pan-y}
 .wf-pt{cursor:pointer}.wf-pt:focus{outline:none}.wf-pt:focus circle{stroke:#E3A857}
 .wf-n{font:700 22px Heebo,sans-serif;fill:#fdfbf6}
 .wf-role{font:500 17px Heebo,sans-serif;fill:#6a6352}

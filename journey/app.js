@@ -549,17 +549,42 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       svg.appendChild(gEl);
       /* fruits gathered at this point sit around it */
       S.fruits.filter(function (f) { return f.at === i; }).forEach(function (f, j) {
-        var fx = (q.x > 300 ? 130 : 470) + (j % 2 ? 40 : 0), fy = q.y - 30 + j * 52;
-        var fg = sv('g', { 'class': 'wf-fr' });
-        fg.appendChild(sv('circle', { cx: fx, cy: fy, r: 20, fill: f.k === 'קול' ? '#b5533c' : f.k === 'צילום' ? '#3FB7A8' : '#E3A857', opacity: '.9' }));
-        if (f.img) { var cid = 'wfc' + i + '-' + j; defs.appendChild(sv('clipPath', { id: cid }, [sv('circle', { cx: fx, cy: fy, r: 18 })])); fg.appendChild(sv('image', { href: f.img, x: fx - 18, y: fy - 18, width: 36, height: 36, 'clip-path': 'url(#' + cid + ')', preserveAspectRatio: 'xMidYMid slice' })); }
-        else { var ic = sv('text', { x: fx, y: fy + 6, 'text-anchor': 'middle', 'class': 'wf-ic' }); ic.textContent = f.k === 'קול' ? '♪' : '✎'; fg.appendChild(ic); }
-        if (f.w) { var wt = sv('text', { x: fx, y: fy + 36, 'text-anchor': 'middle', 'class': 'wf-fw' }); wt.textContent = f.w.length > 18 ? f.w.slice(0, 17) + '…' : f.w; fg.appendChild(wt); }
+        /* a fruit sits where it was gathered; the wanderer can drag it anywhere, pinch it, or tap to open it (05.12) */
+        if (f.x == null) { f.x = (q.x > 300 ? 130 : 470) + (j % 2 ? 40 : 0); f.y = q.y - 30 + j * 52; }
+        var fi = S.fruits.indexOf(f), sc = f.s || 1, R = f.img ? 30 : 20;
+        var fg = sv('g', { 'class': 'wf-fr', 'data-f': fi, tabindex: '0', role: 'button', 'aria-label': (f.k + ' ' + (f.w || '')).trim() + '. לגרור כדי להזיז, לגעת כדי לפתוח', transform: 'translate(' + f.x + ' ' + f.y + ') scale(' + sc + ')' });
+        fg.appendChild(sv('circle', { r: R + 2, fill: f.k === 'קול' ? '#b5533c' : f.k === 'צילום' ? '#3FB7A8' : '#E3A857', opacity: '.95' }));
+        if (f.img) { var cid = 'wfc' + fi; defs.appendChild(sv('clipPath', { id: cid }, [sv('circle', { r: R })])); fg.appendChild(sv('image', { href: f.img, x: -R, y: -R, width: 2 * R, height: 2 * R, 'clip-path': 'url(#' + cid + ')', preserveAspectRatio: 'xMidYMid slice' })); }
+        else { var ic = sv('text', { y: 6, 'text-anchor': 'middle', 'class': 'wf-ic' }); ic.textContent = f.k === 'קול' ? '♪' : '✎'; fg.appendChild(ic); }
+        if (f.w) wrapTxt(f.w, 20).forEach(function (ln, k) { var wt = sv('text', { y: R + 20 + k * 19, 'text-anchor': 'middle', 'class': 'wf-fw' }); wt.textContent = ln; fg.appendChild(wt); });
         svg.appendChild(fg);
       });
     });
     var endT = sv('text', { x: 300, y: H - 40, 'text-anchor': 'middle', 'class': 'wf-role' }); endT.textContent = 'בחזרה: מה גילינו?'; svg.appendChild(endT);
     svg.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('.wf-pt'); if (t) openPoint(+t.getAttribute('data-i')); });
+    var ptrs = {}, drag = null;
+    function svgPt(e) { var m = svg.getScreenCTM().inverse(), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m); }
+    function place(el, f) { el.setAttribute('transform', 'translate(' + f.x + ' ' + f.y + ') scale(' + (f.s || 1) + ')'); }
+    svg.addEventListener('pointerdown', function (e) {
+      var t = e.target.closest && e.target.closest('.wf-fr'); if (!t) return;
+      var f = S.fruits[+t.getAttribute('data-f')]; if (!f) return;
+      e.preventDefault(); try { t.setPointerCapture(e.pointerId); } catch (er) {}
+      ptrs[e.pointerId] = svgPt(e);
+      var ids = Object.keys(ptrs);
+      if (ids.length === 1) { var p0 = ptrs[ids[0]]; drag = { el: t, f: f, dx: f.x - p0.x, dy: f.y - p0.y, moved: false, sx: e.clientX, sy: e.clientY }; }
+      else if (drag && ids.length === 2) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; drag.d0 = Math.hypot(a.x - b.x, a.y - b.y) || 1; drag.s0 = f.s || 1; drag.moved = true; }
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (!drag || !ptrs[e.pointerId]) return;
+      ptrs[e.pointerId] = svgPt(e); var ids = Object.keys(ptrs), f = drag.f;
+      if (ids.length >= 2 && drag.d0) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; f.s = Math.max(.6, Math.min(4, drag.s0 * Math.hypot(a.x - b.x, a.y - b.y) / drag.d0)); }
+      else { if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) drag.moved = true; if (drag.moved) { var p = ptrs[e.pointerId]; f.x = Math.max(20, Math.min(W - 20, p.x + drag.dx)); f.y = Math.max(20, Math.min(H - 20, p.y + drag.dy)); } }
+      place(drag.el, f);
+    });
+    function up(e) { if (!ptrs[e.pointerId]) return; delete ptrs[e.pointerId];
+      if (drag && !Object.keys(ptrs).length) { var d = drag; drag = null; if (!d.moved) openFruit(S.fruits.indexOf(d.f)); } else if (drag && Object.keys(ptrs).length === 1) { var k = Object.keys(ptrs)[0], p = ptrs[k]; drag.dx = drag.f.x - p.x; drag.dy = drag.f.y - p.y; drag.d0 = null; } }
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    svg.addEventListener('keydown', function (e) { var t = e.target.closest && e.target.closest('.wf-fr'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openFruit(+t.getAttribute('data-f')); } });
     svg.addEventListener('keydown', function (e) { var t = e.target.closest && e.target.closest('.wf-pt'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPoint(+t.getAttribute('data-i')); } });
     return svg;
   }
@@ -578,6 +603,26 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     document.addEventListener('keydown', esc);
     document.body.appendChild(dlg); dlg.querySelector('button').focus();
   }
+  function openFruit(fi) {
+    var f = S.fruits[fi]; if (!f) return;
+    var prev = document.activeElement;
+    var ta = h('textarea', { 'class': 'ans', rows: 2, placeholder: 'מילה או משפט', 'aria-label': 'מה כתוב ליד הפרי' }); ta.value = f.w || '';
+    ta.addEventListener('input', function () { f.w = ta.value; });
+    var size = function (d) { f.s = Math.max(.6, Math.min(4, (f.s || 1) * d)); };
+    var dlg = h('div', { 'class': 'wf-full', role: 'dialog', 'aria-modal': 'true', 'aria-label': f.k }, [
+      h('div', { 'class': 'wf-full-in' }, [
+        f.big || f.img ? h('img', { src: f.big || f.img, alt: '', 'class': 'wf-big' }) : null,
+        f.au ? h('audio', { controls: true, src: f.au }) : null, ta,
+        h('div', { 'class': 'wf-full-act' }, [
+          h('button', { type: 'button', 'class': 'btn', onclick: function () { size(1.4); } }, ['להגדיל על האיור']),
+          h('button', { type: 'button', 'class': 'btn', onclick: function () { size(1 / 1.4); } }, ['להקטין']),
+          h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.fruits.splice(fi, 1); close(); } }, ['להסיר'])]),
+        h('div', { 'class': 'wf-full-act' }, [h('button', { type: 'button', 'class': 'btn primary', onclick: close }, ['חזרה לפלואו'])])])]);
+    function close() { dlg.remove(); document.removeEventListener('keydown', esc); renderJourney(); var w = $('.wf-paper'); if (w) w.scrollIntoView({ block: 'nearest' }); if (prev && prev.focus) try { prev.focus(); } catch (er) {} }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(dlg); dlg.querySelector('button, textarea').focus();
+  }
   function toolCard(t) {
     return h('article', { 'class': 'stn jt' }, [
       h('h4', {}, [t.name, t.subtitle ? h('small', { text: ' · ' + t.subtitle }) : null]),
@@ -590,7 +635,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   function pocket() {
     var file = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true, onchange: function (e) {
       var fl = e.target.files[0]; if (!fl) return; var img = new Image(), url = URL.createObjectURL(fl);
-      img.onload = function () { var k = Math.min(1, 240 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); pocketAdd({ k: 'צילום', img: c.toDataURL('image/jpeg', .7), w: '' }); };
+      img.onload = function () { var mk = function (px) { var k = Math.min(1, px / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .75); }; var sm = mk(240), bg = mk(1100); URL.revokeObjectURL(url); pocketAdd({ k: 'צילום', img: sm, big: bg, w: '' }); };
       img.src = url; } });
     var word = h('input', { type: 'text', 'class': 'ans small', placeholder: 'מילה או משפט', 'aria-label': 'מילה לליקוט', autocomplete: 'off', hidden: !S.wordOpen,
       onkeydown: function (e) { if (e.key === 'Enter' && word.value.trim()) { S.wordOpen = false; pocketAdd({ k: 'מילה', w: word.value.trim() }); } } });
