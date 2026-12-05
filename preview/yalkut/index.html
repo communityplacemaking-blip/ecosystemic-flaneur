@@ -60,6 +60,10 @@ h1{font-size:clamp(30px,4.2vw,44px);line-height:1.05;letter-spacing:-.02em;margi
 .ground{position:sticky;top:0;align-self:start;height:min(100svh,940px);padding:10px;background:#f6eedc}
 .book.whole .ground{position:relative;height:auto;width:min(100%,620px);margin:0 auto;aspect-ratio:420/800}
 .ground svg{width:100%;height:100%;display:block}
+.covq{position:absolute;inset:auto 7% 6% 7%;background:rgba(248,239,217,.9);border-radius:46% 54% 40% 60%/30% 26% 34% 30%;padding:14px 40px 26px;text-align:center}
+.covq h2{margin:0;font-size:clamp(19px,2.4vw,26px)}.covq .note{margin:2px 0 6px}
+.covq .q{text-align:center;border-bottom:2px solid #8a7a52;font-size:clamp(22px,2.8vw,30px)}
+@media(max-width:600px){.covq{inset:auto 3% 3% 3%;padding:6px 16px 14px}.covq h2{font-size:17px}.covq .note{font-size:12px;margin:0 0 2px}.covq .q{font-size:20px}}
 .ground:fullscreen{height:100vh;width:100vw;max-width:none;aspect-ratio:auto}
 .page{padding:24px 28px 30px;background-image:repeating-linear-gradient(#f6eedc 0 31px,#e6dac0 31px 32px);min-height:560px}
 .book.whole .page{border-top:1px dashed #c6b996}
@@ -460,9 +464,15 @@ function markup(o){
  return h;
 }
 function layout(){const cov=S.step===0||(S.step===1&&!S.kitOk),land=cov||!!G[S.ground].land,[W,H]=cov?[600,400]:VB(S.ground);$('g').setAttribute('viewBox',`0 0 ${W} ${H}`);$('groundBox').style.aspectRatio=`${W}/${H}`;$('book').classList.toggle('land',land);}
+const covAsk=()=>S.step===0&&(S.sub||0)===1;
+function covOverlay(){const b=$('groundBox');let o=b.querySelector('.covq');
+ if(!covAsk()){if(o)o.remove();return;}
+ if(o)return;o=document.createElement('div');o.className='covq';
+ o.innerHTML=`<h2>מה השאלה שאתה יוצא איתה?</h2><p class="note">(מומלצת שאלת "כיצד")</p><textarea id="wq" class="q hw" rows="1" aria-label="השאלה שאתה יוצא איתה">${esc(S.wq||'')}</textarea>`;
+ b.appendChild(o);}
 function drawGround(){
  const st=S.step,svg=$('g');layout();
- if(st===0||(st===1&&!S.kitOk)){svg.innerHTML=`<image href="img/cover-street.jpg" width="600" height="400" preserveAspectRatio="xMidYMid slice" style="filter:saturate(${SOFT.sat})"/><rect width="600" height="400" fill="${HVEIL.white}" opacity="${SOFT.veil}"/><ellipse cx="370" cy="352" rx="235" ry="38" fill="#f8efd9" opacity=".85" filter="url(#wc)"/><text x="370" y="350" text-anchor="middle" class="hw" font-size="28" fill="${NAVY}">${esc(cut(S.wq||S.intent||'כיצד…?',38))}</text><text x="370" y="374" text-anchor="middle" font-family="Heebo" font-size="12" fill="#6a6352">מתוך הכוונה תיפתח הקרקע</text>`;return;}
+ if(st===0||(st===1&&!S.kitOk)){svg.innerHTML=`<image href="img/cover-street.jpg" width="600" height="400" preserveAspectRatio="xMidYMid slice" style="filter:saturate(${SOFT.sat})"/><rect width="600" height="400" fill="${HVEIL.white}" opacity="${SOFT.veil}"/>${covAsk()?'':(S.wq||'').trim()?`<ellipse cx="370" cy="352" rx="235" ry="38" fill="#f8efd9" opacity=".85" filter="url(#wc)"/><text x="370" y="350" text-anchor="middle" class="hw" font-size="28" fill="${NAVY}">${esc(cut(S.wq,38))}</text>`:''}`;return;}
  svg.innerHTML=markup({intent:true,fruits:st===1?0:null,conn:st>=3,notes:st>=3,drag:st===2,pick:st===3,dim:st>=3?.85:1});
 }
 function mini(o){const [W,H]=VB(S.ground);return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${markup(o)}</svg>`;}
@@ -514,8 +524,7 @@ function page(){
    <div class="modetag seg" role="group" aria-label="תהליך אישי או קבוצתי"><button data-mset="solo" aria-pressed="${S.mode!=='group'}">אישי</button><button data-mset="group" aria-pressed="${S.mode==='group'}">קבוצתי</button></div>
    <div class="row" style="margin-top:14px"><button class="btn go" data-act="sub1">להמשיך</button></div>`;
   }else if(sub===1){
-   h=dots+`<p class="fac">שאלת השוטטות</p><h2>מה השאלה שאתה יוצא איתה?</h2><p class="note">(מומלצת שאלת "כיצד")</p>
-   <textarea id="wq" class="q hw" rows="2" aria-label="השאלה שאתה יוצא איתה">${esc(S.wq||'')}</textarea>
+   h=dots+`<p class="fac">שאלת השוטטות</p><p class="note">כתוב את השאלה על האיור, בשורה למעלה.</p>
    <div class="row" style="margin-top:14px"><button class="btn go" data-act="sub2">להמשיך</button></div>
    <div class="row"><button class="ghost" data-act="sub0">לחזור לכוונה</button></div>`;
   }else{
@@ -662,7 +671,7 @@ function kitPage(){const K_=ensureKit();
  return h+`<div class="row" style="margin-top:14px"><button class="btn go" data-act="kitok">לקחתי</button></div>`;}
 function basketList(){const b=S.fruits.filter(f=>f.sh);return `<p class="note">רק מה שהונח בבחירה מפורשת. פירות שלא הונחו לא נראים לאף אחד. דנה ויוסי הם משתתפי הדגמה, ואין עדיין שיתוף אמיתי.</p><ul class="fl">${b.map(f=>`<li>${whoTag(f)}<span class="w">${fLine(f)}</span><time>${f.t}</time></li>`).join('')}</ul>`;}
 function steps(){$('steps').innerHTML=STEPS.map((n,i)=>`<li><button data-step="${i}" ${S.step===i?'aria-current="step"':''}><b>${i+1}</b>${n}</button></li>`).join('');}
-function render(){steps();page();drawGround();save();}
+function render(){steps();page();drawGround();covOverlay();save();}
 function add(f){if(!S.place||!PL(S.place)){const n=Math.min(S.st.length,G[S.ground].anchors().length-1);if(S.st.length<G[S.ground].anchors().length){S.st.push({id:'p'+Date.now(),name:''});S.place=S.st[S.st.length-1].id;}else S.place=S.st[n].id;}const st=S.place;S.fruits.push(Object.assign({id:'m'+Date.now(),who:'me',t:now(),sh:false,st},f));if(S.mode==='group')S.view='mine';MSG=`הפרי נחת על השביל: ${placeName(st)}.`;render();MSG='';}
 function setIntent(i){const I=INTENTS[i],keep={mode:I.m||S.mode,step:S.step},e=keepEntry(S);if(!I.grounds){S.intent=I.q;S.mode=keep.mode;startCustom();}else{S=fresh(i);Object.assign(S,e);}S.mode=keep.mode;S.step=keep.step;S.wq='';S.wqFor=I.q;render();}
 /* one notebook: moving between pages keeps the same ground; a new intention without a prepared ground opens a blank page */
