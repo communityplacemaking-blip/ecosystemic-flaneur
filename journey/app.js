@@ -438,15 +438,18 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       out.appendChild(h('p', { 'class': 'small quiet', text: 'שום קציר לא נשמר באתר. כללי בעלות, גישה, הסכמה ושימור עוד לא נקבעו. גם הביטוי של ערך ושחרור בתהליך משתתף עוד פתוח.' }));
     }
 
+    /* 05.12 (creator): the end is the harvest. One insight in your words, then the flow leaves as an image to share. */
+    var ins = h('textarea', { 'class': 'ans', rows: 2, id: 'j-ins', placeholder: J.depthQ || 'מה גילית?', 'aria-label': 'מה גילית בדרך?' });
+    ins.value = S.insight || ''; ins.addEventListener('input', function () { S.insight = ins.value; });
+    var shareMsg = h('p', { 'class': 'small quiet', role: 'status' });
     var end = h('div', { 'class': 'j-end' }, [
-      h('h3', { text: 'בחזרה' }),
-      h('p', { 'class': 'depth' }, [h('span', { 'class': 'small quiet', text: 'השאלה של הדרגה: ' }), h('b', { text: J.depthQ })]),
+      h('h3', { text: 'בסוף הדרך: מה גילית?' }), ins,
+      h('button', { type: 'button', 'class': 'btn primary', onclick: function () { shareFlow(shareMsg); } }, ['לשתף את הפלואו כתמונה']), shareMsg
     ]);
     if (false) end.appendChild(h('p', { 'class': 'small' }, ['ועוד שאלה לחזרה: מה השתנה בסיפור שלכם על הקסם והאתגר? ', h('span', { 'class': 'verify', text: 'הצעה' })]));
     out.appendChild(end);
 
     var act = h('div', { 'class': 'j-act' }, [
-      h('button', { type: 'button', 'class': 'btn primary', onclick: function () { window.print(); } }, ['להדפיס או לשמור כ-PDF']),
       h('button', { type: 'button', 'class': 'linkish', onclick: restart }, ['להתחיל מחדש'])
     ]);
     out.appendChild(act);
@@ -520,14 +523,22 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     P.forEach(function (p) { if (p.kind === 'st') { var sw = S.swaps[p.key], c = sw != null && sw !== -1 ? p.st.alts[sw] : p.st; p.name = c.rec.name; } if (p.kind === 'tool') p.name = p.t.name; });
     return P;
   }
+  var FCOL = { 'קול': '#b5533c', 'צילום': '#3FB7A8', 'אה אה!': '#E3A857', 'וואלה!': '#3FB7A8', 'מילה': '#d9c48f' }, FICO = { 'קול': '♪', 'אה אה!': '!', 'וואלה!': '✦' };
+  /* the hat of the route (de Bono, behind the scenes): read from the wanderer's own words; it colours the aha and wow moments */
+  var HATS = [[/חסם|חסמים|סיכון|סכנ|פחד|חשש|מכשול|קשה/, 'black'], [/מרגיש|רגש|אהב|כאב|געגוע|לב/, 'red'], [/ליצור|יצירה|חדש|רעיון|לקפוץ|להמציא|לשחק/, 'green'],
+    [/לממש|חלום|הזדמנות|צמיחה|לפרוח|תקווה|חזון/, 'yellow'], [/לתכנן|תהליך|להחליט|סדר|צעד|כיוון/, 'blue']];
+  var HACC = { white: '#9a8d70', red: '#c0603f', black: '#2f3a4a', yellow: '#c9962b', green: '#2f8f83', blue: '#3d6a9a' };
+  function hatFor(J) { var t = [J.intention, S.a.curiosity, S.a.purpose, S.a.magic, S.a.challenge].join(' '); for (var i = 0; i < HATS.length; i++) if (HATS[i][0].test(t)) return HATS[i][1]; return 'white'; }
+  var AHA = '<symbol id="wf-aha" viewBox="0 0 64 44"><ellipse cx="32" cy="22" rx="17" ry="15" fill="#e7b544" opacity=".45"/><g fill="#9fc4bb" opacity=".55"><path d="M24 21C17 11 8 11 3 15C8 16 11 18 12 20C7 20 4 23 3 26C8 25 11 25 13 26C10 27 8 29 8 32C13 30 18 28 24 26Z"/><path d="M40 21C47 11 56 11 61 15C56 16 53 18 52 20C57 20 60 23 61 26C56 25 53 25 51 26C54 27 56 29 56 32C51 30 46 28 40 26Z"/></g><g fill="none" stroke="#1b2f4a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M24 21C17 11 8 11 3 15C8 16 11 18 12 20C7 20 4 23 3 26C8 25 11 25 13 26C10 27 8 29 8 32C13 30 18 28 24 26"/><path d="M40 21C47 11 56 11 61 15C56 16 53 18 52 20C57 20 60 23 61 26C56 25 53 25 51 26C54 27 56 29 56 32C51 30 46 28 40 26"/><path d="M12 20l9 3M13 26l9 0M52 20l-9 3M51 26l-9 0"/><path d="M26 27C21 22 22 11 32 10C42 11 43 22 38 27L37 32H27Z" fill="#fbf3df"/><path d="M28 35h8M29 38h6M29 25l3-5 3 5"/></g><g stroke="#e7a23a" stroke-width="1.6" stroke-linecap="round"><path d="M32 3v3M22 6l2 2M42 6l-2 2"/></g></symbol>';
   var NS = 'http://www.w3.org/2000/svg';
   function sv(tag, attrs, kids) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
   function wrapTxt(t, n) { var w = String(t).split(/\s+/), L = [], c = ''; w.forEach(function (x) { if ((c + ' ' + x).trim().length > n && c) { L.push(c); c = x; } else c = (c + ' ' + x).trim(); }); if (c) L.push(c); return L.slice(0, 3); }
   function flowSvg(J, P) {
     var SEG = 300, W = 600, H = SEG * P.length + 130, g = groundFor(J);
-    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'wf-svg', role: 'img', 'aria-label': 'פלואו השוטטות: ' + P.map(function (p) { return p.name; }).join(', ') });
+    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, direction: 'rtl', 'class': 'wf-svg', role: 'img', 'aria-label': 'פלואו השוטטות: ' + P.map(function (p) { return p.name; }).join(', ') });
     var defs = sv('defs', {}, [sv('filter', { id: 'wf-wc' }, [sv('feTurbulence', { type: 'fractalNoise', baseFrequency: '.04', numOctaves: '2', seed: '3' }), sv('feDisplacementMap', { 'in': 'SourceGraphic', scale: '10' })])]);
-    svg.appendChild(defs);
+    svg.appendChild(defs); defs.insertAdjacentHTML('beforeend', AHA);
+    var hc = HACC[hatFor(J)];
     for (var y = 0, k = 0; y < H; y += 380, k++) {
       var im = sv('image', { href: '../img/journey/g-' + g + '-white.jpg', x: 0, y: y, width: W, height: 400, preserveAspectRatio: 'xMidYMid slice', 'class': 'wf-img' });
       if (k % 2) im.setAttribute('transform', 'translate(' + W + ' 0) scale(-1 1)');
@@ -550,17 +561,23 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       /* fruits gathered at this point sit around it */
       S.fruits.filter(function (f) { return f.at === i; }).forEach(function (f, j) {
         /* a fruit sits where it was gathered; the wanderer can drag it anywhere, pinch it, or tap to open it (05.12) */
-        if (f.x == null) { f.x = (q.x > 300 ? 130 : 470) + (j % 2 ? 40 : 0); f.y = q.y - 30 + j * 52; }
+        if (f.x == null) { f.x = (q.x > 300 ? 140 : 460) + (j % 2 ? 30 : 0); f.y = q.y - 40 + j * 84; }
         var fi = S.fruits.indexOf(f), sc = f.s || 1, R = f.img ? 30 : 20;
         var fg = sv('g', { 'class': 'wf-fr', 'data-f': fi, tabindex: '0', role: 'button', 'aria-label': (f.k + ' ' + (f.w || '')).trim() + '. לגרור כדי להזיז, לגעת כדי לפתוח', transform: 'translate(' + f.x + ' ' + f.y + ') scale(' + sc + ')' });
-        fg.appendChild(sv('circle', { r: R + 2, fill: f.k === 'קול' ? '#b5533c' : f.k === 'צילום' ? '#3FB7A8' : '#E3A857', opacity: '.95' }));
+        if (f.k === 'אה אה!' || f.k === 'וואלה!') {
+          var ml = wrapTxt(f.w || f.k, 16), mh = 30 + ml.length * 24;
+          fg.appendChild(sv('rect', { x: -95, y: -mh / 2, width: 190, height: mh, rx: 16, fill: hc, 'fill-opacity': '.13', stroke: hc, 'stroke-opacity': '.65', 'stroke-width': '2' }));
+          fg.appendChild(sv('use', { href: '#wf-aha', x: 46, y: -mh / 2 - 26, width: 64, height: 44 }));
+          ml.forEach(function (ln, k) { var mt = sv('text', { y: -mh / 2 + 34 + k * 24, 'text-anchor': 'middle', 'class': 'wf-mo', fill: hc }); mt.textContent = ln; fg.appendChild(mt); });
+          svg.appendChild(fg); return;
+        }
+        fg.appendChild(sv('circle', { r: R + 2, fill: FCOL[f.k] || '#E3A857', opacity: '.95' }));
         if (f.img) { var cid = 'wfc' + fi; defs.appendChild(sv('clipPath', { id: cid }, [sv('circle', { r: R })])); fg.appendChild(sv('image', { href: f.img, x: -R, y: -R, width: 2 * R, height: 2 * R, 'clip-path': 'url(#' + cid + ')', preserveAspectRatio: 'xMidYMid slice' })); }
-        else { var ic = sv('text', { y: 6, 'text-anchor': 'middle', 'class': 'wf-ic' }); ic.textContent = f.k === 'קול' ? '♪' : '✎'; fg.appendChild(ic); }
+        else { var ic = sv('text', { y: 6, 'text-anchor': 'middle', 'class': 'wf-ic' }); ic.textContent = FICO[f.k] || '✎'; fg.appendChild(ic); }
         if (f.w) wrapTxt(f.w, 20).forEach(function (ln, k) { var wt = sv('text', { y: R + 20 + k * 19, 'text-anchor': 'middle', 'class': 'wf-fw' }); wt.textContent = ln; fg.appendChild(wt); });
         svg.appendChild(fg);
       });
     });
-    var endT = sv('text', { x: 300, y: H - 40, 'text-anchor': 'middle', 'class': 'wf-role' }); endT.textContent = 'בחזרה: מה גילינו?'; svg.appendChild(endT);
     svg.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('.wf-pt'); if (t) openPoint(+t.getAttribute('data-i')); });
     var ptrs = {}, drag = null;
     function svgPt(e) { var m = svg.getScreenCTM().inverse(), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m); }
@@ -623,6 +640,50 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     document.addEventListener('keydown', esc);
     document.body.appendChild(dlg); dlg.querySelector('button, textarea').focus();
   }
+  /* the flow as one image: the illustration, the path, the tools, what was gathered, the question and the insight */
+  function loadImg(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
+  function canvasLines(ctx, t, maxW) { var w = String(t).split(/\s+/), L = [], c = ''; w.forEach(function (x) { var n = (c + ' ' + x).trim(); if (ctx.measureText(n).width > maxW && c) { L.push(c); c = x; } else c = n; }); if (c) L.push(c); return L; }
+  function shareFlow(msg) {
+    var svg = $('.wf-svg'); if (!svg) return;
+    msg.textContent = 'מכין תמונה…';
+    var vb = svg.viewBox.baseVal, K2 = 1.8, Wc = vb.width * K2, top = 230, bottomPad = 60;
+    var cl = svg.cloneNode(true), bgs = [].slice.call(cl.querySelectorAll('.wf-img')), bgInfo = bgs.map(function (im) { return { href: im.getAttribute('href'), y: +im.getAttribute('y'), flip: !!im.getAttribute('transform') }; });
+    bgs.forEach(function (im) { im.remove(); });
+    var veil = cl.querySelector('rect'); if (veil) veil.remove();
+    cl.setAttribute('width', vb.width); cl.setAttribute('height', vb.height);
+    var st = document.createElementNS(NS, 'style'); st.textContent = '.wf-n{font:700 22px sans-serif;fill:#fdfbf6}.wf-role{font:500 17px sans-serif;fill:#6a6352}.wf-name{font:700 23px sans-serif;fill:#1f3a5f}.wf-ic{font:700 20px sans-serif;fill:#fff}.wf-fw{font:500 15px sans-serif;fill:#1f3a5f;paint-order:stroke;stroke:#fdfbf6;stroke-width:4px}.wf-mo{font:700 19px sans-serif}';
+    cl.insertBefore(st, cl.firstChild);
+    var xml = new XMLSerializer().serializeToString(cl), url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    var ctx, cv = document.createElement('canvas'), q = howQ(S.journey.intention || S.a.curiosity || S.a.purpose || ''), insight = (S.insight || '').trim();
+    cv.width = Wc; var tmp = cv.getContext('2d'); tmp.font = '700 44px Heebo, sans-serif';
+    var qL = q ? canvasLines(tmp, q, Wc - 120) : [], iL = []; tmp.font = '500 40px Heebo, sans-serif'; if (insight) iL = canvasLines(tmp, insight, Wc - 120);
+    top = 90 + qL.length * 56 + 30; var bottom = insight ? 110 + iL.length * 52 + bottomPad : bottomPad + 40;
+    cv.height = top + vb.height * K2 + bottom; ctx = cv.getContext('2d');
+    ctx.fillStyle = '#0F2D4A'; ctx.fillRect(0, 0, cv.width, cv.height);
+    Promise.all([loadImg(url)].concat(bgInfo.map(function (b) { return loadImg(b.href); }))).then(function (imgs) {
+      var fg = imgs[0];
+      ctx.save(); ctx.beginPath(); ctx.rect(30, top, Wc - 60, vb.height * K2); ctx.clip();
+      ctx.fillStyle = '#fdfbf6'; ctx.fillRect(0, top, Wc, vb.height * K2);
+      bgInfo.forEach(function (b, i) { var im = imgs[i + 1], y = top + b.y * K2, h2 = 400 * K2, r = Math.max(Wc / im.width, h2 / im.height), w2 = im.width * r, hh = im.height * r;
+        ctx.save(); ctx.filter = 'saturate(.5)'; if (b.flip) { ctx.translate(Wc, 0); ctx.scale(-1, 1); } ctx.drawImage(im, (Wc - w2) / 2, y + (h2 - hh) / 2, w2, hh); ctx.restore(); });
+      ctx.fillStyle = 'rgba(253,251,246,.62)'; ctx.fillRect(0, top, Wc, vb.height * K2);
+      ctx.drawImage(fg, 0, top, Wc, vb.height * K2); ctx.restore();
+      ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = '#E3A857'; ctx.font = '500 30px Heebo, sans-serif'; ctx.fillText('הפלואו של השוטטות שלי', Wc - 60, 60);
+      ctx.fillStyle = '#F7F2E8'; ctx.font = '700 44px Heebo, sans-serif'; qL.forEach(function (l, i) { ctx.fillText(l, Wc - 60, 120 + i * 56); });
+      var y0 = top + vb.height * K2 + 70;
+      if (insight) { ctx.fillStyle = '#E3A857'; ctx.font = '500 30px Heebo, sans-serif'; ctx.fillText('מה גיליתי', Wc - 60, y0); ctx.fillStyle = '#F7F2E8'; ctx.font = '500 40px Heebo, sans-serif'; iL.forEach(function (l, i) { ctx.fillText(l, Wc - 60, y0 + 56 + i * 52); }); }
+      ctx.textAlign = 'left'; ctx.direction = 'ltr'; ctx.fillStyle = '#8fa3b8'; ctx.font = '400 26px Heebo, sans-serif'; ctx.fillText('ecosystemicflaneur.com', 60, cv.height - 28);
+      cv.toBlob(function (blob) {
+        var file = new File([blob], 'flow-shotetut.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: 'הפלואו של השוטטות שלי' }).then(function () { msg.textContent = ''; }).catch(function () { msg.textContent = ''; });
+        } else {
+          var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'flow-shotetut.png'; document.body.appendChild(a); a.click(); a.remove();
+          msg.textContent = 'התמונה ירדה למכשיר. משם אפשר לשלוח אותה.';
+        }
+      }, 'image/png');
+    }).catch(function () { msg.textContent = 'לא הצלחתי להכין תמונה כאן. אפשר לצלם את המסך.'; });
+  }
   function toolCard(t) {
     return h('article', { 'class': 'stn jt' }, [
       h('h4', {}, [t.name, t.subtitle ? h('small', { text: ' · ' + t.subtitle }) : null]),
@@ -657,7 +718,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       h('p', { 'class': 'wf-here' }, ['ליקוט כיס · ', h('b', { text: 'אני ליד: ' + (P[at] ? P[at].name : 'תחילת הדרך') })]),
       h('div', { 'class': 'wf-btns' }, [
         h('button', { type: 'button', onclick: function () { file.click(); } }, ['צילום']), recB,
-        h('button', { type: 'button', onclick: function () { S.wordOpen = !S.wordOpen; word.hidden = !S.wordOpen; if (S.wordOpen) word.focus(); } }, ['מילה'])]),
+        h('button', { type: 'button', onclick: function () { S.wordOpen = !S.wordOpen; word.hidden = !S.wordOpen; if (S.wordOpen) word.focus(); } }, ['מילה']),
+        h('button', { type: 'button', 'class': 'aha', style: 'border-color:' + HACC[hatFor(S.journey)] + ';color:#F7F2E8;background:' + HACC[hatFor(S.journey)] + '55', onclick: function () { pocketAdd({ k: 'אה אה!', w: '' }); } }, ['אה אה!']),
+        h('button', { type: 'button', 'class': 'wow', style: 'border-color:' + HACC[hatFor(S.journey)] + ';color:#F7F2E8;background:' + HACC[hatFor(S.journey)] + '55', onclick: function () { pocketAdd({ k: 'וואלה!', w: '' }); } }, ['וואלה!'])]),
       word, file, msg,
       h('p', { 'class': 'small quiet wf-count', tabindex: '-1', text: (S.fruits.length ? 'בכיס ' + S.fruits.length + ' · ' : '') + 'נשמר בדף הזה בלבד.' })]);
   }
@@ -717,7 +780,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   }
   function back() { var p = S.back.pop(); if (p) { S.step = p; render(true); } }
   function restart() {
-    S.step = 'mode'; S.back = []; S.ret = null; S.path = null; S.level = null; S.levelChosen = false; S.mode = null; S.themes = null; S.journey = null; S.fruits = []; S.flowAt = null;
+    S.step = 'mode'; S.back = []; S.ret = null; S.path = null; S.level = null; S.levelChosen = false; S.mode = null; S.themes = null; S.journey = null; S.fruits = []; S.flowAt = null; S.insight = '';
     Object.keys(S.a).forEach(function (k) { S.a[k] = Array.isArray(S.a[k]) ? [] : (k === 'minutes' ? 45 : k === 'meetings' ? 2 : k === 'meetingMinutes' ? 90 : ''); });
     field.reset(); out.hidden = true; render(true);
   }

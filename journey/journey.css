@@ -248,7 +248,10 @@
 .wf-ic{font:700 20px Heebo,sans-serif;fill:#fff}.wf-fw{font:500 15px Heebo,sans-serif;fill:#1f3a5f;paint-order:stroke;stroke:#fdfbf6;stroke-width:4px}
 .wf-pocket{position:sticky;bottom:8px;z-index:5;background:var(--navy,#0F2D4A);color:#F7F2E8;border-radius:18px;padding:12px 14px;display:grid;gap:8px;max-width:560px;width:100%;justify-self:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .wf-here{margin:0;font-size:.92rem;color:#C9D3DD}.wf-here b{color:#F7F2E8}
-.wf-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wf-btns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.wf-btns button{grid-column:span 2}.wf-btns button.aha,.wf-btns button.wow{grid-column:span 3;min-height:44px}
+.wf-btns button.aha{border-color:#E3A857;color:#E3A857}.wf-btns button.wow{border-color:#3FB7A8;color:#3FB7A8}
+.j-end .ans{width:100%}
+.wf-mo{font:700 19px Heebo,sans-serif}
 .wf-btns button{font:inherit;font-weight:700;font-size:1.05rem;min-height:54px;border-radius:14px;border:2px solid #E3A857;background:transparent;color:#F7F2E8;cursor:pointer}
 .wf-btns button.on{background:#b5533c;border-color:#b5533c}
 .wf-pocket .ans{background:#0B1A2E;border-color:#2A4058;color:#F7F2E8}
