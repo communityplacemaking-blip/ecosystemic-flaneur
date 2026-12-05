@@ -280,7 +280,7 @@ function startCustom(){const k={mode:S.mode,intent:S.intent,step:S.step},e=keepE
 const KEY='yalkut-proto-v8';
 let S;try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;}
 /* earlier trial copied the intention into the wandering question; the wanderer now writes it */
-if(S&&S.wq&&S.wq===S.intent&&(S.sub||0)<2&&S.step===0)S.wq='';
+if(S&&S.step===0&&S.wq&&S.wq.trim()===(S.intent||'').trim()){S.wq='';if(S.sub===2)S.sub=1;}
 if(!S){S=fresh(0);startCustom();S.intent='';S.step=0;S.sub=0;S.mode='solo';}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -504,6 +504,7 @@ function page(){
  const P=$('page'),st=S.step,def=intentDef();let h='';
  $('book').classList.toggle('whole',st===4);
  if(st===0){
+  if(S.sub===2&&!(S.wq||'').trim())S.sub=1;
   const sub=S.sub||0,dots=`<p class="dots" aria-label="שלב ${sub+1} מתוך 3">${[0,1,2].map(i=>`<span class="${i===sub?'on':''}"></span>`).join('')}</p>`,
    ex=INTENTS.map((x,i)=>[x,i]).filter(([x])=>x.m?x.m===S.mode:(x.demo||!x.grounds?S.mode==='group':true)).slice(0,2);
   if(sub===0){
