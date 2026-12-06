@@ -367,8 +367,18 @@ html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; co
 @media (max-width: 480px) {
   .wb-in { gap: 6px; min-width: 0; }
   .terr-btn, .sky, .langs, .wb-in > button { flex-shrink: 0; }
-  .brand { min-width: 0; flex: 0 1 auto; overflow: hidden; white-space: nowrap; }
   .langs a, .langs b { padding: 5px 3px; }
+}
+/* 07.12: the name of the site is never cut either. If a phone (or a larger system text size) leaves no room,
+   the buttons move down to a second line instead of eating the name. */
+@media (max-width: 480px) {
+  .wb-in { flex-wrap: wrap; row-gap: 8px; }
+  .brand, html[data-dir="w"] .brand { flex: 0 0 auto; min-width: auto; overflow: visible; white-space: nowrap; margin-inline-end: auto; }
+}
+/* first the header tightens its edges, so ordinary phones keep one line; the second line is only a fallback */
+@media (max-width: 400px) {
+  .wb-in, html[dir="ltr"] .wb-in { padding-inline: 12px; }
+  html[dir="ltr"] .brand .fig-mini { display: none; }
 }
 
 /* the cloud model (Uri Alon) in "between chaos and order" on /method/: a modest explanatory diagram, not a main illustration */
@@ -634,8 +644,18 @@ html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; co
 @media (max-width: 480px) {
   .wb-in { gap: 6px; min-width: 0; }
   .terr-btn, .sky, .langs, .wb-in > button { flex-shrink: 0; }
-  .brand { min-width: 0; flex: 0 1 auto; overflow: hidden; white-space: nowrap; }
   .langs a, .langs b { padding: 5px 3px; }
+}
+/* 07.12: the name of the site is never cut either. If a phone (or a larger system text size) leaves no room,
+   the buttons move down to a second line instead of eating the name. */
+@media (max-width: 480px) {
+  .wb-in { flex-wrap: wrap; row-gap: 8px; }
+  .brand, html[data-dir="w"] .brand { flex: 0 0 auto; min-width: auto; overflow: visible; white-space: nowrap; margin-inline-end: auto; }
+}
+/* first the header tightens its edges, so ordinary phones keep one line; the second line is only a fallback */
+@media (max-width: 400px) {
+  .wb-in, html[dir="ltr"] .wb-in { padding-inline: 12px; }
+  html[dir="ltr"] .brand .fig-mini { display: none; }
 }
 
 /* the cloud model (Uri Alon) in "between chaos and order" on /method/: a modest explanatory diagram, not a main illustration */
