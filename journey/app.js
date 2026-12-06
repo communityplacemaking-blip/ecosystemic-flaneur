@@ -290,7 +290,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     },
     purpose: function () {
       return ask({ q: 'עם איזו כוונה נכנסים לתהליך?', kicker: 'הכנה עם המנחה · הכוונה', key: 'purpose', area: true,
-        sub: 'נכנסים עם כוונה, והמטרה מתגבשת רק אחרי התהליך. הכוונה נותנת כיוון בלי לסגור את החקירה. אפשר לסמן גם כיוונים מרכזיים, ולפיהם ייבחרו כלים ממאגר הכלים המשתתפים.',
+        sub: 'נכנסים עם כוונה, והמטרה מתגבשת רק אחרי התהליך. הכוונה נותנת כיוון לתהליך, בלי לסגור את החקירה או לקבוע מראש מה יתגלה. אפשר לסמן גם כיוונים מרכזיים, ולפיהם ייבחרו כלים ממאגר הכלים המשתתפים.',
         chips: K.PURPOSES.map(function (p, i) { return { v: i, t: p }; }), chipKey: 'purposes', multi: true });
     },
     done: function () {
@@ -407,7 +407,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       h('p', { 'class': 'kicker', text: (g ? 'שוטטות בדיאלוג משתתף' : 'מסע שוטטות אישי') + ' · אב-טיפוס' }),
       h('h2', { id: 'j-t', tabindex: '-1', text: 'מסע שוטטות' + (J.place ? ': ' + J.place : '') }),
       h('div', { 'class': 'j-meta' }, [
-        h('span', { text: 'דרגה: ' + lv.name }), h('span', { text: g ? J.meetings.length + ' מפגשים' : 'כ-' + J.minutes + ' דקות מתוך ' + J.budget }),
+        h('span', { text: g ? J.meetings.length + ' מפגשים' : 'כ-' + J.minutes + ' דקות מתוך ' + J.budget }),
         J.placeName ? h('span', { text: J.placeName }) : null
       ])
     ]);
@@ -812,7 +812,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       h('button', { type: 'button', 'class': 'opt' + (v === 'flow' ? ' on' : ''), 'aria-pressed': v === 'flow' ? 'true' : 'false', onclick: function () { S.view = 'flow'; renderJourney(); } }, ['על האיור, עם הכיס']),
       h('button', { type: 'button', 'class': 'opt' + (v === 'gallery' ? ' on' : ''), 'aria-pressed': v === 'gallery' ? 'true' : 'false', onclick: function () { S.view = 'gallery'; renderJourney(); } }, ['גלריית צילומים וקולאז\'']),
       h('button', { type: 'button', 'class': 'opt' + (v === 'steps' ? ' on' : ''), 'aria-pressed': v === 'steps' ? 'true' : 'false', onclick: function () { S.view = 'steps'; renderJourney(); } }, ['צעד אחר צעד, עם יומן עקבות'])]);
-    var box = h('div', { 'class': 'view-wrap' }, [sw]);
+    var box = h('div', { 'class': 'view-wrap' }, [sw,
+      h('p', { 'class': 'small quiet view-note', text: 'אותו מסלול. בוחרים רק איך לתעד אותו.' }),
+      h('p', { 'class': 'small view-note', text: 'העקבות נשארות בזיכרון הדף כל עוד הוא פתוח. אם תסגרו או תטענו מחדש את הדף, הן עלולות להיעלם.' })]);
     box.appendChild(v === 'steps' ? stepsBlock(J, P) : v === 'gallery' ? galleryBlock(J, P) : flowBlock(J));
     return box;
   }
@@ -986,7 +988,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var items = [];
     if (S.step === 'reflect' || S.step === 'journey') {
       if (S.mode) items.push(['שביל', byId(K.MODES, S.mode).name, 'mode']);
-      if (S.level) items.push(['דרגה', byId(K.LEVELS, S.level).name, 'level']);
+      /* 06.12 (creator): the level stays an internal setting, never a label given to the wanderer */
     }
     items.forEach(function (it) {
       trail.appendChild(h('button', { type: 'button', 'class': 'tr', onclick: function () { if (S.step === 'journey' || S.step === 'reflect') S.ret = 'reflect'; go(it[2]); } },
