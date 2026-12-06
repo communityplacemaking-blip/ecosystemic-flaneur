@@ -353,6 +353,11 @@ html[data-sky="day"] .btn:not(.go):not(.primary) { border-color: rgba(13, 31, 56
 html[data-sky="day"] .sky, html[data-sky="day"] .terr-btn, html[data-sky="day"] .wb-app { border-color: rgba(13, 31, 56, .16); background: rgba(255, 255, 255, .65); }
 html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; color: #0D1F38; }
 @media (prefers-reduced-motion: reduce) { html[data-sky] .btn.go::before, html[data-sky] .btn.primary::before { transition: none; } }
+/* 06.12: six places in the bar. Names never break in two; below 1120px the bar gives way to "נצא לדרך". */
+.wb-nav a { white-space: nowrap; padding-inline: 10px; }
+@media (max-width: 1280px) { .wb-nav a { padding-inline: 7px; font-size: 14.5px; } }
+@media (max-width: 1120px) { .wb-nav { display: none; } .sky { margin-inline-start: auto; } }
+#moves .mth ol li b { display: inline-block; min-width: 4.6em; margin-inline-end: .6em; }
 
 
 /* ======================================================================
@@ -599,3 +604,8 @@ html[data-sky="day"] .btn:not(.go):not(.primary) { border-color: rgba(13, 31, 56
 html[data-sky="day"] .sky, html[data-sky="day"] .terr-btn, html[data-sky="day"] .wb-app { border-color: rgba(13, 31, 56, .16); background: rgba(255, 255, 255, .65); }
 html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; color: #0D1F38; }
 @media (prefers-reduced-motion: reduce) { html[data-sky] .btn.go::before, html[data-sky] .btn.primary::before { transition: none; } }
+/* 06.12: six places in the bar. Names never break in two; below 1120px the bar gives way to "נצא לדרך". */
+.wb-nav a { white-space: nowrap; padding-inline: 10px; }
+@media (max-width: 1280px) { .wb-nav a { padding-inline: 7px; font-size: 14.5px; } }
+@media (max-width: 1120px) { .wb-nav { display: none; } .sky { margin-inline-start: auto; } }
+#moves .mth ol li b { display: inline-block; min-width: 4.6em; margin-inline-end: .6em; }

@@ -300,3 +300,20 @@
 .stop-at{margin:0;font-size:.88rem;color:var(--muted)}
 .lens-src summary{cursor:pointer;color:var(--teal);font-size:.84rem}
 .lens-src[open]{display:grid;gap:4px}
+/* 06.12: one entrance, three ways to begin. The first taste spans the row; the two forms of the approach sit side by side. */
+.modes3 .m-try{grid-column:1/-1;border-top:4px solid var(--mustard);text-decoration:none;color:inherit}
+.modes3 .m-try b{font-size:1.12rem}
+.q-door .modes3 .m-try{padding:14px 18px}
+.q-alt .linkish{font:inherit;padding:0}
+.bound.value b{color:var(--ink)}
+.j-end .cel-q{margin:2px 0 10px;color:var(--muted);line-height:1.6}
+.wf-obs{display:grid;gap:8px;margin-top:8px}
+.wf-obs .btn{justify-self:start}
+.wf-btns button{grid-column:span 3}
+/* 06.12: two ways to receive the same route */
+.view-sw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 14px}
+.wst{display:grid;gap:12px}
+.wst-journal{display:grid;gap:8px;padding:14px;border:1px dashed var(--line);border-radius:14px}
+.wst-journal .q-nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.wst-nav{display:flex;justify-content:space-between;gap:10px}
+.wst-nav .btn[disabled]{opacity:.4;cursor:default}

@@ -51,7 +51,7 @@ _i = [k for k, *_ in W.TERR].index('mechanism') + 1
 W.TERR = W.TERR[:_i] + [('field', 'שדה המילים', 'מושגים, מקומות והוגים לשוטט ביניהם', 62, 61)] + W.TERR[_i:]
 W.TLINKS = W.TLINKS + [('', 'field'), ('field', 'journey')]
 # the footer uses the same names as the doors (architecture review 11.11)
-W.TERR = [(k, {'journey': 'לצאת לשוטט', 'method': 'הדרך'}.get(k, t), *r) for k, t, *r in W.TERR]
+W.TERR = [(k, {'journey': 'לצאת לשוטט', 'method': 'הגישה'}.get(k, t), *r) for k, t, *r in W.TERR]
 # footer: "דף הבית" and "דמות המשוטט", so the two are not confused (creator 12.11); the doors keep their own names
 _footer = W.footer
 def _footer_home(ctx):
@@ -394,7 +394,7 @@ def p_library_tools(ctx):
     The ideas list and the tools shelf moved into the catalogs; their old addresses (#pr-…, #tl-…) lead there."""
     s = W.soup('library/index.html')
     h = s.select_one('.lib-hero')
-    text = f'<p class="kick">הספרייה</p><h1>{W.txt(h.select_one("h1"))}</h1><p class="lead">שני קטלוגים של כלים, ותבניות מסע שמחברות ביניהם. אפשר לעיין, לחפש ולפתוח כל כלי במלואו, גם בלי לצאת למסע.</p>'
+    text = f'<p class="kick">הספרייה</p><h1>{W.txt(h.select_one("h1"))}</h1><p class="lead">שני אוספים נפרדים של כלים, לשתי מטרות שונות. אפשר לעיין, לחפש ולפתוח כל כלי במלואו, גם בלי לצאת למסע.</p>'
     body = W.hero(ctx, 'library', ['מבט', 'שאלה', 'שולחן משותף', 'הקשבה', 'נקודת מבט', 'חלום'], text, anchor='.3,.7')
     doors = (f'<a class="card rv cat-door" id="door-toolbox" href="toolbox/"><span class="k">לבד או בקבוצה</span><h3>ארגז הכלים של המשוטט</h3>'
              f'<p>כלים להתבוננות ולתפיסה, לנקודות מבט, לחשיבה ולחקירת מקומות, לדפוסים ולסיפורים נסתרים. ולצידם התרגולים הקצרים שהמנגנון משבץ בדרך.</p>'
@@ -402,13 +402,14 @@ def p_library_tools(ctx):
              f'<a class="card rv cat-door" id="door-participatory" href="participatory/"><span class="k">לקבוצה</span><h3>כלים השתתפותיים</h3>'
              f'<p>כלים ומתודולוגיות שמעוררים תבונה קולקטיבית: הקשבה ושיח, חקירה משותפת, זיהוי נכסים וצרכים, פיתוח יוזמות והחלטה משותפת. כל כלי עם שם מי שפיתח אותו.</p>'
              f'<span class="cat-n" data-count="participatory"></span></a>')
-    body += W.section('doors', f'<div class="sec-h rv"><p class="kick">שני קטלוגים</p><h2 id="doors-h">מה אפשר לקחת לדרך</h2>'
-                      f'<p class="lead">ההבדל ביניהם הוא במי שמשתמש בכלי: ארגז הכלים משרת את המשוטט, לבד או עם אחרים. הכלים ההשתתפותיים משרתים קבוצה וקהילה.</p></div>'
+    body += W.section('doors', f'<div class="sec-h rv"><p class="kick">שני אוספים</p><h2 id="doors-h">מה אפשר לקחת לדרך</h2>'
+                      f'<p class="lead">ארגז הכלים של המשוטט עוזר לצאת אל העולם: להתבונן, לשים לב, לחקור ולגלות, לבד או עם אחרים. הכלים ההשתתפותיים עוזרים למנחים לארח מפגש, להשמיע קולות רבים, ליצור ידע משותף ולפעול יחד.</p>'
+                      f'<p class="quiet">למשל: קהילה יוצאת לשוטט בשכונה עם תרגולים מארגז הכלים, וחוזרת למפגש מונחה שבו קפה עולם עוזר לעבד את הגילויים וליצור ידע משותף.</p></div>'
                       f'<div class="cards cat-doors">{doors}</div>', label='doors-h')
     c = s.select_one('#journeys')
     ct = [p for p in c.select('p') if len(W.txt(p)) > 60][:2]
     body += W.seam('journeys') + W.section('journeys', f'''<div class="sec-h rv"><p class="kick">ג</p><h2 id="journeys-h">{W.txt(c.select_one("h2"))}</h2>{''.join(f'<p class="lead">{W.txt(p)}</p>' for p in ct[:1])}</div>
-<div class="cards"><a class="card rv" href="{ctx.to('journey')}"><span class="k">המנגנון</span><h3>שוטטות אישית ושוטטות משתתפת</h3><p>{W.txt(ct[1]) if len(ct) > 1 else ''}</p></a><a class="card rv" href="{ctx.to('mechanism')}"><span class="k">מסע אישי</span><h3>יציאה אחת בחמישה שלבים</h3><p>כניסה · תנועה · הבחנה · עקבה · חזרה</p></a></div>''', cls='deep', label='journeys-h')
+<div class="cards"><a class="card rv" href="{ctx.to('journey')}"><span class="k">לצאת לשוטט</span><h3>שוטטות אישית ושוטטות משתתפת</h3><p>{W.txt(ct[1]) if len(ct) > 1 else ''}</p><p class="quiet small">בשוטטות אישית המסע מציע תרגולים מארגז הכלים. בשוטטות משתתפת הוא מציע גם כלי השתתפותי לכל מפגש.</p></a></div>''', cls='deep', label='journeys-h')
     js = catalog_scripts(ctx) + ('<script>(function(){var m=/^#(pr|tl)-(.+)$/.exec(location.hash);if(m){location.replace((m[1]==="pr"?"toolbox/":"participatory/")+"#t-"+m[2]);return}if(location.hash==="#ideas"||location.hash==="#tools"){location.replace(location.hash==="#ideas"?"toolbox/":"participatory/");return}'
                                  'var C=window.EF_CATALOG;if(!C)return;[].forEach.call(document.querySelectorAll("[data-count]"),function(e){var a=C.all(e.dataset.count),t=a.filter(function(r){return!r.practice}).length;'
                                  'e.textContent=e.dataset.count==="toolbox"?t+" כלים · "+(a.length-t)+" תרגולים קצרים":t+" כלים ומתודולוגיות"})})()</script>\n')
@@ -530,14 +531,19 @@ def p_home(ctx):
 # The home page is also the installed app's start page, so all the wandering pages are listed on it, not only behind the map button.
 # The whole site is read through four doors and one button (author's choice 8.11: "too much", condense; the mechanism comes after the word field).
 # The same four doors appear in the top menu, in the map window on every page and in the home page legend.
-DOORS = [('the-wanderer', 'המשוטט', 'הדמות, והאורות שלה', ()),
-         ('method', 'הדרך', 'שבע התנועות, ומאיפה הן באות', (('flaneur', 'בקצרה'), ('echoes', 'הדים'))),
-         ('journey', 'לצאת לשוטט', 'מסע אישי או משותף', (('field', 'שדה המילים'), ('library', 'הספרייה'))),  # one entrance (19.11): the five stages open from the personal path
-         ('academy', 'אקדמי ומקצועי', 'לעבוד יחד', (('research', 'בית המחקר'),))]
+# 06.12 (creator's brief): the site is read through six places. One conceptual language (the approach, with the seven
+# movements), one practical entrance (לצאת לשוטט, three ways to begin), the word field as its own space, the library with
+# its two distinct collections, and research with the academy. The five stages are no longer a way in.
+DOORS = [('the-wanderer', 'המשוטט', 'מיהו המשוטט', ()),
+         ('method', 'הגישה', 'המבט האקוסיסטמי ושבע התנועות', (('flaneur', 'בקצרה'), ('echoes', 'הדים'))),
+         ('journey', 'לצאת לשוטט', 'טעימה ראשונה, שוטטות אישית או משתתפת', ()),
+         ('field', 'שדה המילים', 'לשוטט בין רעיונות, לפני היציאה, במהלכה או אחריה', ()),
+         ('library', 'הספרייה', 'שני אוספים נפרדים של כלים', (('library/toolbox', 'ארגז הכלים של המשוטט'), ('library/participatory', 'כלים השתתפותיים'))),
+         ('academy', 'מחקר ואקדמיה', 'רקע, מקורות ועבודה משותפת', (('research', 'בית המחקר'),))]
 DOOR_OF = {k: k for k, *_ in DOORS}
 DOOR_OF.update({sk: k for k, _, _, subs in DOORS for sk, _ in subs})
-DOOR_OF.update({'library/toolbox': 'journey', 'library/participatory': 'journey'})  # the catalogs live under the library
-DOOR_OF['mechanism'] = 'journey'  # the five stages live inside the one entrance, under personal wandering (19.11)
+DOOR_OF.update({'try': 'journey', 'mechanism': 'journey', 'five-stages': 'journey', 'en/research': 'academy',
+                'research/sources': 'academy', 'en/research/sources': 'academy'})
 _footer_doors = W.footer
 
 
@@ -642,6 +648,40 @@ def p_home_why(ctx):
 
 
 W.BUILDERS[''] = p_home_why
+# 06.12 (creator's brief): the five-stage journey is no longer a separate way in. Its page is kept whole as an archive
+# (noindex, unlinked) at /five-stages/, and /mechanism/ is a redirect to /journey/. Its value question and its trace
+# journal now live in the personal journey; its EGO–ECO opening and the Art of Hosting assumptions live on /method/.
+_p_mech = W.BUILDERS.pop('mechanism')
+ARCHIVE_NOTE = ('<div class="arch-note" role="note" style="max-width:860px;margin:18px auto 0;padding:12px 18px;border:1px dashed currentColor;border-radius:12px;font:400 .95rem/1.6 Heebo,sans-serif">'
+                'ארכיון: זו הגרסה הקודמת של "מסע בחמישה שלבים". היא נשמרת כאן כמו שהיא. השוטטות עצמה עברה ל<a href="../journey/">לצאת לשוטט</a>, '
+                'ושבע התנועות הן השפה האחת של הגישה.</div>')
+
+
+def p_five_stages(ctx):
+    html = _p_mech(ctx)
+    html = re.sub(r'<link rel="canonical"[^>]*>\n?', '', html)
+    html = re.sub(r'<title>(.*?)</title>', lambda m: '<title>ארכיון · ' + m.group(1) + '</title>', html, count=1, flags=re.S)
+    if '<meta name="robots" content="noindex">' not in html:
+        html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
+    k = '<div class="wrap" dir="rtl" lang="he">'
+    assert k in html
+    return html.replace(k, ARCHIVE_NOTE + '\n' + k, 1)
+
+
+W.BUILDERS['five-stages'] = p_five_stages
+REDIRECT = """<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>לצאת לשוטט | המשוטט · The Ecosystemic Flâneur</title>
+<link rel="canonical" href="https://ecosystemicflaneur.com/journey/">
+<meta http-equiv="refresh" content="0; url=../journey/">
+<script>location.replace('../journey/' + location.search + location.hash)</script>
+</head>
+<body><p><a href="../journey/">לצאת לשוטט</a></p></body>
+</html>
+"""
 if not LIVE_BUILD:
     W.BUILDERS['system'] = p_system
 
@@ -673,7 +713,7 @@ def live_head(html, key):
     src = _open(sp, encoding='utf-8').read() if os.path.exists(sp) else '</head>'  # a page with no source (echoes) is public
     shead = src[:src.find('</head>')]
     html = html.replace(MARK, '')
-    if key in PREVIEW_ONLY or key.startswith('library/'):
+    if key in PREVIEW_ONLY or key.startswith('library/') or key == 'five-stages':
         return html                       # proposals stay noindex until approved; the catalogs follow the library (noindex)
     if NOINDEX not in shead.replace(MARK, ''):
         html = html.replace(NOINDEX + '\n', '', 1).replace(NOINDEX, '', 1)
@@ -723,6 +763,9 @@ def main():
             html = html[:j] + f'<a class="btn" href="{ctx.to("try")}">שוטטות של 10 דקות</a>' + html[j:]
         # repository A: the flâneur-research additions are appended after the Stage 2 snapshot
         html = re.sub(r'(<script src="([^"]*)library/ideas-snapshot\.js"></script>)', r'\1\n<script src="\2library/ideas-flaneur.js"></script>', html)
+        if key == 'journey':  # the word field is a space to wander through ideas, not a stage before the journey (06.12)
+            html = html.replace('<p class="quiet small"><a href="../field/">לפני היציאה אפשר לשוטט בשדה המילים</a></p>',
+                                '<p class="quiet small" id="field-hint"><a href="../field/">שדה המילים: לשוטט בין רעיונות, לפני היציאה, במהלכה או אחריה</a></p>', 1)
         if key == 'journey':  # the journey recommends from both tool catalogs (16.11)
             k = f'<script src="{ctx.root}journey/knowledge.js"></script>'
             assert k in html
@@ -748,6 +791,8 @@ def main():
         os.makedirs(os.path.dirname(path), exist_ok=True)
         open(path, 'w', encoding='utf-8').write(html)
         print('wrote', os.path.relpath(path, ROOT), len(html))
+    open(os.path.join(OUT, 'mechanism', 'index.html'), 'w', encoding='utf-8').write(REDIRECT)
+    print('wrote', os.path.relpath(os.path.join(OUT, 'mechanism', 'index.html'), ROOT), 'redirect to /journey/')
     if LIVE_BUILD:
         home_i18n()
 
