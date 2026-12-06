@@ -85,7 +85,7 @@ def translate(el, ctx, srcdir, keep_svg=False):
         if cls & DROP_CLASSES or t.name in ('script', 'style', 'button', 'input', 'label', 'fieldset', 'textarea', 'form'):
             t.decompose(); continue
         if t.name == 'svg':
-            if keep_svg and 'ripple' in cls:
+            if (keep_svg and 'ripple' in cls) or 'compass7' in cls:  # 06.12 the movements compass on the approach page
                 continue
             t.decompose(); continue
         if t.find_parent('svg'):

@@ -358,6 +358,10 @@ html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; co
 @media (max-width: 1280px) { .wb-nav a { padding-inline: 7px; font-size: 14.5px; } }
 @media (max-width: 1120px) { .wb-nav { display: none; } .sky { margin-inline-start: auto; } }
 #moves .mth ol li b { display: inline-block; min-width: 4.6em; margin-inline-end: .6em; }
+/* 06.12 compass of the movements (explanatory, on the approach page); the build turns the figure into .ill */
+#moves .ill:has(svg.compass7){margin:28px auto 0;max-width:420px;text-align:center}
+#moves svg.compass7{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;color:var(--ink);font-family:Heebo,sans-serif}
+#moves .ill:has(svg.compass7) figcaption{margin-top:8px;line-height:1.6}
 
 
 /* ======================================================================
@@ -609,3 +613,7 @@ html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; co
 @media (max-width: 1280px) { .wb-nav a { padding-inline: 7px; font-size: 14.5px; } }
 @media (max-width: 1120px) { .wb-nav { display: none; } .sky { margin-inline-start: auto; } }
 #moves .mth ol li b { display: inline-block; min-width: 4.6em; margin-inline-end: .6em; }
+/* 06.12 compass of the movements (explanatory, on the approach page); the build turns the figure into .ill */
+#moves .ill:has(svg.compass7){margin:28px auto 0;max-width:420px;text-align:center}
+#moves svg.compass7{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;color:var(--ink);font-family:Heebo,sans-serif}
+#moves .ill:has(svg.compass7) figcaption{margin-top:8px;line-height:1.6}

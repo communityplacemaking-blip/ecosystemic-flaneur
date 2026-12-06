@@ -471,7 +471,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     }
 
     /* 05.12 (creator): the end is the harvest. One insight in your words, then the flow leaves as an image to share. */
-    var ins = h('textarea', { 'class': 'ans', rows: 2, id: 'j-ins', placeholder: J.depthQ || 'מה גילית?', 'aria-label': 'מה גילית בדרך?' });
+    var galV = S.view === 'gallery';
+    var ins = h('textarea', { 'class': 'ans', rows: 2, id: 'j-ins', placeholder: galV ? 'מה הקולאז\' מספר? תובנה, או הפלואו של הדרך במילים' : (J.depthQ || 'מה גילית?'), 'aria-label': 'מה גילית בדרך?' });
     ins.value = S.insight || ''; ins.addEventListener('input', function () { S.insight = ins.value; });
     var shareMsg = h('p', { 'class': 'small quiet', role: 'status' });
     var end = h('div', { 'class': 'j-end' }, [
@@ -479,7 +480,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       /* celebration (06.12): recognition and gratitude, and a return to the value with an understanding that may have changed */
       h('p', { 'class': 'small cel-q', text: 'ורגע של חגיגה: על מה אני מודה מהדרך הזו?' + (!g && S.a.value ? ' ומה השתנה ביחס לערך שיצאתי איתו, "' + S.a.value + '"?' : '') + (g && S.a.gvalue ? ' ומה השתנה ביחס לערך שהכווין אותנו, "' + S.a.gvalue + '"?' : '') }),
       ins,
-      h('button', { type: 'button', 'class': 'btn primary', onclick: function () { shareFlow(shareMsg); } }, ['לשתף את הפלואו כתמונה']), shareMsg
+      h('button', { type: 'button', 'class': 'btn primary', onclick: function () { if (galV) shareCollage(shareMsg); else shareFlow(shareMsg); } }, [galV ? 'לשתף את הקולאז\' כתמונה' : 'לשתף את הפלואו כתמונה']), shareMsg
     ]);
     if (false) end.appendChild(h('p', { 'class': 'small' }, ['ועוד שאלה לחזרה: מה השתנה בסיפור שלכם על הקסם והאתגר? ', h('span', { 'class': 'verify', text: 'הצעה' })]));
     out.appendChild(end);
@@ -797,12 +798,77 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     if (!P.length) return null;
     var v = S.view || 'flow';
     var sw = h('div', { 'class': 'view-sw', role: 'group', 'aria-label': 'איך לקבל את המסע' }, [
-      h('span', { 'class': 'small quiet', text: 'איך לקבל את המסע:' }),
+      h('span', { 'class': 'small quiet', text: 'איך ללקט בדרך:' }),
       h('button', { type: 'button', 'class': 'opt' + (v === 'flow' ? ' on' : ''), 'aria-pressed': v === 'flow' ? 'true' : 'false', onclick: function () { S.view = 'flow'; renderJourney(); } }, ['על האיור, עם הכיס']),
+      h('button', { type: 'button', 'class': 'opt' + (v === 'gallery' ? ' on' : ''), 'aria-pressed': v === 'gallery' ? 'true' : 'false', onclick: function () { S.view = 'gallery'; renderJourney(); } }, ['גלריית צילומים וקולאז\'']),
       h('button', { type: 'button', 'class': 'opt' + (v === 'steps' ? ' on' : ''), 'aria-pressed': v === 'steps' ? 'true' : 'false', onclick: function () { S.view = 'steps'; renderJourney(); } }, ['צעד אחר צעד, עם יומן עקבות'])]);
     var box = h('div', { 'class': 'view-wrap' }, [sw]);
-    box.appendChild(v === 'steps' ? stepsBlock(J, P) : flowBlock(J));
+    box.appendChild(v === 'steps' ? stepsBlock(J, P) : v === 'gallery' ? galleryBlock(J, P) : flowBlock(J));
     return box;
+  }
+  /* 06.12 (creator): a second way of collecting. A photo gallery along the way; at the end a collage is made from it,
+     and from the collage the wanderer words an insight or a flow. Photos stay on this device only. */
+  function galleryBlock(J, P) {
+    S.gallery = S.gallery || [];
+    var file = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: function (e) {
+      [].slice.call(e.target.files || []).forEach(function (fl) {
+        var img = new Image(), url = URL.createObjectURL(fl);
+        img.onload = function () { var k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); S.gallery.push({ img: c.toDataURL('image/jpeg', .78), t: new Date().toTimeString().slice(0, 5) }); renderJourney(); };
+        img.src = url; }); } });
+    var box = h('section', { 'class': 'gal', 'aria-labelledby': 'gal-h' }, [
+      h('h3', { id: 'gal-h', 'class': 'j-sec', text: 'גלריית השוטטות' }),
+      h('p', { 'class': 'small', text: 'מצלמים לאורך הדרך. בסוף נוצר מהצילומים קולאז\', ומתוכו מנסחים תובנה או פלואו.' }),
+      h('p', { 'class': 'small quiet gal-route' }, [h('b', { text: 'הדרך: ' }), P.map(function (p) { return p.name; }).join(' · ')]),
+      file, h('button', { type: 'button', 'class': 'btn gal-add', onclick: function () { file.click(); } }, ['להוסיף צילום'])]);
+    if (S.gallery.length) box.appendChild(h('ul', { 'class': 'gal-grid' }, S.gallery.map(function (g, i) {
+      return h('li', {}, [h('img', { src: g.img, alt: 'צילום ' + (i + 1) + ' מהדרך' }),
+        h('button', { type: 'button', 'class': 'gal-x', 'aria-label': 'להסיר את צילום ' + (i + 1), onclick: function () { S.gallery.splice(i, 1); renderJourney(); } }, ['×'])]); })));
+    if (S.gallery.length > 1) {
+      var cv = h('canvas', { 'class': 'gal-cv', width: 1200, height: 900, role: 'img', 'aria-label': 'קולאז\' מצילומי הדרך' });
+      box.appendChild(h('div', { 'class': 'gal-col' }, [h('p', { 'class': 'small quiet', text: 'הקולאז\' מהדרך. אפשר לערבב עד שזה מרגיש נכון.' }), cv,
+        h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.cSeed = (S.cSeed || 1) + 1; drawCollage(cv); } }, ['לערבב'])]));
+      drawCollage(cv);
+    }
+    return box;
+  }
+  function drawCollage(cv) {
+    var seed = S.cSeed || 1, rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (var z = 0; z < 5; z++) rnd();
+    var list = S.gallery.slice().sort(function () { return rnd() - .5; });
+    var ctx = cv.getContext('2d'), W = cv.width, H = cv.height, n = list.length, cols = Math.max(1, Math.round(Math.sqrt(n * W / H))), rows = Math.ceil(n / cols);
+    ctx.fillStyle = '#0F2D4A'; ctx.fillRect(0, 0, W, H);
+    return Promise.all(list.map(function (g) { return loadImg(g.img); })).then(function (imgs) {
+      var cw = W / cols, ch = H / rows;
+      imgs.forEach(function (im, i) {
+        var r0 = Math.floor(i / cols), inRow = r0 === rows - 1 ? n - r0 * cols : cols, cwr = W / inRow, cx = (i % cols + .5) * cwr + (rnd() - .5) * cwr * .2, cy = (Math.floor(i / cols) + .5) * ch + (rnd() - .5) * ch * .25,
+          s2 = Math.max(cwr / im.width, ch / im.height) * (1.08 + rnd() * .25), w = im.width * s2, hh = im.height * s2;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate((rnd() - .5) * .22);
+        ctx.fillStyle = '#F7F2E8'; ctx.fillRect(-w / 2 - 8, -hh / 2 - 8, w + 16, hh + 16); ctx.drawImage(im, -w / 2, -hh / 2, w, hh); ctx.restore();
+      });
+      return cv;
+    });
+  }
+  function shareCollage(msg) {
+    var src = $('.gal-cv'); if (!src) { msg.textContent = 'צריך לפחות שני צילומים כדי ליצור קולאז\'.'; return; }
+    msg.textContent = 'מכין תמונה…';
+    var col = document.createElement('canvas'); col.width = 1200; col.height = 900;
+    drawCollage(col).then(function () {
+      var Wc = 1200, cv = document.createElement('canvas'), tmp = cv.getContext('2d'), insight = (S.insight || '').trim(),
+        q = (S.mode === 'group' && S.a.call) ? S.a.call.trim() : howQ(S.journey.intention || S.a.curiosity || S.a.purpose || '');
+      tmp.font = '700 44px Heebo, sans-serif'; var qL = q ? canvasLines(tmp, q, Wc - 120) : [];
+      tmp.font = '500 40px Heebo, sans-serif'; var iL = insight ? canvasLines(tmp, insight, Wc - 120) : [];
+      var top = 90 + qL.length * 56 + 30; cv.width = Wc; cv.height = top + 900 + (insight ? 110 + iL.length * 52 + 60 : 100);
+      var ctx = cv.getContext('2d'); ctx.fillStyle = '#0F2D4A'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(col, 0, top);
+      ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = '#E3A857'; ctx.font = '500 30px Heebo, sans-serif'; ctx.fillText('הקולאז\' של השוטטות שלי', Wc - 60, 60);
+      ctx.fillStyle = '#F7F2E8'; ctx.font = '700 44px Heebo, sans-serif'; qL.forEach(function (l, i) { ctx.fillText(l, Wc - 60, 120 + i * 56); });
+      if (insight) { var y0 = top + 900 + 70; ctx.fillStyle = '#E3A857'; ctx.font = '500 30px Heebo, sans-serif'; ctx.fillText('מה גיליתי', Wc - 60, y0); ctx.fillStyle = '#F7F2E8'; ctx.font = '500 40px Heebo, sans-serif'; iL.forEach(function (l, i) { ctx.fillText(l, Wc - 60, y0 + 56 + i * 52); }); }
+      ctx.textAlign = 'left'; ctx.direction = 'ltr'; ctx.fillStyle = '#8fa3b8'; ctx.font = '400 26px Heebo, sans-serif'; ctx.fillText('ecosystemicflaneur.com', 60, cv.height - 28);
+      cv.toBlob(function (blob) {
+        var file = new File([blob], 'collage-shotetut.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: 'הקולאז\' של השוטטות שלי' }).then(function () { msg.textContent = ''; }).catch(function () { msg.textContent = ''; });
+        else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'collage-shotetut.png'; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = 'התמונה ירדה למכשיר. משם אפשר לשלוח אותה.'; }
+      }, 'image/png');
+    }).catch(function () { msg.textContent = 'לא הצלחתי להכין תמונה כאן. אפשר לצלם את המסך.'; });
   }
   var JOURNAL = ['תצפית', 'פרשנות שלי', 'מילה ששמעתי'];
   function stepsBlock(J, P) {

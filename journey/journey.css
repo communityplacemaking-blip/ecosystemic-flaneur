@@ -317,3 +317,11 @@
 .wst-journal .q-nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .wst-nav{display:flex;justify-content:space-between;gap:10px}
 .wst-nav .btn[disabled]{opacity:.4;cursor:default}
+/* 06.12 gallery way of collecting: photos along the way, a collage at the end */
+.gal{margin-top:14px}
+.gal .gal-route{margin:6px 0 12px}
+.gal-grid{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.gal-grid li{position:relative}
+.gal-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.gal-x{position:absolute;top:4px;inset-inline-start:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(10,30,51,.75);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.gal-col canvas{width:100%;height:auto;border-radius:10px;display:block;margin:6px 0}
