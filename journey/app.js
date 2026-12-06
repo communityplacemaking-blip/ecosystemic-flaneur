@@ -58,7 +58,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     curiosity: 2, value: 2, purpose: 2, done: 2, gvalue: 2, gcall: 2, conditions: 3, gconditions: 3, reflect: 3 };
   var SHORT = { path: 'מאיפה מתחילים', intro: 'להכיר את המשוטט', level: 'דרגת השוטטות', mode: 'שלוש דרכים להתחיל',
     place: 'המקום', magic: 'הקסם', challenge: 'האתגר', curiosity: 'מה מושך', value: 'הערך', conditions: 'התנאים',
-    people: 'האנשים', forces: 'הכוחות והקשרים', purpose: 'הכוונה', done: 'מה כבר נעשה', gvalue: 'הערך המכוון', gcall: 'שאלת היציאה', gconditions: 'התנאים', reflect: 'מה הבנתי' };
+    people: 'האנשים', forces: 'הכוחות והקשרים', purpose: 'הכוונה', done: 'מה כבר נעשה', gvalue: 'הערך המכוון', gcall: 'שאלת הקריאה', gconditions: 'התנאים', reflect: 'מה הבנתי' };
 
   function guide(text) {
     // guidance adapts to the level: always for l1, on touch for l2, never in the way for l3–l4
@@ -242,7 +242,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     gvalue: function () {
       /* 06.12 (creator): the participatory process also starts from a guiding value, and from it an outgoing question or call */
       return ask({ q: 'איזה ערך מכוון את התהליך?', kicker: 'הערך המכוון',
-        sub: 'קודם הערך: הוא נותן כיוון לתהליך, בלי לקבוע מראש מה יתגלה. ממנו נגזרות הכוונה ושאלת היציאה.',
+        sub: 'קודם הערך: הוא נותן כיוון לתהליך, בלי לקבוע מראש מה יתגלה. ממנו נגזרות הכוונה ושאלת הקריאה.',
         note: 'אם עדיין לא ברור מה חשוב לנו, אפשר לצאת גם בלי להגדיר זאת. לפעמים הערך מתגלה או מתבהר תוך כדי השוטטות.',
         skipLabel: 'עוד לא ברור, אפשר להמשיך בלי להגדיר',
         key: 'gvalue', ph: 'הערך, במילה או במשפט',
@@ -250,7 +250,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     },
     gcall: function () {
       /* 06.12 (creator): value, then intention, then an outgoing question or call */
-      return ask({ q: 'עם איזו שאלה או קריאה יוצאים לשוטט יחד?', kicker: 'שאלת יציאה או קריאה',
+      return ask({ q: 'עם איזו שאלה או קריאה יוצאים לשוטט יחד?', kicker: 'שאלת הקריאה',
         sub: 'מתוך מה שכבר ידוע לכם — הערך או הכוונה — מנסחים שאלה פתוחה או קריאה, שאיתה הקבוצה יוצאת לשוטט.',
         key: 'call', ph: 'כיצד נוכל… או קריאה',
         example: 'למשל: כיצד נוכל להרגיש בבית ברחוב שלנו? או: בואו נגלה מי עוד גר כאן.' });
@@ -335,7 +335,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         ['מה כבר נעשה', S.a.done, 'done'],
         ['הערך המכוון', S.a.gvalue, 'gvalue'],
         ['הכוונה', [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · '), 'purpose'],
-        ['שאלת היציאה', S.a.call, 'gcall'],
+        ['שאלת הקריאה', S.a.call, 'gcall'],
         ['תנאים', S.a.meetings + ' מפגשים, ' + S.a.meetingMinutes + ' דקות כל אחד' + (S.a.boundaries ? ' · גבול: ' + S.a.boundaries : ''), 'gconditions']);
     } else {
       rows.push(['הכוונה', howQ(S.a.curiosity), 'curiosity'], ['הערך', S.a.value, 'value'],
@@ -405,6 +405,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     ]);
   }
 
+  function rerender() { if (S.collect) renderCollect(); else renderJourney(); }
   function renderJourney() {
     var J = S.journey; out.innerHTML = ''; out.hidden = false;
     var lv = J.level, g = J.mode === 'group';
@@ -429,7 +430,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var gInt = g ? [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · ') : '';
     if (gInt) story.appendChild(h('p', { 'class': 'bound value' }, [h('b', { text: 'הכוונה: ' }), gInt]));
     if (g && S.a.call) story.appendChild(h('div', { 'class': 'intent' }, [
-      h('span', { 'class': 'intent-k', text: 'שאלת היציאה או הקריאה' }), h('p', { 'class': 'intent-q', text: S.a.call })]));
+      h('span', { 'class': 'intent-k', text: 'שאלת הקריאה' }), h('p', { 'class': 'intent-q', text: S.a.call })]));
     if (J.boundaries) story.appendChild(h('p', { 'class': 'bound' }, [h('b', { text: 'גבול שחשוב לכבד: ' }), J.boundaries]));
     out.appendChild(story);
 
@@ -482,7 +483,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       });
       out.appendChild(ms);
       out.appendChild(toolBlock(J));
-      out.appendChild(h('p', { 'class': 'small quiet', text: 'שום קציר לא נשמר באתר. כללי בעלות, גישה, הסכמה ושימור עוד לא נקבעו. גם הביטוי של ערך ושחרור בתהליך משתתף עוד פתוח.' }));
+      out.appendChild(h('p', { 'class': 'small quiet', text: 'הקציר המשותף נאסף בלי שרת: כל משתתף בוחר אילו עקבות לשתף, ושולח את הקובץ בעצמו. גם הביטוי של ערך ושחרור בתהליך משתתף עוד פתוח.' }));
+      out.appendChild(inviteBlock());
     }
 
     /* 05.12 (creator): the end is the harvest. One insight in your words, then the flow leaves as an image to share. */
@@ -567,6 +569,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     return J.mode === 'group' ? 'mosaic' : 'crossroads';
   }
   function flowPoints(J) {
+    if (S.collect) return S.collect.stops.map(function (n, i) { return { kind: 'stop', name: n, role: '', idx: i + 1 }; });
     var P = [];
     if (J.lenses && J.lenses.offered.length) P.push({ kind: 'lens', name: J.lenses.offered[0].name, role: 'עדשה לדרך', lens: J.lenses.offered[0] });
     if (J.mode === 'group') J.meetings.forEach(function (m, mi) {
@@ -578,7 +581,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     P.forEach(function (p) { if (p.kind === 'st') { var sw = S.swaps[p.key], c = sw != null && sw !== -1 ? p.st.alts[sw] : p.st; p.name = c.rec.name; } if (p.kind === 'tool') p.name = p.t.name; });
     return P;
   }
-  var FCOL = { 'קול': '#b5533c', 'צילום': '#3FB7A8', 'אה אה!': '#E3A857', 'וואלה!': '#3FB7A8', 'מילה': '#d9c48f', 'תצפית': '#c9b98a' }, FICO = { 'קול': '♪', 'אה אה!': '!', 'וואלה!': '✦' };
+  var FCOL = { 'קול': '#b5533c', 'צילום': '#3FB7A8', 'אה אה!': '#E3A857', 'וואלה!': '#3FB7A8', 'מילה': '#d9c48f', 'תצפית': '#c9b98a', 'סיפור או מפגש': '#E07A5F', 'משהו ששמעתי': '#8FA9E0', 'שאלה חדשה': '#B98AD6' },
+    FICO = { 'קול': '♪', 'אה אה!': '!', 'וואלה!': '✦', 'סיפור או מפגש': '❝', 'משהו ששמעתי': '“', 'שאלה חדשה': '?' };
   /* the hat of the route (de Bono, behind the scenes): read from the wanderer's own words; it colours the aha and wow moments */
   /* 06.12 (creator): no choice for the wanderer. The ground is laid by the temperature of the question:
      hot words (feeling) red, risk and weight black, play and invention green, hope and fulfilment yellow,
@@ -668,14 +672,14 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   function openPoint(i) {
     var P = flowPoints(S.journey), p = P[i]; if (!p) return;
     var prev = document.activeElement;
-    var body = p.kind === 'lens' ? lensCard(p.lens, 0, false) : p.kind === 'st' ? stationCard(p.st, p.idx, p.key) : toolCard(p.t);
+    var body = p.kind === 'stop' ? stopCard(p) : p.kind === 'lens' ? lensCard(p.lens, 0, false) : p.kind === 'st' ? stationCard(p.st, p.idx, p.key) : toolCard(p.t);
     var dlg = h('div', { 'class': 'wf-full', role: 'dialog', 'aria-modal': 'true', 'aria-label': p.name }, [
       h('div', { 'class': 'wf-full-in' }, [
         body,
         h('div', { 'class': 'wf-full-act' }, [
           h('button', { type: 'button', 'class': 'btn primary', onclick: function () { S.flowAt = i; close(); } }, ['אני כאן עכשיו']),
           h('button', { type: 'button', 'class': 'btn', onclick: close }, ['לסגור'])])])]);
-    function close() { dlg.remove(); document.removeEventListener('keydown', esc); renderJourney(); var f = $('.wf'); if (f) f.scrollIntoView({ block: 'nearest' }); if (prev && prev.focus) try { prev.focus(); } catch (e) {} }
+    function close() { dlg.remove(); document.removeEventListener('keydown', esc); rerender(); var f = $('.wf'); if (f) f.scrollIntoView({ block: 'nearest' }); if (prev && prev.focus) try { prev.focus(); } catch (e) {} }
     function esc(e) { if (e.key === 'Escape') close(); }
     document.addEventListener('keydown', esc);
     document.body.appendChild(dlg); dlg.querySelector('button').focus();
@@ -695,7 +699,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
           h('button', { type: 'button', 'class': 'btn', onclick: function () { size(1 / 1.4); } }, ['להקטין']),
           h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.fruits.splice(fi, 1); close(); } }, ['להסיר'])]),
         h('div', { 'class': 'wf-full-act' }, [h('button', { type: 'button', 'class': 'btn primary', onclick: close }, ['חזרה לפלואו'])])])]);
-    function close() { dlg.remove(); document.removeEventListener('keydown', esc); renderJourney(); var w = $('.wf-paper'); if (w) w.scrollIntoView({ block: 'nearest' }); if (prev && prev.focus) try { prev.focus(); } catch (er) {} }
+    function close() { dlg.remove(); document.removeEventListener('keydown', esc); rerender(); var w = $('.wf-paper'); if (w) w.scrollIntoView({ block: 'nearest' }); if (prev && prev.focus) try { prev.focus(); } catch (er) {} }
     function esc(e) { if (e.key === 'Escape') close(); }
     document.addEventListener('keydown', esc);
     document.body.appendChild(dlg); dlg.querySelector('button, textarea').focus();
@@ -752,7 +756,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       h('p', {}, [h('a', { 'class': 'more', href: '../' + t.href, target: '_blank', rel: 'noopener', text: 'לפתוח את הכלי המלא' })])]);
   }
   var REC = null;
-  function pocketAdd(f) { f.at = S.flowAt == null ? 0 : S.flowAt; f.t = new Date().toTimeString().slice(0, 5); S.fruits.push(f); renderJourney(); var c = $('.wf-count'); if (c) c.focus(); }
+  function tid() { return window.EF_HV ? EF_HV.uid('t') : 't' + Math.random().toString(36).slice(2, 10); }
+  function pocketAdd(f) { f.id = f.id || tid(); f.at = S.flowAt == null ? 0 : S.flowAt; f.t = new Date().toTimeString().slice(0, 5); S.fruits.push(f); rerender(); var c = $('.wf-count'); if (c) c.focus(); }
   function pocket() {
     var file = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true, onchange: function (e) {
       var fl = e.target.files[0]; if (!fl) return; var img = new Image(), url = URL.createObjectURL(fl);
@@ -764,6 +769,13 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var obs = h('div', { 'class': 'wf-obs', hidden: !S.obsOpen }, [
       h('textarea', { 'class': 'ans small', rows: 3, placeholder: 'מה ראיתי, ומה זה אומר לי', 'aria-label': 'תצפית לליקוט' }),
       h('button', { type: 'button', 'class': 'btn', onclick: function () { var v = obs.querySelector('textarea').value.trim(); if (!v) return; S.obsOpen = false; pocketAdd({ k: 'תצפית', w: v }); } }, ['לשים בכיס'])]);
+    /* 06.12 (creator's decision): three more kinds of trace, optional prompts and not categories */
+    var NOTE_PH = { 'סיפור או מפגש': 'מה קרה, את מי פגשתי', 'משהו ששמעתי': 'מה שמעתי, אם אפשר במילים של מי שאמר', 'שאלה חדשה': 'איזו שאלה חדשה עלתה בדרך?' };
+    var note = h('div', { 'class': 'wf-obs wf-note', hidden: !S.noteOpen }, [
+      h('textarea', { 'class': 'ans small', rows: 3, placeholder: NOTE_PH[S.noteOpen] || '', 'aria-label': S.noteOpen || 'עקבה' }),
+      h('button', { type: 'button', 'class': 'btn', onclick: function () { var v = note.querySelector('textarea').value.trim(); if (!v) return; var k = S.noteOpen; S.noteOpen = null; pocketAdd({ k: k, w: v }); } }, ['לשים בכיס'])]);
+    var more = h('div', { 'class': 'wf-btns wf-more', role: 'group', 'aria-label': 'עוד סוגי עקבות, אם רוצים' }, [h('span', { 'class': 'small quiet', text: 'ועוד, אם רוצים:' })].concat(
+      Object.keys(NOTE_PH).map(function (k) { return h('button', { type: 'button', 'aria-pressed': S.noteOpen === k ? 'true' : 'false', onclick: function () { S.noteOpen = S.noteOpen === k ? null : k; rerender(); var t = $('.wf-note textarea'); if (t) t.focus(); } }, [k]); })));
     var msg = h('p', { 'class': 'small wf-msg', role: 'status' });
     function recToggle() {
       if (REC) { try { REC.stop(); } catch (e) {} return; }
@@ -772,7 +784,11 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         var ch = [], mr = new MediaRecorder(st); REC = mr; recB.textContent = 'לעצור'; recB.classList.add('on'); msg.textContent = 'מקליט, עד 20 שניות.';
         var cap = setTimeout(function () { try { mr.stop(); } catch (e) {} }, 20000);
         mr.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
-        mr.onstop = function () { clearTimeout(cap); st.getTracks().forEach(function (t) { t.stop(); }); REC = null; pocketAdd({ k: 'קול', au: URL.createObjectURL(new Blob(ch, { type: mr.mimeType || 'audio/webm' })), w: '' }); };
+        mr.onstop = function () { clearTimeout(cap); st.getTracks().forEach(function (t) { t.stop(); }); REC = null;
+          var bl = new Blob(ch, { type: mr.mimeType || 'audio/webm' }), fr = { k: 'קול', au: URL.createObjectURL(bl), w: '' };
+          /* the recording is also kept as data, so it can be saved on this device (if chosen) or put in a trace file */
+          if (window.EF_HV) EF_HV.blobToDataUrl(bl).then(function (d) { fr.auData = d; if (S.collect) scheduleSave(); });
+          pocketAdd(fr); };
         mr.start();
       }).catch(function () { msg.textContent = 'לא ניתן אישור למיקרופון. אפשר לכתוב מילה.'; });
     }
@@ -786,8 +802,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         h('button', { type: 'button', onclick: function () { S.obsOpen = !S.obsOpen; obs.hidden = !S.obsOpen; if (S.obsOpen) obs.querySelector('textarea').focus(); } }, ['תצפית']),
         h('button', { type: 'button', 'class': 'aha', style: 'border-color:' + HACC[hatFor(S.journey)] + ';color:#F7F2E8;background:' + HACC[hatFor(S.journey)] + '55', onclick: function () { pocketAdd({ k: 'אה אה!', w: '' }); } }, ['אה אה!']),
         h('button', { type: 'button', 'class': 'wow', style: 'border-color:' + HACC[hatFor(S.journey)] + ';color:#F7F2E8;background:' + HACC[hatFor(S.journey)] + '55', onclick: function () { pocketAdd({ k: 'וואלה!', w: '' }); } }, ['וואלה!'])]),
-      word, obs, file, msg,
-      h('p', { 'class': 'small quiet wf-count', tabindex: '-1', text: (S.fruits.length ? 'בכיס ' + S.fruits.length + ' · ' : '') + 'נשמר בדף הזה בלבד.' })]);
+      more, word, obs, note, file, msg,
+      h('p', { 'class': 'small quiet wf-count', tabindex: '-1', text: (S.fruits.length ? 'בכיס ' + S.fruits.length + ' · ' : '') + (S.collect ? (S.save ? 'נשמר גם במכשיר הזה.' : 'בדף הזה בלבד, אלא אם תבחרו לשמור במכשיר.') : 'נשמר בדף הזה בלבד.') })]);
   }
   /* zoom the illustration inside its own frame: + / − and free panning in every direction (06.12) */
   var ZS = [1, 1.5, 2, 3];
@@ -822,11 +838,11 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       ['steps', 'צעד אחר צעד, עם יומן עקבות', 'נקודה אחת בכל פעם, ויומן קצר לכל נקודה.']];
     var sw = h('div', { 'class': 'view-cards', role: 'group', 'aria-labelledby': 'view-h' }, OPTS.map(function (o) {
       return h('button', { type: 'button', 'class': 'view-c' + (v === o[0] ? ' on' : ''), 'aria-pressed': v === o[0] ? 'true' : 'false',
-        onclick: function () { S.view = o[0]; renderJourney(); var w = $('.view-wrap'); if (w) w.scrollIntoView({ block: 'start' }); } }, [h('b', { text: o[1] }), h('span', { text: o[2] })]); }));
+        onclick: function () { S.view = o[0]; rerender(); var w = $('.view-wrap'); if (w) w.scrollIntoView({ block: 'start' }); } }, [h('b', { text: o[1] }), h('span', { text: o[2] })]); }));
     var box = h('div', { 'class': 'view-wrap' }, [
       h('h3', { id: 'view-h', 'class': 'j-sec', text: 'איך לתעד את הדרך?' }),
       h('p', { 'class': 'small quiet view-note', text: 'אותו מסלול. בוחרים רק איך לתעד אותו.' }), sw,
-      h('p', { 'class': 'small view-note', text: 'העקבות נשארות בזיכרון הדף כל עוד הוא פתוח. אם תסגרו או תטענו מחדש את הדף, הן עלולות להיעלם.' })]);
+      S.collect ? null : h('p', { 'class': 'small view-note', text: 'העקבות נשארות בזיכרון הדף כל עוד הוא פתוח. אם תסגרו או תטענו מחדש את הדף, הן עלולות להיעלם.' })]);
     box.appendChild(v === 'steps' ? stepsBlock(J, P) : v === 'gallery' ? galleryBlock(J, P) : flowBlock(J));
     box.appendChild(h('p', { 'class': 'to-end' }, [h('button', { type: 'button', 'class': 'btn', onclick: toEnd }, ['סיימתי לשוטט ↓'])]));
     return box;
@@ -846,9 +862,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         var img = new Image(), url = URL.createObjectURL(fl);
         img.onload = function () {
           var mk = function (px, q) { var k = Math.min(1, px / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); };
-          S.gallery.push({ img: mk(GAL_THUMB, .8), big: mk(GAL_MAX, .9), w: img.width, h: img.height, cap: '', t: new Date().toTimeString().slice(0, 5) });
-          URL.revokeObjectURL(url); if (--left === 0) renderJourney(); };
-        img.onerror = function () { URL.revokeObjectURL(url); if (--left === 0) renderJourney(); };
+          S.gallery.push({ id: tid(), img: mk(GAL_THUMB, .8), big: mk(GAL_MAX, .9), w: img.width, h: img.height, cap: '', t: new Date().toTimeString().slice(0, 5) });
+          URL.revokeObjectURL(url); if (--left === 0) rerender(); };
+        img.onerror = function () { URL.revokeObjectURL(url); if (--left === 0) rerender(); };
         img.src = url; }); } });
     var box = h('section', { 'class': 'gal', 'aria-labelledby': 'gal-h' }, [
       h('h3', { id: 'gal-h', 'class': 'j-sec', text: 'גלריית השוטטות' }),
@@ -857,7 +873,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       file, h('button', { type: 'button', 'class': 'btn gal-add', onclick: function () { file.click(); } }, ['להוסיף צילום'])]);
     var cv = null;
     var redraw = function () { if (cv) drawCollage(cv); };
-    var move = function (i, d) { var j = i + d; if (j < 0 || j >= S.gallery.length) return; var x = S.gallery[i]; S.gallery[i] = S.gallery[j]; S.gallery[j] = x; renderJourney(); };
+    var move = function (i, d) { var j = i + d; if (j < 0 || j >= S.gallery.length) return; var x = S.gallery[i]; S.gallery[i] = S.gallery[j]; S.gallery[j] = x; rerender(); };
     if (S.gallery.length) {
       box.appendChild(h('p', { 'class': 'small quiet', text: 'הצילום הראשון הוא המרכזי בקולאז\'. אפשר לבחור צילום אחר עם ★, לשנות סדר, ולהוסיף מילה לכל צילום.' }));
       box.appendChild(h('ol', { 'class': 'gal-grid' }, S.gallery.map(function (g, i) {
@@ -866,10 +882,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         return h('li', { 'class': i === 0 ? 'main' : '' }, [
           h('img', { src: g.img, alt: 'צילום ' + (i + 1) + ' מהדרך' + (i === 0 ? ', הצילום המרכזי' : '') }),
           h('div', { 'class': 'gal-tools' }, [
-            h('button', { type: 'button', 'aria-label': 'לבחור כצילום המרכזי', 'aria-pressed': i === 0 ? 'true' : 'false', onclick: function () { if (!i) return; S.gallery.unshift(S.gallery.splice(i, 1)[0]); renderJourney(); } }, ['★']),
+            h('button', { type: 'button', 'aria-label': 'לבחור כצילום המרכזי', 'aria-pressed': i === 0 ? 'true' : 'false', onclick: function () { if (!i) return; S.gallery.unshift(S.gallery.splice(i, 1)[0]); rerender(); } }, ['★']),
             h('button', { type: 'button', 'aria-label': 'להקדים', disabled: i === 0, onclick: function () { move(i, -1); } }, ['→']),
             h('button', { type: 'button', 'aria-label': 'לאחר', disabled: i === S.gallery.length - 1, onclick: function () { move(i, 1); } }, ['←']),
-            h('button', { type: 'button', 'aria-label': 'להסיר את צילום ' + (i + 1), onclick: function () { S.gallery.splice(i, 1); renderJourney(); } }, ['×'])]),
+            h('button', { type: 'button', 'aria-label': 'להסיר את צילום ' + (i + 1), onclick: function () { S.gallery.splice(i, 1); rerender(); } }, ['×'])]),
           cap]); })));
       cv = h('canvas', { 'class': 'gal-cv', width: 1200, height: 900, role: 'img', 'aria-label': 'קולאז\' מצילומי הדרך' });
       var hiMsg = h('span', { 'class': 'small quiet', role: 'status' });
@@ -960,7 +976,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       canvasOut(cv, 'collage-shotetut.png', 'הקולאז\' של השוטטות שלי', msg);
     }).catch(function () { msg.textContent = 'לא הצלחתי להכין תמונה כאן. אפשר לצלם את המסך.'; });
   }
-  var JOURNAL = ['תצפית', 'פרשנות שלי', 'מילה ששמעתי'];
+  var JOURNAL = ['תצפית', 'פרשנות שלי', 'משהו ששמעתי', 'סיפור או מפגש', 'שאלה חדשה'];
   function stepsBlock(J, P) {
     var i = Math.min(S.stepAt || 0, P.length - 1), pt = P[i];
     var card = h('article', { 'class': 'stn wst-card' }, [
@@ -974,6 +990,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     } else if (pt.kind === 'lens') {
       card.appendChild(h('p', { 'class': 'inv', text: pt.lens.practice }));
       if (pt.lens.try) card.appendChild(h('p', { 'class': 'lens-t' }, [h('b', { text: 'אם תרצו: ' }), pt.lens.try]));
+    } else if (pt.kind === 'stop') {
+      card.appendChild(h('p', { 'class': 'inv', text: STOP_INV }));
     } else if (pt.kind === 'tool') {
       card.appendChild(h('p', { 'class': 'inv', text: pt.t.essence || '' }));
       card.appendChild(h('p', {}, [h('a', { 'class': 'more', href: '../' + pt.t.href, target: '_blank', rel: 'noopener', text: 'לפתוח את הכלי המלא' })]));
@@ -983,19 +1001,20 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var jr = h('div', { 'class': 'wst-journal' }, [
       h('b', { text: 'יומן עקבות' }),
       h('div', { 'class': 'chips', role: 'group', 'aria-label': 'סוג הרשומה' }, JOURNAL.map(function (k) {
-        return h('button', { type: 'button', 'class': 'opt' + (k === kind ? ' on' : ''), 'aria-pressed': k === kind ? 'true' : 'false', onclick: function () { S.jKind = k; renderJourney(); } }, [k]); })),
+        return h('button', { type: 'button', 'class': 'opt' + (k === kind ? ' on' : ''), 'aria-pressed': k === kind ? 'true' : 'false', onclick: function () { S.jKind = k; rerender(); } }, [k]); })),
       ta,
       h('div', { 'class': 'q-nav' }, [
-        h('button', { type: 'button', 'class': 'btn', onclick: function () { var v = ta.value.trim(); if (!v) return; S.fruits.push({ k: kind, w: v, at: i, t: new Date().toTimeString().slice(0, 5) }); renderJourney(); } }, ['להוסיף']),
-        h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.fruits.push({ k: 'אה אה!', w: ta.value.trim(), at: i, t: new Date().toTimeString().slice(0, 5) }); renderJourney(); } }, ['אה אה!']),
-        h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.fruits.push({ k: 'וואלה!', w: ta.value.trim(), at: i, t: new Date().toTimeString().slice(0, 5) }); renderJourney(); } }, ['וואלה!'])])]);
+        h('button', { type: 'button', 'class': 'btn', onclick: function () { var v = ta.value.trim(); if (!v) return; S.fruits.push({ id: tid(), k: kind, w: v, at: i, t: new Date().toTimeString().slice(0, 5) }); rerender(); } }, ['להוסיף']),
+        h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.fruits.push({ id: tid(), k: 'אה אה!', w: ta.value.trim(), at: i, t: new Date().toTimeString().slice(0, 5) }); rerender(); } }, ['אה אה!']),
+        h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.fruits.push({ id: tid(), k: 'וואלה!', w: ta.value.trim(), at: i, t: new Date().toTimeString().slice(0, 5) }); rerender(); } }, ['וואלה!'])])]);
     var here = S.fruits.filter(function (f) { return f.at === i; });
     if (here.length) jr.appendChild(h('ul', { 'class': 'fr-list' }, here.map(function (f) { return h('li', {}, [h('b', { text: f.k }), ' ', f.w || '', f.au ? h('audio', { controls: true, preload: 'none', src: f.au }) : null, h('small', { text: ' ' + f.t })]); })));
-    jr.appendChild(h('p', { 'class': 'small quiet', text: 'נשמר בדף הזה בלבד. אותו ליקוט מופיע גם על האיור.' }));
+    jr.appendChild(h('p', { 'class': 'small quiet', text: S.collect ? 'אותו ליקוט מופיע גם על האיור ובכיס.' : 'נשמר בדף הזה בלבד. אותו ליקוט מופיע גם על האיור.' }));
     var nav = h('div', { 'class': 'wst-nav' }, [
-      h('button', { type: 'button', 'class': 'btn', disabled: i === 0, onclick: function () { S.stepAt = i - 1; renderJourney(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['→ הנקודה הקודמת']),
+      h('button', { type: 'button', 'class': 'btn', disabled: i === 0, onclick: function () { S.stepAt = i - 1; rerender(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['→ הנקודה הקודמת']),
+      S.collect ? h('button', { type: 'button', 'class': 'btn', onclick: function () { newStop(); S.stepAt = S.collect.stops.length - 1; rerender(); } }, ['עצירה חדשה +']) : null,
       i === P.length - 1 ? h('button', { type: 'button', 'class': 'btn primary', onclick: toEnd }, ['לסיום הדרך ↓'])
-        : h('button', { type: 'button', 'class': 'btn primary', onclick: function () { S.stepAt = i + 1; renderJourney(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['הנקודה הבאה ←'])]);
+        : h('button', { type: 'button', 'class': 'btn primary', onclick: function () { S.stepAt = i + 1; rerender(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['הנקודה הבאה ←'])]);
     return h('section', { 'class': 'wst', 'aria-labelledby': 'wst-h' }, [
       h('h3', { id: 'wst-h', 'class': 'j-sec', text: 'צעד אחר צעד' }),
       h('p', { 'class': 'small', text: 'נקודה אחת בכל פעם. אפשר לרשום ביומן העקבות מה עלה בכל נקודה.' }),
@@ -1008,6 +1027,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       h('h3', { id: 'wf-h', 'class': 'j-sec', text: 'פלואו השוטטות' }),
       h('p', { 'class': 'small', text: 'נוגעים בנקודה כדי לפתוח את הכלי.' }),
       zoomPaper(flowSvg(J, P)), pocket()]);
+    if (S.collect) box.insertBefore(h('p', { 'class': 'wf-stop-add' }, [h('button', { type: 'button', 'class': 'btn', onclick: function () { newStop(); S.flowAt = S.collect.stops.length - 1; rerender(); } }, ['עצירה חדשה +']),
+      h('span', { 'class': 'small quiet', text: ' כשעוצרים במקום חדש, מוסיפים עצירה. מה שתלקטו יישב לידה.' })]), box.children[2]);
     if (S.fruits.some(function (f) { return f.au || f.w; })) box.appendChild(h('ul', { 'class': 'fr-list wf-list' }, S.fruits.map(function (f) {
       return h('li', {}, [h('b', { text: f.k }), ' ', f.w || '', f.au ? h('audio', { controls: true, preload: 'none', src: f.au }) : null, h('small', { text: ' ' + f.t + ' · ' + (P[f.at] ? P[f.at].name : '') })]); })));
     return box;
@@ -1018,7 +1039,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       h('div', { 'class': 'fr-h' }, [h('b', { text: 'פירות שוטטות' }), h('span', { 'class': 'small quiet', text: 'רגע של אה אה! או של וואלה! נגיעה אחת קוטפת אותו. אפשר להוסיף מילה, ואפשר שלא. בדרגה הזו: ' + byId(K.LEVELS, S.level).fruit + '.' })])
     ]);
     var inp = h('input', { type: 'text', 'class': 'ans small', placeholder: 'מילה אחת, אם רוצים', 'aria-label': 'מילה לפרי', autocomplete: 'off' });
-    var addF = function (kind) { S.fruits.push({ k: kind, w: inp.value.trim(), t: new Date().toTimeString().slice(0, 5) }); inp.value = ''; renderJourney(); };
+    var addF = function (kind) { S.fruits.push({ id: tid(), k: kind, w: inp.value.trim(), t: new Date().toTimeString().slice(0, 5) }); inp.value = ''; rerender(); };
     box.appendChild(h('div', { 'class': 'fr-row' }, [
       h('button', { type: 'button', 'class': 'fruit-b', onclick: function () { addF('אה אה!'); } }, ['אה אה!']),
       h('button', { type: 'button', 'class': 'fruit-b w', onclick: function () { addF('וואלה!'); } }, ['וואלה!']), inp]));
@@ -1028,6 +1049,233 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   }
 
   window.addEventListener('beforeprint', function () { document.querySelectorAll('.j-list').forEach(function (d) { d.open = true; }); });
+
+  /* ======================================================================================================
+     The shared harvest, the participant's side and the facilitator's invitation (06.12, creator's brief and decisions).
+     The process facilitator invites the group with one link. Value, intention and the reading question travel inside
+     the link, after the # sign, which a browser never sends to a server. The participant opens it straight into a
+     personal collection space that reuses the three ways of documenting. At the end they choose, trace by trace,
+     what to bring to the harvest (nothing is chosen in advance) and send one file by hand. The site sends nothing.
+     ====================================================================================================== */
+  var HV = window.EF_HV;
+  var STOP_INV = 'מה עוצר אותך כאן? אפשר ללקט צילום, מילה, קול, סיפור, משהו ששמעת או שאלה חדשה. גם מה שנראה לא קשור עשוי להתברר כחשוב.';
+  function stopCard(p) {
+    return h('article', { 'class': 'stn' }, [h('h4', { text: p.name }), h('p', { 'class': 'inv', text: STOP_INV })]);
+  }
+  function newStop() { S.collect.stops.push('עצירה ' + (S.collect.stops.length + 1)); }
+
+  /* ---- the facilitator: invite the group ---- */
+  function loadQR() {
+    return new Promise(function (ok, no) {
+      if (window.qrcode) { ok(window.qrcode); return; }
+      var sc = document.createElement('script'); sc.src = '../journey/vendor/qrcode.js';   // a local file of this site, no outside service
+      sc.onload = function () { window.qrcode ? ok(window.qrcode) : no(new Error('qr')); }; sc.onerror = no;
+      document.head.appendChild(sc);
+    });
+  }
+  function drawQR(cv, text) {
+    return loadQR().then(function (qrcode) {
+      var q = qrcode(0, 'M'); q.addData(text); q.make();
+      var n = q.getModuleCount(), quiet = 4, px = Math.max(3, Math.floor(720 / (n + quiet * 2)));
+      cv.width = cv.height = px * (n + quiet * 2);
+      var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = '#0F2D4A';
+      for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) c.fillRect((k + quiet) * px, (r + quiet) * px, px, px);
+      return cv;
+    });
+  }
+  function pageBase(rel) { var u = new URL(rel || '', location.href); u.hash = ''; u.search = ''; return u.href; }
+  function inviteBlock() {
+    if (!HV) return null;
+    var gInt = [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · ');
+    if (!S.inv) S.inv = { id: HV.uid('i'), q: S.a.call || '', val: S.a.gvalue || '', int: gInt };
+    var box = h('section', { 'class': 'inv-g', id: 'invite', 'aria-labelledby': 'inv-h' }, [
+      h('h3', { id: 'inv-h', 'class': 'j-sec', text: 'להזמין את הקבוצה' }),
+      h('p', { 'class': 'small', text: 'כך יראו המשתתפים את נקודת המוצא של הקבוצה, בראש מרחב הליקוט שלהם. אפשר לתקן לפני ששולחים.' })]);
+    var fields = [['q', HV.TERM, 'כיצד נוכל… או קריאה', 2], ['val', 'הערך המכוון', 'הערך, במילה או במשפט', 1], ['int', 'הכוונה', 'הכוונה של התהליך', 2]];
+    var res = h('div', { 'class': 'inv-res', hidden: !S.invUrl });
+    var msg = h('p', { 'class': 'small', role: 'status' });
+    fields.forEach(function (f) {
+      var id = 'inv-' + f[0], ta = h('textarea', { id: id, 'class': 'ans small', rows: f[3], placeholder: f[2] });
+      ta.value = S.inv[f[0]] || '';
+      ta.addEventListener('input', function () { S.inv[f[0]] = ta.value; if (S.invUrl) { S.invUrl = null; res.hidden = true; } prev.textContent = (S.inv.q || '').trim(); });
+      box.appendChild(h('label', { 'class': 'inv-l', 'for': id, text: f[1] })); box.appendChild(ta);
+    });
+    var prev = h('p', { 'class': 'hv-bar-q', text: (S.inv.q || '').trim() });
+    box.appendChild(h('div', { 'class': 'inv-prev', 'aria-label': 'תצוגה של ההזמנה' }, [h('p', { 'class': 'hv-bar-k', text: 'אנחנו יוצאים לשוטט עם השאלה:' }), prev]));
+    function make() {
+      if (!(S.inv.q || '').trim()) { msg.textContent = 'כדי להזמין צריך ' + HV.TERM + '.'; return; }
+      msg.textContent = '';
+      var code = HV.encodeInvite(S.inv);
+      S.invUrl = pageBase() + '#invite=' + code;
+      S.harvUrl = pageBase('harvest/') + '#harvest=' + code;
+      fill(); res.hidden = false;
+    }
+    function fill() {
+      res.innerHTML = '';
+      if (!S.invUrl) return;
+      var link = h('input', { type: 'text', 'class': 'ans small inv-link', readonly: true, value: S.invUrl, 'aria-label': 'קישור ההזמנה', dir: 'ltr' });
+      var cmsg = h('span', { 'class': 'small', role: 'status' });
+      var cv = h('canvas', { 'class': 'inv-qr', width: 10, height: 10, role: 'img', 'aria-label': 'קוד QR של קישור ההזמנה' });
+      res.appendChild(link);
+      res.appendChild(h('div', { 'class': 'q-nav' }, [
+        h('button', { type: 'button', 'class': 'btn', onclick: function () {
+          var done = function () { cmsg.textContent = 'הקישור הועתק.'; };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(S.invUrl).then(done, function () { link.select(); cmsg.textContent = 'סמנו והעתיקו את הקישור.'; });
+          else { link.select(); cmsg.textContent = 'סמנו והעתיקו את הקישור.'; } } }, ['להעתיק']),
+        navigator.share ? h('button', { type: 'button', 'class': 'btn', onclick: function () { navigator.share({ title: 'הזמנה לשוטטות משותפת', text: 'אנחנו יוצאים לשוטט עם השאלה: ' + S.inv.q.trim(), url: S.invUrl }).catch(function () {}); } }, ['לשתף']) : null,
+        cmsg]));
+      res.appendChild(h('details', { 'class': 'inv-qrbox' }, [h('summary', { text: 'להציג קוד QR, למפגש פנים אל פנים' }), cv]));
+      drawQR(cv, S.invUrl).catch(function () { cv.replaceWith(h('p', { 'class': 'small', text: 'לא הצלחתי ליצור קוד QR בדפדפן הזה. אפשר לשתף את הקישור.' })); });
+      res.appendChild(h('p', { 'class': 'small quiet', text: 'הקישור כולל רק את שלושת הטקסטים האלה, בחלק שאחרי הסימן #. הדפדפן לא שולח את החלק הזה לשום שרת. צילומים ועקבות לא עוברים בקישור.' }));
+      res.appendChild(h('p', {}, [h('a', { 'class': 'btn primary', href: S.harvUrl }, ['לפתוח את מרחב הקציר']),
+        h('span', { 'class': 'small quiet', text: ' שם תפתחו את קובצי העקבות שהמשתתפים ישלחו.' })]));
+    }
+    box.appendChild(h('div', { 'class': 'q-nav' }, [h('button', { type: 'button', 'class': 'btn primary', onclick: make }, ['ליצור קישור הזמנה']), msg]));
+    box.appendChild(res); fill();
+    return box;
+  }
+
+  /* ---- the participant: the personal collection space ---- */
+  var SAVE_KEY = function () { return 'collect:' + S.collect.invite.id; };
+  function startCollect(inv) {
+    S.collect = { invite: inv, name: '', stops: ['תחילת הדרך'] };
+    S.mode = 'group'; S.level = 'l3'; S.view = S.view || 'flow'; S.share = {}; S.save = false; S.flowAt = 0;
+    S.journey = { mode: 'group', level: 'l3', intention: inv.q, stations: [], meetings: [], tools: [], lenses: null };
+    document.body.classList.add('collecting');
+    var hero = $('.jr-hero'); if (hero) {
+      var k = hero.querySelector('.kick'), t = hero.querySelector('h1'), l = hero.querySelector('.lead');
+      if (k) k.textContent = 'שוטטות משתתפת'; if (t) t.textContent = 'מרחב הליקוט שלי';
+      if (l) l.textContent = 'כל אחד משוטט בדרך שלו, עם השאלה של הקבוצה. מלקטים מה שעוצר אתכם, ובסוף בוחרים מה להביא לקציר המשותף.';
+    }
+    var stg = panel.closest('section'); if (stg) stg.hidden = true;
+    var hint = $('#field-hint'); if (hint) hint.hidden = true;
+    document.title = 'מרחב הליקוט | המשוטט · The Ecosystemic Flâneur';
+    out.addEventListener('input', function () { if (S.collect) scheduleSave(); });
+    renderCollect();
+    /* a collection saved earlier on this device, for this invitation, comes back */
+    HV.store.get(SAVE_KEY()).then(function (d) {
+      if (!d) return;
+      restore(d); S.save = true; S.saveMsg = 'הליקוט ששמרתם במכשיר הזה חזר.'; renderCollect();
+    }).catch(function () {});
+  }
+  function snapshot() {
+    return { savedAt: Date.now() + '-' + Math.random().toString(36).slice(2, 7), invite: S.collect.invite, name: S.collect.name, stops: S.collect.stops.slice(),
+      view: S.view, flowAt: S.flowAt,
+      fruits: S.fruits.map(function (f) { return { id: f.id, k: f.k, w: f.w || '', t: f.t, at: f.at, img: f.img || '', big: f.big || '', au: f.auData || '', x: f.x, y: f.y, s: f.s }; }),
+      gallery: (S.gallery || []).map(function (g) { return { id: g.id, img: g.img, big: g.big, w: g.w, h: g.h, cap: g.cap || '', t: g.t }; }) };
+  }
+  function restore(d) {
+    S.collect.name = d.name || ''; S.collect.stops = Array.isArray(d.stops) && d.stops.length ? d.stops : ['תחילת הדרך'];
+    S.view = d.view || S.view; S.flowAt = d.flowAt || 0;
+    S.fruits = (d.fruits || []).map(function (f) { var o = { id: f.id || tid(), k: f.k, w: f.w, t: f.t, at: f.at || 0, img: f.img, big: f.big, x: f.x, y: f.y, s: f.s };
+      if (f.au) { o.auData = f.au; o.au = f.au; } return o; });
+    S.gallery = (d.gallery || []).map(function (g) { g.id = g.id || tid(); return g; });
+  }
+  var saveT = null;
+  function scheduleSave() {
+    if (!S.collect || !S.save) return;
+    clearTimeout(saveT); saveT = setTimeout(saveNow, 500);
+  }
+  function saveNow() {
+    if (!S.collect || !S.save) return Promise.resolve();
+    var snap = snapshot();
+    return HV.store.putVerified(SAVE_KEY(), snap).then(function () {
+      S.saveMsg = 'נשמר במכשיר הזה, ' + new Date().toTimeString().slice(0, 5) + '.'; setSaveMsg();
+    }).catch(function () {
+      S.save = false; S.saveMsg = 'השמירה לא הצליחה בדפדפן הזה (אולי גלישה פרטית או מקום מלא). הליקוט נשאר בדף בלבד, ואפשר לייצא אותו בסוף.'; renderCollect();
+    });
+  }
+  function setSaveMsg() { var m = $('#save-msg'); if (m) m.textContent = S.saveMsg || ''; }
+  function saveBlock() {
+    var cb = h('input', { type: 'checkbox', id: 'save-on' }); cb.checked = !!S.save;
+    cb.addEventListener('change', function () {
+      if (cb.checked) { S.save = true; S.saveMsg = 'שומר…'; setSaveMsg(); saveNow().then(function () { rerender(); }); }
+      else { S.save = false; HV.store.del(SAVE_KEY()).then(function () { return HV.store.get(SAVE_KEY()); }).then(function (x) {
+        S.saveMsg = x ? 'לא הצלחתי למחוק. נסו "למחוק מהמכשיר".' : 'השמירה כבויה, ומה שנשמר נמחק מהמכשיר. מה שעל המסך נשאר עד שתסגרו את הדף.'; rerender(); })
+        .catch(function () { S.saveMsg = 'השמירה כבויה.'; rerender(); }); }
+    });
+    var wipeB = h('button', { type: 'button', 'class': 'linkish', onclick: function () {
+      clearTimeout(saveT); S.save = false;
+      HV.store.wipe('collect:').then(function () { S.saveMsg = 'כל הליקוטים נמחקו מהמכשיר הזה. מה שעל המסך נשאר עד שתסגרו את הדף.'; rerender(); })
+        .catch(function () { S.saveMsg = 'במכשיר הזה לא נשמר ליקוט, או שלא הצלחתי לגשת לזיכרון הדפדפן.'; rerender(); });
+    } }, ['למחוק מהמכשיר']);
+    return h('section', { 'class': 'hv-save', 'aria-labelledby': 'save-h' }, [
+      h('h3', { id: 'save-h', 'class': 'sr', text: 'שמירה במכשיר' }),
+      h('p', { 'class': 'hv-privacy', text: HV.PRIVACY }),
+      h('label', { 'class': 'hv-toggle', 'for': 'save-on' }, [cb, h('span', { text: 'לשמור במכשיר הזה' })]),
+      h('details', { 'class': 'q-more' }, [h('summary', { text: 'מה זה אומר?' }),
+        h('p', { 'class': 'small', text: 'כשהשמירה פועלת, הליקוט נשמר בזיכרון של הדפדפן הזה בלבד, ולא בשרת ולא בחשבון. אם תפתחו שוב את קישור ההזמנה באותו דפדפן, הליקוט יחזור. בגלישה פרטית, או אם ינוקו נתוני האתר בדפדפן, הוא יימחק. כיבוי השמירה מוחק את מה שנשמר.' }),
+        h('p', { 'class': 'small', text: 'בלי שמירה, הליקוט חי בדף הפתוח בלבד. בכל מקרה אפשר ליצור בסוף קובץ עקבות ולשמור אותו.' })]),
+      h('p', { 'class': 'q-nav' }, [wipeB, h('span', { id: 'save-msg', 'class': 'small', role: 'status', text: S.saveMsg || '' })])]);
+  }
+  /* every trace of this collection, in the order it was gathered: the pocket and journal, then the gallery */
+  function allTraces() {
+    var stops = S.collect.stops;
+    var a = S.fruits.map(function (f) { f.id = f.id || tid(); return { id: f.id, k: f.k, w: f.w || '', t: f.t, stop: stops[f.at] || '', thumb: f.img, img: f.big || f.img, au: f.auData || '' }; });
+    (S.gallery || []).forEach(function (g) { g.id = g.id || tid(); a.push({ id: g.id, k: 'צילום', w: g.cap || '', t: g.t, stop: '', thumb: g.img, img: g.big || g.img, au: '' }); });
+    return a;
+  }
+  function shareBlock() {
+    var list = allTraces(), chosen = list.filter(function (t) { return S.share[t.id]; });
+    var box = h('section', { 'class': 'j-end hv-share', id: 'j-end', 'aria-labelledby': 'sh-h' }, [
+      h('p', { 'class': 'j-sec end-k', text: 'סיום השוטטות' }),
+      h('h3', { id: 'sh-h', text: 'להביא לקציר' }),
+      h('p', { 'class': 'small', text: 'בוחרים מה מהליקוט שלך יגיע לקציר המשותף. שום עקבה לא מסומנת מראש. מה שלא תבחרו נשאר רק אצלך.' })]);
+    if (!list.length) { box.appendChild(h('p', { 'class': 'small quiet', text: 'עוד אין עקבות בליקוט.' })); return box; }
+    var msg = h('p', { 'class': 'small', role: 'status' });
+    box.appendChild(h('p', { 'class': 'q-nav' }, [
+      h('button', { type: 'button', 'class': 'linkish', onclick: function () { list.forEach(function (t) { S.share[t.id] = true; }); rerender(); focusShare(); } }, ['לבחור הכול']),
+      chosen.length ? h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.share = {}; rerender(); focusShare(); } }, ['לנקות את הבחירה']) : null,
+      h('span', { 'class': 'small', id: 'sh-count', text: 'נבחרו ' + chosen.length + ' מתוך ' + list.length })]));
+    box.appendChild(h('ul', { 'class': 'sh-list' }, list.map(function (t) {
+      var cb = h('input', { type: 'checkbox', id: 'sh-' + t.id, 'aria-label': 'לשתף: ' + t.k + (t.w ? ', ' + t.w : '') });
+      cb.checked = !!S.share[t.id];
+      cb.addEventListener('change', function () { if (cb.checked) S.share[t.id] = true; else delete S.share[t.id]; rerender(); var c = $('#sh-' + t.id); if (c) c.focus(); });
+      return h('li', { 'class': S.share[t.id] ? 'on' : '' }, [h('label', { 'for': 'sh-' + t.id }, [cb,
+        t.thumb ? h('img', { src: t.thumb, alt: '' }) : h('i', { 'class': 'sh-ic', 'aria-hidden': 'true', text: FICO[t.k] || '✎' }),
+        h('span', {}, [h('b', { text: t.k }), t.w ? ' ' + t.w : '', t.au ? h('small', { text: ' · הקלטה' }) : null, h('small', { text: ' ' + (t.t || '') + (t.stop ? ' · ' + t.stop : '') })])])]);
+    })));
+    var nm = h('input', { type: 'text', id: 'sh-name', 'class': 'ans small', maxlength: 60, placeholder: 'שם או כינוי, לא חובה', autocomplete: 'off' });
+    nm.value = S.collect.name || '';
+    nm.addEventListener('input', function () { S.collect.name = nm.value; });
+    box.appendChild(h('label', { 'class': 'inv-l', 'for': 'sh-name', text: 'איך תופיעו בקציר?' }));
+    box.appendChild(nm);
+    box.appendChild(h('p', { 'class': 'small quiet', text: 'בלי שם תופיעו כ"משוטט/ת" ומספר.' }));
+    var go = h('button', { type: 'button', 'class': 'btn primary', disabled: !chosen.length, onclick: function () { makeFile(chosen, msg, go); } }, ['ליצור קובץ עקבות']);
+    box.appendChild(h('div', { 'class': 'q-nav' }, [go]));
+    box.appendChild(msg);
+    box.appendChild(h('p', { 'class': 'small quiet', text: 'את הקובץ שולחים לקורא התהליך בעצמכם, בוואטסאפ, במייל או בכל דרך אחרת. האתר לא שולח אותו לשום מקום.' }));
+    return box;
+  }
+  function focusShare() { var c = $('#sh-count'); if (c) { c.setAttribute('tabindex', '-1'); c.focus(); } }
+  function makeFile(chosen, msg, btn) {
+    btn.disabled = true; msg.textContent = 'מכין את הקובץ…';
+    Promise.all(chosen.map(function (t) {
+      return HV.shrinkImage(t.img, 1400, 0.8).then(function (img) { return { id: t.id, k: t.k, w: t.w, t: t.t, stop: t.stop, img: img, au: t.au }; });
+    })).then(function (traces) {
+      var F = HV.makeTraceFile({ invite: S.collect.invite, name: S.collect.name, traces: traces });
+      var blob = new Blob([JSON.stringify(F)], { type: 'application/json' });
+      var name = HV.fileName('עקבות-' + (S.collect.name || 'משוטט')) + '.json';
+      var mb = (blob.size / 1048576).toFixed(1);
+      return HV.saveBlob(blob, name, 'עקבות לקציר').then(function (how) {
+        msg.textContent = how === 'cancelled' ? 'השליחה בוטלה. אפשר לנסות שוב.' :
+          'הקובץ מוכן: ' + F.traces.length + ' עקבות, ' + mb + ' מגה. ' + (how === 'shared' ? 'נשלח דרך חלון השיתוף שבחרתם.' : 'הוא ירד למכשיר (בתיקיית ההורדות). משם שולחים אותו לקורא התהליך.');
+      });
+    }).catch(function () { msg.textContent = 'לא הצלחתי להכין את הקובץ בדפדפן הזה.'; })
+      .then(function () { btn.disabled = false; });
+  }
+  function renderCollect() {
+    var inv = S.collect.invite;
+    out.innerHTML = ''; out.hidden = false;
+    var bar = HV.topBar(inv);
+    out.appendChild(bar);
+    out.appendChild(h('p', { 'class': 'hv-once small', text: 'השאלה נותנת כיוון, אבל לא מגבילה. גם מה שנראה לא קשור עשוי להתברר כחשוב.' }));
+    out.appendChild(saveBlock());
+    var vb = viewBlock(S.journey); if (vb) out.appendChild(vb);
+    out.appendChild(shareBlock());
+    var wb = $('.wb'); if (wb) document.documentElement.style.setProperty('--hdr', wb.offsetHeight + 'px');
+    scheduleSave();
+  }
 
   /* -------- navigation -------- */
   function next() {
@@ -1108,7 +1356,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         h('div', { 'class': 'q-nav' }, [h('a', { 'class': 'btn primary', href: '#out' }, ['למסע']),
           h('button', { type: 'button', 'class': 'linkish', onclick: function () { go('reflect'); } }, ['לתקן תשובות'])])
       ]));
-      renderJourney();
+      rerender();
     } else panel.appendChild(STEPS[step]());
     field.focus(RING[step]);
     center.querySelector('b').textContent = S.step === 'journey' ? 'המסע' : SHORT[step];
@@ -1125,6 +1373,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     }
   }
 
+  /* an invitation link opens straight into the personal collection space, without the journey's questions */
+  var INV = window.EF_HV && EF_HV.inviteFromHash(location.hash);
+  if (INV && INV.role === 'invite') { startCollect(INV.invite); return; }
   var DOOR = { '#personal': 'solo', '#participatory': 'group' }[location.hash];
   if (DOOR) { S.mode = DOOR; S.level = DOOR === 'group' ? 'l3' : 'l2'; field.set('mode', 0, DOOR); S.back = ['mode']; S.step = 'place'; }
   render();

@@ -21,7 +21,7 @@ from cssfold import fold  # noqa: E402
 from echoes import ECHOES, TIES  # noqa: E402
 
 LIVE_BUILD = '--live' in sys.argv
-PREVIEW_ONLY = ()                 # pages built noindex and unlinked until the creator approves them (/try/ approved 1.11)
+PREVIEW_ONLY = ('journey/harvest',)  # pages built noindex (/try/ approved 1.11). The harvest space is a tool reached from an invitation, not a page to find (06.12)
 SRC = os.path.join(ROOT, '_source')          # the content sources of every page (the live pages are generated)
 MARK = '<meta name="robots" content="noindex" data-source-copy>\n'
 NOINDEX = '<meta name="robots" content="noindex">'
@@ -543,7 +543,7 @@ DOORS = [('the-wanderer', 'המשוטט', 'מיהו המשוטט', ()),
 DOOR_OF = {k: k for k, *_ in DOORS}
 DOOR_OF.update({sk: k for k, _, _, subs in DOORS for sk, _ in subs})
 DOOR_OF.update({'try': 'journey', 'mechanism': 'journey', 'five-stages': 'journey', 'en/research': 'academy',
-                'research/sources': 'academy', 'en/research/sources': 'academy'})
+                'research/sources': 'academy', 'en/research/sources': 'academy', 'journey/harvest': 'journey'})
 _footer_doors = W.footer
 
 
@@ -697,6 +697,29 @@ INSTALL = ('<div class="app-install" hidden><button type="button" aria-expanded=
            'להוסיף את "לצאת לשוטט" למסך הבית</button><p class="app-how" hidden></p></div>')
 
 
+# 06.12 (creator's brief): the facilitator's harvest space. Everything happens in the browser; the page talks to no server
+# but its own (the content security policy below keeps it so), and opens the participants' trace files locally.
+HARVEST_CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+               "font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; "
+               "worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
+
+
+def p_harvest(ctx):
+    R = ctx.root
+    body = f'''<section class="hero inner short jr-hero" data-listen>
+<div class="field" data-field="harvest-w" data-density=".5" data-anchor=".2,.7"></div>
+<div class="wrap" style="min-height:0;padding-block:clamp(24px,4vw,48px) 6px;grid-template-columns:minmax(0,1fr)"><div class="hero-text"><p class="kick">שוטטות משתתפת</p><h1>הקציר המשותף</h1>
+<p class="lead">הקבוצה משוטטת שוב, הפעם בין העקבות, הסיפורים והמשמעויות שהמשתתפים הביאו. כל אחד חקר בדרך שלו, ויחד אפשר לגלות מה שאף אחד לא יכול היה לראות לבד.</p></div></div></section>
+<div class="hv-page" id="hv-app"><noscript><p>מרחב הקציר פועל בתוך הדפדפן, וצריך JavaScript.</p></noscript></div>'''
+    head = (f'<meta http-equiv="Content-Security-Policy" content="{HARVEST_CSP}">\n'
+            f'<link rel="stylesheet" href="{R}site.css">\n<link rel="stylesheet" href="{R}journey/journey.css">\n<link rel="stylesheet" href="{R}journey/harvest.css">\n')
+    js = f'<script src="{R}journey/harvest-core.js"></script>\n<script src="{R}journey/harvest/harvest.js"></script>\n'
+    return W.page(ctx, 'הקציר המשותף', 'מרחב הקציר של קבוצה משוטטת: העקבות של המשתתפים נפתחות בדפדפן בלבד.', body, extra_head=head, extra_js=js, body_cls='sub jr-page')
+
+
+W.BUILDERS['journey/harvest'] = p_harvest
+
+
 def app_shell(html, ctx, key):
     up = '' if key == '' else '../' * (key.count('/') + 1)
     tags = (f'<link rel="icon" href="{up}favicon.ico" sizes="any">\n<link rel="icon" type="image/png" sizes="32x32" href="{up}img/app/favicon-32.png">\n'
@@ -776,6 +799,13 @@ def main():
             k = f'<script src="{ctx.root}journey/knowledge.js"></script>'
             assert k in html
             html = html.replace(k, ''.join(f'<script src="{ctx.root}{f}"></script>\n' for f in CATALOG_JS[1:]) + k, 1)
+        if key == 'journey':  # the shared harvest (06.12): the invitation and the personal collection space live in the journey
+            k = f'<script src="{ctx.root}journey/app.js"></script>'
+            assert k in html
+            html = html.replace(k, f'<script src="{ctx.root}journey/harvest-core.js"></script>\n' + k, 1)
+            k = f'<link rel="stylesheet" href="{ctx.root}journey/journey.css">'
+            assert k in html
+            html = html.replace(k, k + f'\n<link rel="stylesheet" href="{ctx.root}journey/harvest.css">', 1)
         html = re.sub(r'(<script src="([^"]*)worlds\.js"></script>)', r'\1\n<script src="\2drift.js"></script>', html, count=1)  # still, twinkling stars on every page
         html = re.sub(r'((?:field|drift)\.js)(?=")', r'\1?v=still', html)  # no moving stars (creator 15.11): a fresh address so no browser keeps an old drifting copy
         html = live_head(html, key) if LIVE_BUILD else html.replace(MARK, '')
