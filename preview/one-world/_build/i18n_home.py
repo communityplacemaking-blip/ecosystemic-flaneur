@@ -3,6 +3,11 @@ Each Hebrew string of the generated home page maps to its translation. build.py 
 Hebrew home page, so a Hebrew text that changes and is not here stays in Hebrew there: add its translation here."""
 
 HOME = {
+    "מתי בפעם האחרונה הלכת לאיבוד?": ("When did you last get lost?", "Quand vous êtes-vous perdu pour la dernière fois ?"),
+    "כיצד אפשר לשחרר את המוכר לנו, ולקבל מתנה שעכשיו איננו יכולים לדמיין?": ("How can we let go of the familiar, and receive a gift we cannot yet imagine?", "Comment lâcher le familier, et recevoir un cadeau que nous ne pouvons pas encore imaginer ?"),
+    "השוטטות, כתפיסה, מזמנת לנו מתנות שמחכות לנו שם בחוץ, או בתוכנו, ועוד לא הגענו אליהן.": ("Wandering, as a way of perceiving, brings us gifts that wait for us out there, or within us, and that we have not reached yet.", "La flânerie, comme manière de percevoir, nous offre des cadeaux qui nous attendent dehors, ou en nous, et que nous n'avons pas encore atteints."),
+    "כיצד?": ("How?", "Comment ?"),
+    "הצטרפו לתנועה": ("Join the movement", "Rejoignez le mouvement"),
     # 06.12: the six places of the site, one entrance with three ways to begin
     "הגישה": ("The approach", "L'approche"),
     "מחקר ואקדמיה": ("Research & academy", "Recherche et académie"),

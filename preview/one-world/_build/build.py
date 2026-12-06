@@ -609,8 +609,13 @@ def p_home_legend(ctx):
     # under the statement, one opening paragraph: what wandering is and who the Wanderer is (creator 13.11, the short version)
     import re as _re
     opening = _re.search(r'<p class="sub">(.*?)</p>', html[i:j], _re.S).group(1).strip()
-    html = html[:i] + f'<p class="opening">{opening}</p><details id="legend" class="hero-go"><summary class="btn go">נצא לדרך</summary><nav class="terr-doors lg-doors hero-legend" aria-label="עמודי האתר">{doors(ctx)}</nav></details>' + html[j:]
-    html = html.replace('</head>', '<style>.hero .opening{max-width:54ch;margin-top:clamp(12px,2vw,20px);line-height:1.75;font-weight:300;opacity:.92}.hero-go{margin-top:clamp(18px,3vw,30px)}.hero-go>summary{list-style:none;display:inline-flex;cursor:pointer}.hero-go>summary::-webkit-details-marker{display:none}.hero-go>summary::after{content:"↓";margin-inline-start:10px;transition:transform .3s}.hero-go[open]>summary::after{transform:rotate(180deg)}.hero-legend{margin-top:clamp(16px,2.6vw,26px)}@media (min-width:760px){.hero-legend .doors{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>\n</head>', 1)
+    # 06.12 (creator): the first screen opens with questions, and ends with one invitation; the opening paragraph moves to "why"
+    qs = ('<div class="hero-qs"><p class="hq">מתי בפעם האחרונה הלכת לאיבוד?</p>'
+          '<p class="hq">כיצד אפשר לשחרר את המוכר לנו, ולקבל מתנה שעכשיו איננו יכולים לדמיין?</p>'
+          '<p class="opening">השוטטות, כתפיסה, מזמנת לנו מתנות שמחכות לנו שם בחוץ, או בתוכנו, ועוד לא הגענו אליהן.</p>'
+          f'<p class="hq hq-how">כיצד?</p><p class="hero-cta"><a class="btn go primary" href="{ctx.to("journey")}">הצטרפו לתנועה</a></p></div>')
+    html = html[:i] + qs + f'<details id="legend" class="hero-go"><summary class="btn">נצא לדרך</summary><nav class="terr-doors lg-doors hero-legend" aria-label="עמודי האתר">{doors(ctx)}</nav></details>' + html[j:]
+    html = html.replace('</head>', '<style>.hero .opening{max-width:54ch;margin-top:clamp(12px,2vw,20px);line-height:1.75;font-weight:300;opacity:.92}.hero-go{margin-top:clamp(18px,3vw,30px)}.hero-go>summary{list-style:none;display:inline-flex;cursor:pointer}.hero-go>summary::-webkit-details-marker{display:none}.hero-go>summary::after{content:"↓";margin-inline-start:10px;transition:transform .3s}.hero-go[open]>summary::after{transform:rotate(180deg)}.hero-legend{margin-top:clamp(16px,2.6vw,26px)}.hero-qs{margin-top:clamp(14px,2.4vw,24px);max-width:40ch}.hero-qs .hq{font-size:clamp(1.25rem,2.6vw,1.7rem);line-height:1.45;font-weight:300;margin:0 0 .7em}.hero-qs .hq-how{color:var(--gold-t,#E3A857);font-weight:400;margin:.4em 0 .5em}.hero-cta{margin:0}.hero-cta .btn{font-size:1.05rem}@media (min-width:760px){.hero-legend .doors{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>\n</head>', 1)
     return html.replace('<nav class="spine" aria-label="בעמוד הזה">', '<nav class="spine" aria-label="בעמוד הזה"><a href="#legend"><i></i><span>נצא לדרך</span></a>', 1)
 
 
@@ -632,12 +637,13 @@ def p_home_why(ctx):
     html = p_home_legend(ctx)
     s = W.soup('index.html')
     sec = s.select_one('#why')
+    opening_par = W.inner(s.select_one('.h-hero .by'))  # 06.12: the hero's opening paragraph now introduces the lineage
     # a stage may carry a quiet source line after its text (Featherstone for the digital flâneur, 27.11)
     items = ''.join(f'<li class="rv"><h3>{W.txt(li.select_one("h3"))}</h3><p>{W.inner(li.select_one("p"))}</p>'
                     + (f'<p class="why-src">{W.inner(li.select_one("p.quiet"))}</p>' if li.select_one("p.quiet") else '') + '</li>'
                     for li in sec.select('.lineage li'))
     more = sec.select_one('.quiet a')
-    block = W.seam('sw') + W.section('why', f'''<div class="sec-h rv"><p class="kick">{W.txt(sec.select_one(".kicker"))}</p><h2 id="why-h">{W.txt(sec.select_one("h2"))}</h2></div>
+    block = W.seam('sw') + W.section('why', f'''<div class="sec-h rv"><p class="kick">{W.txt(sec.select_one(".kicker"))}</p><h2 id="why-h">{W.txt(sec.select_one("h2"))}</h2><p class="lead">{opening_par}</p></div>
 <ol class="lineage">{items}</ol>
 <p class="why-close rv">{W.inner(sec.select_one(".why-close"))}</p>
 <p class="quiet small"><a href="{ctx.link(more["href"], "")}">{W.txt(more)}</a></p>''', cls='why', label='why-h')

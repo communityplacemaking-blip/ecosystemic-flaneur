@@ -485,7 +485,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var ins = h('textarea', { 'class': 'ans', rows: 2, id: 'j-ins', placeholder: galV ? 'מה הקולאז\' מספר? תובנה, או הפלואו של הדרך במילים' : (J.depthQ || 'מה גילית?'), 'aria-label': 'מה גילית בדרך?' });
     ins.value = S.insight || ''; ins.addEventListener('input', function () { S.insight = ins.value; });
     var shareMsg = h('p', { 'class': 'small quiet', role: 'status' });
-    var end = h('div', { 'class': 'j-end' }, [
+    var end = h('div', { 'class': 'j-end', id: 'j-end' }, [
+      h('p', { 'class': 'j-sec end-k', text: 'סיום השוטטות' }),
       h('h3', { text: 'בסוף הדרך: מה גילית?' }),
       /* celebration (06.12): recognition and gratitude, and a return to the value with an understanding that may have changed */
       h('p', { 'class': 'small cel-q', text: 'ורגע של חגיגה: על מה אני מודה מהדרך הזו?' + (!g && S.a.value ? ' ומה השתנה ביחס לערך שיצאתי איתו, "' + S.a.value + '"?' : '') + (g && S.a.gvalue ? ' ומה השתנה ביחס לערך שהכווין אותנו, "' + S.a.gvalue + '"?' : '') }),
@@ -695,7 +696,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   function loadImg(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
   function canvasLines(ctx, t, maxW) { var w = String(t).split(/\s+/), L = [], c = ''; w.forEach(function (x) { var n = (c + ' ' + x).trim(); if (ctx.measureText(n).width > maxW && c) { L.push(c); c = x; } else c = n; }); if (c) L.push(c); return L; }
   function shareFlow(msg) {
-    var svg = $('.wf-svg'); if (!svg) return;
+    var svg = $('.wf-svg'); if (!svg && S.journey) { var P0 = flowPoints(S.journey); if (P0.length) svg = flowSvg(S.journey, P0); } if (!svg) return;
     msg.textContent = 'מכין תמונה…';
     var vb = svg.viewBox.baseVal, K2 = 1.8, Wc = vb.width * K2, top = 230, bottomPad = 60;
     var cl = svg.cloneNode(true), bgs = [].slice.call(cl.querySelectorAll('.wf-img')), bgInfo = bgs.map(function (im) { return { href: im.getAttribute('href'), y: +im.getAttribute('y'), flip: !!im.getAttribute('transform') }; });
@@ -807,16 +808,22 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var P = flowPoints(J);
     if (!P.length) return null;
     var v = S.view || 'flow';
-    var sw = h('div', { 'class': 'view-sw', role: 'group', 'aria-label': 'איך לקבל את המסע' }, [
-      h('span', { 'class': 'small quiet', text: 'איך ללקט בדרך:' }),
-      h('button', { type: 'button', 'class': 'opt' + (v === 'flow' ? ' on' : ''), 'aria-pressed': v === 'flow' ? 'true' : 'false', onclick: function () { S.view = 'flow'; renderJourney(); } }, ['על האיור, עם הכיס']),
-      h('button', { type: 'button', 'class': 'opt' + (v === 'gallery' ? ' on' : ''), 'aria-pressed': v === 'gallery' ? 'true' : 'false', onclick: function () { S.view = 'gallery'; renderJourney(); } }, ['גלריית צילומים וקולאז\'']),
-      h('button', { type: 'button', 'class': 'opt' + (v === 'steps' ? ' on' : ''), 'aria-pressed': v === 'steps' ? 'true' : 'false', onclick: function () { S.view = 'steps'; renderJourney(); } }, ['צעד אחר צעד, עם יומן עקבות'])]);
-    var box = h('div', { 'class': 'view-wrap' }, [sw,
-      h('p', { 'class': 'small quiet view-note', text: 'אותו מסלול. בוחרים רק איך לתעד אותו.' }),
+    /* 06.12 (creator): the choice reads as three clear ways to document the same route, not as three methods */
+    var OPTS = [['flow', 'על האיור, עם הכיס', 'כותבים, מצלמים ומקליטים על האיור של המסלול, ובסוף משתפים הכול כתמונה אחת.'],
+      ['gallery', 'גלריית צילומים וקולאז\'', 'מצלמים לאורך הדרך. בסוף נוצר קולאז\', וממנו מנסחים תובנה.'],
+      ['steps', 'צעד אחר צעד, עם יומן עקבות', 'נקודה אחת בכל פעם, ויומן קצר לכל נקודה.']];
+    var sw = h('div', { 'class': 'view-cards', role: 'group', 'aria-labelledby': 'view-h' }, OPTS.map(function (o) {
+      return h('button', { type: 'button', 'class': 'view-c' + (v === o[0] ? ' on' : ''), 'aria-pressed': v === o[0] ? 'true' : 'false',
+        onclick: function () { S.view = o[0]; renderJourney(); var w = $('.view-wrap'); if (w) w.scrollIntoView({ block: 'start' }); } }, [h('b', { text: o[1] }), h('span', { text: o[2] })]); }));
+    var box = h('div', { 'class': 'view-wrap' }, [
+      h('h3', { id: 'view-h', 'class': 'j-sec', text: 'איך לתעד את הדרך?' }),
+      h('p', { 'class': 'small quiet view-note', text: 'אותו מסלול. בוחרים רק איך לתעד אותו.' }), sw,
       h('p', { 'class': 'small view-note', text: 'העקבות נשארות בזיכרון הדף כל עוד הוא פתוח. אם תסגרו או תטענו מחדש את הדף, הן עלולות להיעלם.' })]);
     box.appendChild(v === 'steps' ? stepsBlock(J, P) : v === 'gallery' ? galleryBlock(J, P) : flowBlock(J));
+    box.appendChild(h('p', { 'class': 'to-end' }, [h('button', { type: 'button', 'class': 'btn', onclick: toEnd }, ['סיימתי לשוטט ↓'])]));
     return box;
+  }
+  function toEnd() { var e = $('#j-end'); if (e) { e.scrollIntoView({ block: 'start', behavior: 'smooth' }); var t = $('#j-ins'); if (t) setTimeout(function () { t.focus({ preventScroll: true }); }, 400); }
   }
   /* 06.12 (creator): a second way of collecting. A photo gallery along the way; at the end a collage is made from it,
      and from the collage the wanderer words an insight or a flow. Photos stay on this device only. */
@@ -916,10 +923,11 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     jr.appendChild(h('p', { 'class': 'small quiet', text: 'נשמר בדף הזה בלבד. אותו ליקוט מופיע גם על האיור.' }));
     var nav = h('div', { 'class': 'wst-nav' }, [
       h('button', { type: 'button', 'class': 'btn', disabled: i === 0, onclick: function () { S.stepAt = i - 1; renderJourney(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['→ הנקודה הקודמת']),
-      h('button', { type: 'button', 'class': 'btn primary', disabled: i === P.length - 1, onclick: function () { S.stepAt = i + 1; renderJourney(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['הנקודה הבאה ←'])]);
+      i === P.length - 1 ? h('button', { type: 'button', 'class': 'btn primary', onclick: toEnd }, ['לסיום הדרך ↓'])
+        : h('button', { type: 'button', 'class': 'btn primary', onclick: function () { S.stepAt = i + 1; renderJourney(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['הנקודה הבאה ←'])]);
     return h('section', { 'class': 'wst', 'aria-labelledby': 'wst-h' }, [
       h('h3', { id: 'wst-h', 'class': 'j-sec', text: 'צעד אחר צעד' }),
-      h('p', { 'class': 'small', text: 'שלב אחד בכל פעם. אפשר לרשום ביומן העקבות מה עלה בכל שלב.' }),
+      h('p', { 'class': 'small', text: 'נקודה אחת בכל פעם. אפשר לרשום ביומן העקבות מה עלה בכל נקודה.' }),
       card, jr, nav]);
   }
   function flowBlock(J) {
