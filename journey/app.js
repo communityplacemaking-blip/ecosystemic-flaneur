@@ -74,6 +74,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     // 05.12: no kicker on the questions. The progress line above already names the step.
     box.appendChild(h('h2', { 'class': 'q-t', id: 'q-t', tabindex: '-1', text: o.q }));
     if (o.sub) box.appendChild(h('p', { 'class': 'q-sub', text: o.sub }));
+    if (o.note) box.appendChild(h('p', { 'class': 'q-sub q-note', text: o.note }));
     var g = guide(o.example); if (g) box.appendChild(g);
     if (o.chips) {
       var row = h('div', { 'class': 'chips', role: 'group', 'aria-label': o.q });
@@ -111,7 +112,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     }
     var nav = h('div', { 'class': 'q-nav' });
     nav.appendChild(h('button', { type: 'button', 'class': 'btn primary', onclick: next }, [S.ret ? 'חזרה לסיכום' : 'המשך']));
-    if (o.skip !== false) nav.appendChild(h('button', { type: 'button', 'class': 'linkish', onclick: function () { if (o.key) S.a[o.key] = ''; next(); } }, ['עוד לא יודעים, לדלג']));
+    if (o.skip !== false) nav.appendChild(h('button', { type: 'button', 'class': 'linkish', onclick: function () { if (o.key) S.a[o.key] = ''; next(); } }, [o.skipLabel || 'עוד לא יודעים, לדלג']));
     // 05.12: earlier choices are reached by stepping back, not by chips on every screen
     if (S.back.length && !S.ret) nav.appendChild(h('button', { type: 'button', 'class': 'linkish', onclick: back }, ['אחורה']));
     box.appendChild(nav);
@@ -234,19 +235,23 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       /* from the five-stage page (06.12): value gives direction without deciding where the wandering will lead */
       return ask({ q: 'על מה חשוב לך לשמור, גם אם השוטטות תיקח אותך למקומות לא צפויים?', kicker: 'הערך',
         sub: 'הערך נותן כיוון לשוטטות, בלי לקבוע מראש מה יתגלה. אליו חוזרים בסוף הדרך.',
+        note: 'אם עדיין לא ברור מה חשוב לך, אפשר לצאת גם בלי להגדיר זאת. לפעמים הערך מתגלה או מתבהר תוך כדי השוטטות.',
+        skipLabel: 'עוד לא ברור, אפשר להמשיך בלי להגדיר',
         key: 'value', area: true, example: 'למשל: סקרנות, כבוד למקום ולאנשים בו, הקשבה, הנאה.' });
     },
     gvalue: function () {
       /* 06.12 (creator): the participatory process also starts from a guiding value, and from it an outgoing question or call */
       return ask({ q: 'איזה ערך מכוון את התהליך?', kicker: 'הערך המכוון',
         sub: 'קודם הערך: הוא נותן כיוון לתהליך, בלי לקבוע מראש מה יתגלה. ממנו נגזרות הכוונה ושאלת היציאה.',
+        note: 'אם עדיין לא ברור מה חשוב לנו, אפשר לצאת גם בלי להגדיר זאת. לפעמים הערך מתגלה או מתבהר תוך כדי השוטטות.',
+        skipLabel: 'עוד לא ברור, אפשר להמשיך בלי להגדיר',
         key: 'gvalue', ph: 'הערך, במילה או במשפט',
         example: 'למשל: שייכות, הקשבה, אמון, אכפתיות למקום.' });
     },
     gcall: function () {
       /* 06.12 (creator): value, then intention, then an outgoing question or call */
       return ask({ q: 'עם איזו שאלה או קריאה יוצאים לשוטט יחד?', kicker: 'שאלת יציאה או קריאה',
-        sub: 'מתוך הערך והכוונה מנסחים שאלה פתוחה או קריאה, שאיתה הקבוצה יוצאת לשוטט.',
+        sub: 'מתוך מה שכבר ידוע לכם — הערך או הכוונה — מנסחים שאלה פתוחה או קריאה, שאיתה הקבוצה יוצאת לשוטט.',
         key: 'call', ph: 'כיצד נוכל… או קריאה',
         example: 'למשל: כיצד נוכל להרגיש בבית ברחוב שלנו? או: בואו נגלה מי עוד גר כאן.' });
     },
@@ -490,6 +495,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       h('h3', { text: 'בסוף הדרך: מה גילית?' }),
       /* celebration (06.12): recognition and gratitude, and a return to the value with an understanding that may have changed */
       h('p', { 'class': 'small cel-q', text: 'ורגע של חגיגה: על מה אני מודה מהדרך הזו?' + (!g && S.a.value ? ' ומה השתנה ביחס לערך שיצאתי איתו, "' + S.a.value + '"?' : '') + (g && S.a.gvalue ? ' ומה השתנה ביחס לערך שהכווין אותנו, "' + S.a.gvalue + '"?' : '') }),
+      /* 06.12 (creator): value may also emerge on the way; asked only when none was written, never assumed */
+      (!g && !S.a.value) ? h('p', { 'class': 'small cel-q', text: 'האם במהלך השוטטות התבהר משהו שחשוב לך?' }) : null,
+      (g && !S.a.gvalue) ? h('p', { 'class': 'small cel-q', text: 'האם במהלך השוטטות התבהר משהו שחשוב לנו?' }) : null,
       ins,
       h('button', { type: 'button', 'class': 'btn primary', onclick: function () { if (galV) shareCollage(shareMsg); else shareFlow(shareMsg); } }, [galV ? 'לשתף את הקולאז\' כתמונה' : 'לשתף את הפלואו כתמונה']), shareMsg
     ]);

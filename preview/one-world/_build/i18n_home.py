@@ -234,7 +234,7 @@ HOME = {
     "משהה את הצורך לשלוט ולמצוא תשובה מיד.": ("Suspends the need to control and to find an answer at once.", "Suspend le besoin de contrôler et de trouver une réponse tout de suite."),
     "פותחת מפגש עם העולם.": ("Opens an encounter with the world.", "Ouvre une rencontre avec le monde."),
     "לעצמי, לאחר, למרחב, ולמה שביניהם.": ("To myself, to the other, to the space, and to what lies between them.", "À soi, à l'autre, à l'espace, et à ce qui est entre eux."),
-    "מזהה קשר או אפשרות.": ("Recognises a connection or a possibility.", "Reconnaît un lien ou une possibilité."),
+    "מבחינה בקשרים ובאפשרויות.": ("Discerns connections and possibilities.", "Discerne des liens et des possibilités."),
     "נותנת ביטוי למה שהתגלה.": ("Gives expression to what was revealed.", "Donne forme à ce qui s'est révélé."),
     "רפלקציה שנשענת על הכרת תודה.": ("A reflection that rests on gratitude.", "Une réflexion qui s'appuie sur la gratitude."),
     "משמאל: EGO, האדם בראש פירמידה של בעלי חיים וצמחים. מימין: ECO, האדם אחד מתוך מעגל של יצורים הקשורים בקווים.": ("Left: EGO, the human at the top of a pyramid of animals and plants. Right: ECO, the human as one of a circle of beings connected by lines.", "À gauche : EGO, l'humain au sommet d'une pyramide d'animaux et de plantes. À droite : ECO, l'humain comme l'un des êtres d'un cercle reliés par des lignes."),
