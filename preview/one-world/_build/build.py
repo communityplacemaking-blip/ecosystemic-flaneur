@@ -536,8 +536,8 @@ def p_home(ctx):
 # its two distinct collections, and research with the academy. The five stages are no longer a way in.
 DOORS = [('the-wanderer', 'המשוטט', 'מיהו המשוטט', ()),
          ('method', 'הגישה', 'המבט האקוסיסטמי ושבע התנועות', (('flaneur', 'בקצרה'), ('echoes', 'הדים'))),
-         ('journey', 'לצאת לשוטט', 'טעימה ראשונה, שוטטות אישית או משתתפת', ()),
          ('field', 'שדה המילים', 'לשוטט בין רעיונות, לפני היציאה, במהלכה או אחריה', ()),
+         ('journey', 'לצאת לשוטט', 'טעימה ראשונה, שוטטות אישית או משתתפת', ()),
          ('library', 'הספרייה', 'שני אוספים נפרדים של כלים', (('library/toolbox', 'ארגז הכלים של המשוטט'), ('library/participatory', 'כלים השתתפותיים'))),
          ('academy', 'מחקר ואקדמיה', 'רקע, מקורות ועבודה משותפת', (('research', 'בית המחקר'),))]
 DOOR_OF = {k: k for k, *_ in DOORS}
@@ -612,10 +612,11 @@ def p_home_legend(ctx):
     # 06.12 (creator): the first screen opens with questions, and ends with one invitation; the opening paragraph moves to "why"
     qs = ('<div class="hero-qs"><p class="hq">מתי בפעם האחרונה הלכת לאיבוד?</p>'
           '<p class="hq">כיצד אפשר לשחרר את המוכר לנו, ולקבל מתנה שעכשיו איננו יכולים לדמיין?</p>'
-          '<p class="opening">השוטטות, כתפיסה, מזמנת לנו מתנות שמחכות לנו שם בחוץ, או בתוכנו, ועוד לא הגענו אליהן.</p>'
-          f'<p class="hq hq-how">כיצד?</p><p class="hero-cta"><a class="btn go primary" href="{ctx.to("journey")}">הצטרפו לתנועה</a></p></div>')
+          '<p class="opening">השוטטות מזמינה אותנו לגלות מתנות שמחכות לנו בעולם שסביבנו ובתוכנו — מתנות שעדיין איננו יודעים לדמיין.</p>'
+          '<p class="hq-step">תנועה גדולה מתחילה בצעד קטן ואמיץ.</p><p class="hq-verbs">להרפות. לצאת. להקשיב. להתחבר.</p>'
+          f'<p class="hero-cta"><a class="btn go primary" href="{ctx.to("journey")}">הצטרפו לתנועה</a></p></div>')
     html = html[:i] + qs + f'<details id="legend" class="hero-go"><summary class="btn">נצא לדרך</summary><nav class="terr-doors lg-doors hero-legend" aria-label="עמודי האתר">{doors(ctx)}</nav></details>' + html[j:]
-    html = html.replace('</head>', '<style>.hero .opening{max-width:54ch;margin-top:clamp(12px,2vw,20px);line-height:1.75;font-weight:300;opacity:.92}.hero-go{margin-top:clamp(18px,3vw,30px)}.hero-go>summary{list-style:none;display:inline-flex;cursor:pointer}.hero-go>summary::-webkit-details-marker{display:none}.hero-go>summary::after{content:"↓";margin-inline-start:10px;transition:transform .3s}.hero-go[open]>summary::after{transform:rotate(180deg)}.hero-legend{margin-top:clamp(16px,2.6vw,26px)}.hero-qs{margin-top:clamp(14px,2.4vw,24px);max-width:40ch}.hero-qs .hq{font-size:clamp(1.25rem,2.6vw,1.7rem);line-height:1.45;font-weight:300;margin:0 0 .7em}.hero-qs .hq-how{color:var(--gold-t,#E3A857);font-weight:400;margin:.4em 0 .5em}.hero-cta{margin:0}.hero-cta .btn{font-size:1.05rem}@media (min-width:760px){.hero-legend .doors{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>\n</head>', 1)
+    html = html.replace('</head>', '<style>.hero .opening{max-width:54ch;margin-top:clamp(12px,2vw,20px);line-height:1.75;font-weight:300;opacity:.92}.hero-go{margin-top:clamp(18px,3vw,30px)}.hero-go>summary{list-style:none;display:inline-flex;cursor:pointer}.hero-go>summary::-webkit-details-marker{display:none}.hero-go>summary::after{content:"↓";margin-inline-start:10px;transition:transform .3s}.hero-go[open]>summary::after{transform:rotate(180deg)}.hero-legend{margin-top:clamp(16px,2.6vw,26px)}.hero-qs{margin-top:clamp(14px,2.4vw,24px);max-width:40ch}.hero-qs .hq{font-size:clamp(1.25rem,2.6vw,1.7rem);line-height:1.45;font-weight:300;margin:0 0 .7em}.hero-qs .hq-step{margin:.9em 0 .2em;font-weight:400;font-size:clamp(1.05rem,2vw,1.2rem)}.hero-qs .hq-verbs{color:var(--gold-t,#E3A857);font-weight:400;font-size:clamp(1.1rem,2.2vw,1.35rem);letter-spacing:.02em;margin:0 0 1em}.hero-cta{margin:0}.hero-cta .btn{font-size:1.05rem}@media (min-width:760px){.hero-legend .doors{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>\n</head>', 1)
     return html.replace('<nav class="spine" aria-label="בעמוד הזה">', '<nav class="spine" aria-label="בעמוד הזה"><a href="#legend"><i></i><span>נצא לדרך</span></a>', 1)
 
 

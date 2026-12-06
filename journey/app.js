@@ -826,67 +826,130 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   function toEnd() { var e = $('#j-end'); if (e) { e.scrollIntoView({ block: 'start', behavior: 'smooth' }); var t = $('#j-ins'); if (t) setTimeout(function () { t.focus({ preventScroll: true }); }, 400); }
   }
   /* 06.12 (creator): a second way of collecting. A photo gallery along the way; at the end a collage is made from it,
-     and from the collage the wanderer words an insight or a flow. Photos stay on this device only. */
+     and from the collage the wanderer words an insight or a flow. Everything is processed here, in the browser:
+     no photo leaves the device. The collage reads as a wandering journal: one main photo, the others in varied sizes,
+     optional words, calm paper, and a faint line of traces that joins them in the order they were met. */
+  var GAL_MAX = 2400, GAL_THUMB = 360;
   function galleryBlock(J, P) {
     S.gallery = S.gallery || [];
     var file = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: function (e) {
-      [].slice.call(e.target.files || []).forEach(function (fl) {
+      var files = [].slice.call(e.target.files || []), left = files.length;
+      files.forEach(function (fl) {
         var img = new Image(), url = URL.createObjectURL(fl);
-        img.onload = function () { var k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); S.gallery.push({ img: c.toDataURL('image/jpeg', .78), t: new Date().toTimeString().slice(0, 5) }); renderJourney(); };
+        img.onload = function () {
+          var mk = function (px, q) { var k = Math.min(1, px / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); };
+          S.gallery.push({ img: mk(GAL_THUMB, .8), big: mk(GAL_MAX, .9), w: img.width, h: img.height, cap: '', t: new Date().toTimeString().slice(0, 5) });
+          URL.revokeObjectURL(url); if (--left === 0) renderJourney(); };
+        img.onerror = function () { URL.revokeObjectURL(url); if (--left === 0) renderJourney(); };
         img.src = url; }); } });
     var box = h('section', { 'class': 'gal', 'aria-labelledby': 'gal-h' }, [
       h('h3', { id: 'gal-h', 'class': 'j-sec', text: 'גלריית השוטטות' }),
       h('p', { 'class': 'small', text: 'מצלמים לאורך הדרך. בסוף נוצר מהצילומים קולאז\', ומתוכו מנסחים תובנה או פלואו.' }),
       h('p', { 'class': 'small quiet gal-route' }, [h('b', { text: 'הדרך: ' }), P.map(function (p) { return p.name; }).join(' · ')]),
       file, h('button', { type: 'button', 'class': 'btn gal-add', onclick: function () { file.click(); } }, ['להוסיף צילום'])]);
-    if (S.gallery.length) box.appendChild(h('ul', { 'class': 'gal-grid' }, S.gallery.map(function (g, i) {
-      return h('li', {}, [h('img', { src: g.img, alt: 'צילום ' + (i + 1) + ' מהדרך' }),
-        h('button', { type: 'button', 'class': 'gal-x', 'aria-label': 'להסיר את צילום ' + (i + 1), onclick: function () { S.gallery.splice(i, 1); renderJourney(); } }, ['×'])]); })));
-    if (S.gallery.length > 1) {
-      var cv = h('canvas', { 'class': 'gal-cv', width: 1200, height: 900, role: 'img', 'aria-label': 'קולאז\' מצילומי הדרך' });
-      box.appendChild(h('div', { 'class': 'gal-col' }, [h('p', { 'class': 'small quiet', text: 'הקולאז\' מהדרך. אפשר לערבב עד שזה מרגיש נכון.' }), cv,
-        h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.cSeed = (S.cSeed || 1) + 1; drawCollage(cv); } }, ['לערבב'])]));
+    var cv = null;
+    var redraw = function () { if (cv) drawCollage(cv); };
+    var move = function (i, d) { var j = i + d; if (j < 0 || j >= S.gallery.length) return; var x = S.gallery[i]; S.gallery[i] = S.gallery[j]; S.gallery[j] = x; renderJourney(); };
+    if (S.gallery.length) {
+      box.appendChild(h('p', { 'class': 'small quiet', text: 'הצילום הראשון הוא המרכזי בקולאז\'. אפשר לבחור צילום אחר עם ★, לשנות סדר, ולהוסיף מילה לכל צילום.' }));
+      box.appendChild(h('ol', { 'class': 'gal-grid' }, S.gallery.map(function (g, i) {
+        var cap = h('input', { type: 'text', 'class': 'gal-cap', maxlength: 40, placeholder: 'מילה, אם רוצים', 'aria-label': 'מילה לצילום ' + (i + 1), autocomplete: 'off' });
+        cap.value = g.cap || ''; cap.addEventListener('input', function () { g.cap = cap.value; clearTimeout(S.capT); S.capT = setTimeout(redraw, 300); });
+        return h('li', { 'class': i === 0 ? 'main' : '' }, [
+          h('img', { src: g.img, alt: 'צילום ' + (i + 1) + ' מהדרך' + (i === 0 ? ', הצילום המרכזי' : '') }),
+          h('div', { 'class': 'gal-tools' }, [
+            h('button', { type: 'button', 'aria-label': 'לבחור כצילום המרכזי', 'aria-pressed': i === 0 ? 'true' : 'false', onclick: function () { if (!i) return; S.gallery.unshift(S.gallery.splice(i, 1)[0]); renderJourney(); } }, ['★']),
+            h('button', { type: 'button', 'aria-label': 'להקדים', disabled: i === 0, onclick: function () { move(i, -1); } }, ['→']),
+            h('button', { type: 'button', 'aria-label': 'לאחר', disabled: i === S.gallery.length - 1, onclick: function () { move(i, 1); } }, ['←']),
+            h('button', { type: 'button', 'aria-label': 'להסיר את צילום ' + (i + 1), onclick: function () { S.gallery.splice(i, 1); renderJourney(); } }, ['×'])]),
+          cap]); })));
+      cv = h('canvas', { 'class': 'gal-cv', width: 1200, height: 900, role: 'img', 'aria-label': 'קולאז\' מצילומי הדרך' });
+      var hiMsg = h('span', { 'class': 'small quiet', role: 'status' });
+      box.appendChild(h('div', { 'class': 'gal-col' }, [h('p', { 'class': 'small quiet', text: 'הקולאז\' מהדרך.' }), cv,
+        h('p', { 'class': 'gal-acts' }, [
+          h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.cSeed = (S.cSeed || 1) + 1; redraw(); } }, ['קומפוזיציה אחרת']),
+          h('button', { type: 'button', 'class': 'linkish', onclick: function () { downloadCollage(hiMsg); } }, ['להוריד את הקולאז\' באיכות גבוהה']), hiMsg])]));
       drawCollage(cv);
     }
     return box;
   }
-  function drawCollage(cv) {
-    var seed = S.cSeed || 1, rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  /* layout in units of a 4:3 page. The first photo is the main one; the rest find their places beside it, in varied sizes. */
+  function collageLayout(n, seed) {
+    var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
     for (var z = 0; z < 5; z++) rnd();
-    var list = S.gallery.slice().sort(function () { return rnd() - .5; });
-    var ctx = cv.getContext('2d'), W = cv.width, H = cv.height, n = list.length, cols = Math.max(1, Math.round(Math.sqrt(n * W / H))), rows = Math.ceil(n / cols);
-    ctx.fillStyle = '#0F2D4A'; ctx.fillRect(0, 0, W, H);
-    return Promise.all(list.map(function (g) { return loadImg(g.img); })).then(function (imgs) {
-      var cw = W / cols, ch = H / rows;
+    var W = 4, H = 3, m = .16, g = .1, R = [];
+    if (n === 1) return { rnd: rnd, rects: [[m * 3, m, W - m * 6, H - m * 2]] };
+    var flip = rnd() < .5, mw = n === 2 ? (W - 2 * m - g) * .58 : (W - 2 * m - g) * .54;
+    var mx = flip ? m : W - m - mw;  /* RTL first: the main photo usually sits on the right */
+    R.push([mx, m, mw, H - 2 * m]);
+    var sx = flip ? m + mw + g : m, sw = W - 2 * m - g - mw, k = n - 1, y = m, hh = H - 2 * m;
+    if (k === 1) { R.push([sx, m + hh * .18, sw, hh * .64]); return { rnd: rnd, rects: R }; }
+    /* one larger secondary photo on top, the others in a row or two below it */
+    var big = k >= 3 ? hh * .46 : (hh - g) / 2;
+    R.push([sx, y, sw, big]); y += big + g; k--;
+    var rows = k <= 3 ? 1 : 2, per = Math.ceil(k / rows), rh = (H - m - y - g * (rows - 1)) / rows;
+    for (var r = 0; r < rows; r++) {
+      var cnt = Math.min(per, k - r * per), cw = (sw - g * (cnt - 1)) / cnt;
+      for (var c = 0; c < cnt; c++) R.push([sx + c * (cw + g), y + r * (rh + g), cw, rh]);
+    }
+    return { rnd: rnd, rects: R };
+  }
+  function drawCollage(cv) {
+    var list = S.gallery || [], n = Math.min(list.length, 13), W = cv.width, H = cv.height, u = W / 4, ctx = cv.getContext('2d');
+    ctx.fillStyle = '#F3EEE4'; ctx.fillRect(0, 0, W, H);
+    if (!n) return Promise.resolve(cv);
+    var L = collageLayout(n, S.cSeed || 1), rects = L.rects, rnd = L.rnd;
+    return Promise.all(list.slice(0, n).map(function (g) { return loadImg(g.big || g.img); })).then(function (imgs) {
+      /* a faint line of traces joins the photos in the order they were met */
+      ctx.save(); ctx.strokeStyle = 'rgba(180,140,60,.45)'; ctx.lineWidth = u * .008; ctx.setLineDash([u * .02, u * .03]); ctx.beginPath();
+      rects.forEach(function (r, i) { var x = (r[0] + r[2] / 2) * u, y = (r[1] + r[3] / 2) * u; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.stroke(); ctx.restore();
       imgs.forEach(function (im, i) {
-        var r0 = Math.floor(i / cols), inRow = r0 === rows - 1 ? n - r0 * cols : cols, cwr = W / inRow, cx = (i % cols + .5) * cwr + (rnd() - .5) * cwr * .2, cy = (Math.floor(i / cols) + .5) * ch + (rnd() - .5) * ch * .25,
-          s2 = Math.max(cwr / im.width, ch / im.height) * (1.08 + rnd() * .25), w = im.width * s2, hh = im.height * s2;
-        ctx.save(); ctx.translate(cx, cy); ctx.rotate((rnd() - .5) * .22);
-        ctx.fillStyle = '#F7F2E8'; ctx.fillRect(-w / 2 - 8, -hh / 2 - 8, w + 16, hh + 16); ctx.drawImage(im, -w / 2, -hh / 2, w, hh); ctx.restore();
+        var r = rects[i], cap = (list[i].cap || '').trim(), capH = cap ? u * (i ? .1 : .13) : 0, pad = u * (i ? .022 : .03);
+        var bw = r[2] * u, bh = r[3] * u, iw = bw - pad * 2, ih = bh - pad * 2 - capH;
+        var s2 = Math.max(iw / im.width, ih / im.height), sw2 = iw / s2, sh2 = ih / s2, sx = (im.width - sw2) / 2, sy = (im.height - sh2) / 2;
+        ctx.save(); ctx.translate((r[0] + r[2] / 2) * u, (r[1] + r[3] / 2) * u); ctx.rotate((rnd() - .5) * (i ? .05 : .02));
+        ctx.shadowColor = 'rgba(15,45,74,.18)'; ctx.shadowBlur = u * .03; ctx.shadowOffsetY = u * .008;
+        ctx.fillStyle = '#FFFDF8'; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.shadowColor = 'transparent';
+        ctx.drawImage(im, sx, sy, sw2, sh2, -bw / 2 + pad, -bh / 2 + pad, iw, ih);
+        if (cap) { ctx.fillStyle = '#1f3a5f'; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = '400 ' + Math.round(u * (i ? .05 : .065)) + 'px Heebo, sans-serif'; ctx.fillText(cap, 0, bh / 2 - pad / 2 - capH / 2, iw); }
+        ctx.restore();
       });
       return cv;
     });
   }
+  function canvasOut(cv, name, title, msg) {
+    cv.toBlob(function (blob) {
+      var file = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: title }).then(function () { msg.textContent = ''; }).catch(function () { msg.textContent = ''; });
+      else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = 'התמונה ירדה למכשיר. משם אפשר לשלוח או להדפיס אותה.'; }
+    }, 'image/png');
+  }
+  /* the collage alone, 3600 × 2700 pixels: enough for sharing and for a print of about 30 × 23 cm at 300 dpi */
+  function downloadCollage(msg) {
+    if (!S.gallery || !S.gallery.length) return;
+    msg.textContent = 'מכין תמונה באיכות גבוהה…';
+    var col = document.createElement('canvas'); col.width = 3600; col.height = 2700;
+    drawCollage(col).then(function () { canvasOut(col, 'collage-shotetut.png', 'הקולאז\' של השוטטות שלי', msg); })
+      .catch(function () { msg.textContent = 'לא הצלחתי להכין תמונה כאן. אפשר לצלם את המסך.'; });
+  }
   function shareCollage(msg) {
-    var src = $('.gal-cv'); if (!src) { msg.textContent = 'צריך לפחות שני צילומים כדי ליצור קולאז\'.'; return; }
+    if (!S.gallery || !S.gallery.length) { msg.textContent = 'צריך לפחות צילום אחד כדי ליצור קולאז\'.'; return; }
     msg.textContent = 'מכין תמונה…';
-    var col = document.createElement('canvas'); col.width = 1200; col.height = 900;
+    var Wc = 2400, k = 2, col = document.createElement('canvas'); col.width = Wc; col.height = Wc * 3 / 4;
     drawCollage(col).then(function () {
-      var Wc = 1200, cv = document.createElement('canvas'), tmp = cv.getContext('2d'), insight = (S.insight || '').trim(),
+      var cv = document.createElement('canvas'), tmp = cv.getContext('2d'), insight = (S.insight || '').trim(),
         q = (S.mode === 'group' && S.a.call) ? S.a.call.trim() : howQ(S.journey.intention || S.a.curiosity || S.a.purpose || '');
-      tmp.font = '700 44px Heebo, sans-serif'; var qL = q ? canvasLines(tmp, q, Wc - 120) : [];
-      tmp.font = '500 40px Heebo, sans-serif'; var iL = insight ? canvasLines(tmp, insight, Wc - 120) : [];
-      var top = 90 + qL.length * 56 + 30; cv.width = Wc; cv.height = top + 900 + (insight ? 110 + iL.length * 52 + 60 : 100);
+      tmp.font = '700 ' + 44 * k + 'px Heebo, sans-serif'; var qL = q ? canvasLines(tmp, q, Wc - 120 * k) : [];
+      tmp.font = '500 ' + 40 * k + 'px Heebo, sans-serif'; var iL = insight ? canvasLines(tmp, insight, Wc - 120 * k) : [];
+      var top = (90 + qL.length * 56 + 30) * k; cv.width = Wc; cv.height = top + col.height + (insight ? (110 + iL.length * 52 + 60) * k : 100 * k);
       var ctx = cv.getContext('2d'); ctx.fillStyle = '#0F2D4A'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(col, 0, top);
-      ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = '#E3A857'; ctx.font = '500 30px Heebo, sans-serif'; ctx.fillText('הקולאז\' של השוטטות שלי', Wc - 60, 60);
-      ctx.fillStyle = '#F7F2E8'; ctx.font = '700 44px Heebo, sans-serif'; qL.forEach(function (l, i) { ctx.fillText(l, Wc - 60, 120 + i * 56); });
-      if (insight) { var y0 = top + 900 + 70; ctx.fillStyle = '#E3A857'; ctx.font = '500 30px Heebo, sans-serif'; ctx.fillText('מה גיליתי', Wc - 60, y0); ctx.fillStyle = '#F7F2E8'; ctx.font = '500 40px Heebo, sans-serif'; iL.forEach(function (l, i) { ctx.fillText(l, Wc - 60, y0 + 56 + i * 52); }); }
-      ctx.textAlign = 'left'; ctx.direction = 'ltr'; ctx.fillStyle = '#8fa3b8'; ctx.font = '400 26px Heebo, sans-serif'; ctx.fillText('ecosystemicflaneur.com', 60, cv.height - 28);
-      cv.toBlob(function (blob) {
-        var file = new File([blob], 'collage-shotetut.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: 'הקולאז\' של השוטטות שלי' }).then(function () { msg.textContent = ''; }).catch(function () { msg.textContent = ''; });
-        else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'collage-shotetut.png'; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = 'התמונה ירדה למכשיר. משם אפשר לשלוח אותה.'; }
-      }, 'image/png');
+      ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = '#E3A857'; ctx.font = '500 ' + 30 * k + 'px Heebo, sans-serif'; ctx.fillText('הקולאז\' של השוטטות שלי', Wc - 60 * k, 60 * k);
+      ctx.fillStyle = '#F7F2E8'; ctx.font = '700 ' + 44 * k + 'px Heebo, sans-serif'; qL.forEach(function (l, i) { ctx.fillText(l, Wc - 60 * k, (120 + i * 56) * k); });
+      if (insight) { var y0 = top + col.height + 70 * k; ctx.fillStyle = '#E3A857'; ctx.font = '500 ' + 30 * k + 'px Heebo, sans-serif'; ctx.fillText('מה גיליתי', Wc - 60 * k, y0); ctx.fillStyle = '#F7F2E8'; ctx.font = '500 ' + 40 * k + 'px Heebo, sans-serif'; iL.forEach(function (l, i) { ctx.fillText(l, Wc - 60 * k, y0 + (56 + i * 52) * k); }); }
+      ctx.textAlign = 'left'; ctx.direction = 'ltr'; ctx.fillStyle = '#8fa3b8'; ctx.font = '400 ' + 26 * k + 'px Heebo, sans-serif'; ctx.fillText('ecosystemicflaneur.com', 60 * k, cv.height - 28 * k);
+      canvasOut(cv, 'collage-shotetut.png', 'הקולאז\' של השוטטות שלי', msg);
     }).catch(function () { msg.textContent = 'לא הצלחתי להכין תמונה כאן. אפשר לצלם את המסך.'; });
   }
   var JOURNAL = ['תצפית', 'פרשנות שלי', 'מילה ששמעתי'];

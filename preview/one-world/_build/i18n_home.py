@@ -5,7 +5,9 @@ Hebrew home page, so a Hebrew text that changes and is not here stays in Hebrew 
 HOME = {
     "מתי בפעם האחרונה הלכת לאיבוד?": ("When did you last get lost?", "Quand vous êtes-vous perdu pour la dernière fois ?"),
     "כיצד אפשר לשחרר את המוכר לנו, ולקבל מתנה שעכשיו איננו יכולים לדמיין?": ("How can we let go of the familiar, and receive a gift we cannot yet imagine?", "Comment lâcher le familier, et recevoir un cadeau que nous ne pouvons pas encore imaginer ?"),
-    "השוטטות, כתפיסה, מזמנת לנו מתנות שמחכות לנו שם בחוץ, או בתוכנו, ועוד לא הגענו אליהן.": ("Wandering, as a way of perceiving, brings us gifts that wait for us out there, or within us, and that we have not reached yet.", "La flânerie, comme manière de percevoir, nous offre des cadeaux qui nous attendent dehors, ou en nous, et que nous n'avons pas encore atteints."),
+    "השוטטות מזמינה אותנו לגלות מתנות שמחכות לנו בעולם שסביבנו ובתוכנו — מתנות שעדיין איננו יודעים לדמיין.": ("Wandering invites us to discover gifts that wait for us in the world around us and within us — gifts we do not yet know how to imagine.", "La flânerie nous invite à découvrir des cadeaux qui nous attendent dans le monde autour de nous et en nous — des cadeaux que nous ne savons pas encore imaginer."),
+    "תנועה גדולה מתחילה בצעד קטן ואמיץ.": ("A great movement begins with one small, brave step.", "Un grand mouvement commence par un petit pas courageux."),
+    "להרפות. לצאת. להקשיב. להתחבר.": ("Let go. Go out. Listen. Connect.", "Lâcher prise. Sortir. Écouter. Se relier."),
     "כיצד?": ("How?", "Comment ?"),
     "הצטרפו לתנועה": ("Join the movement", "Rejoignez le mouvement"),
     # 06.12: the six places of the site, one entrance with three ways to begin

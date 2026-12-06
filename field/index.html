@@ -356,7 +356,7 @@ body.sug-on #gate p[data-i="gate"]{display:none}
 <aside id="drawer" class="drawer" dir="rtl" hidden></aside>
 <div id="gate" dir="rtl">
   <button class="x" type="button" aria-label="הסתרה" data-ia="hide">×</button>
-  <p data-i="gate">הכול מתחיל ביכולת לשהות באי־ידיעה. מכאן נפתחים שני שבילים.</p>
+  <p data-i="gate">הכול מתחיל ביכולת לשהות באי־ידיעה. מכאן אפשר להמשיך לחקור, או לצאת לפגוש את העולם.</p>
   <div id="sug" hidden aria-live="polite"></div>
   <div class="two">
     <a href="../journey/#personal"><span data-i="p1">שוטטות אישית</span><small data-i="p1s">דיאלוג עם הסביבה</small></a>
@@ -558,7 +558,7 @@ function refresh(){
 const T={
  he:{whatT:'מה זה?',zin:'התקרבות',zout:'התרחקות',zfit:'כל השדה',zhome:'חזרה אל המשוטט',ctl:'תנועה בשדה',brand:'שדה המילים',brand2:'המשוטט האקוסיסטמי',areas:'חמישה אזורים',over:'כל השדה',overB:'חזרה לקרבה',journeys:'מסלולים מוצעים',path:'המילים שביקרתי',pathS:'ביקרתי',look:'יום',lookN:'לילה',
   hint:'אין כאן סדר אחד. גררו כדי לשוטט, התקרבו או התרחקו, וגעו במילה שמושכת אתכם.',skip:'ישר ליציאה לשוטטות',
-  gate:'הכול מתחיל ביכולת לשהות באי־ידיעה. מכאן נפתחים שני שבילים.',p1:'שוטטות אישית',p1s:'דיאלוג עם הסביבה',p2:'שוטטות משתתפת',p2s:'דיאלוג עם אנשים',out:'לצאת לשוטט ←',outP:'לצאת לשוטט: שוטטות אישית ←',outG:'לצאת לשוטט: שוטטות משתתפת ←',out2:'לצאת לשוטט: המנגנון האדפטיבי ←',
+  gate:'הכול מתחיל ביכולת לשהות באי־ידיעה. מכאן אפשר להמשיך לחקור, או לצאת לפגוש את העולם.',p1:'שוטטות אישית',p1s:'דיאלוג עם הסביבה',p2:'שוטטות משתתפת',p2s:'דיאלוג עם אנשים',out:'לצאת לשוטט ←',outP:'לצאת לשוטט: שוטטות אישית ←',outG:'לצאת לשוטט: שוטטות משתתפת ←',out2:'לצאת לשוטט ←',
   deep:'להעמיק',side:'לצד',go:'לצאת לשוטט',close:'סגירה',hide:'הסתרה',back:'חזרה לשדה',src:'המקור באתר ↗',page:'בעמוד באתר ↗',more:'עוד קשרים, לשוטט הלאה',
   doc:'כתוב באתר',auth:'בניסוח שלנו',ext:'ממקור חיצוני',read:'קריאה מוצעת',nav:'בעמוד באתר',surp:'הפתעה',silent:'מילה שקטה. אין כאן הסבר, רק דרכים להמשיך.',heonly:'',
   areasT:'חמש כניסות לשדה',areasP:'אלה נקודות כניסה ולא קטגוריות. כל מילה גרה באזור אחד, וחלק מהמילים נדלקות גם באזור שכן.',areaOff:'לכל השדה',
@@ -567,7 +567,7 @@ const T={
   aboutT:'על השדה',lang:'שפה',areaClr:'ביטול האזור'},
  en:{whatT:'What is this?',zin:'Zoom in',zout:'Zoom out',zfit:'Whole field',zhome:'Back to the wanderer',ctl:'Moving through the field',brand:'The Word Field',brand2:'The Ecosystemic Flâneur',areas:'Five areas',over:'Whole field',overB:'Back to close view',journeys:'Suggested routes',path:'Words I visited',pathS:'Visited',look:'Day',lookN:'Night',
   hint:'There is no single order here. Drag to wander, move closer or further, and touch a word that draws you.',skip:'Straight to going out wandering',
-  gate:'It all begins with the ability to dwell in not-knowing. From here, two paths open.',p1:'Personal wandering',p1s:'a dialogue with the surroundings',p2:'Participatory wandering',p2s:'a dialogue with people',out:'Go out wandering →',outP:'Go out wandering: personal wandering →',outG:'Go out wandering: participatory wandering →',out2:'Go out wandering: the adaptive journey →',
+  gate:'It all begins with the ability to dwell in not-knowing. From here, you can keep exploring, or go out to meet the world.',p1:'Personal wandering',p1s:'a dialogue with the surroundings',p2:'Participatory wandering',p2s:'a dialogue with people',out:'Go out wandering →',outP:'Go out wandering: personal wandering →',outG:'Go out wandering: participatory wandering →',out2:'Go out wandering →',
   deep:'Go deeper',side:'Alongside',go:'Go out',close:'Close',hide:'Hide',back:'Back to the field',src:'Source on the site ↗',page:'On the site ↗',more:'More connections, to wander on',
   doc:'Written on the site',auth:'In our own words',ext:'From an external source',read:'Suggested reading',nav:'On the site',surp:'Surprise',silent:'A silent word. No explanation here, only ways to go on.',heonly:'This entry is in Hebrew.',
   areasT:'Five ways into the field',areasP:'These are entry points, not categories. Each word lives in one area, and some words also light up in a neighbouring one.',areaOff:'Whole field',
@@ -576,7 +576,7 @@ const T={
   aboutT:'About the field',lang:'Language',areaClr:'Clear area'},
  fr:{whatT:'De quoi s’agit-il ?',zin:'Zoomer',zout:'Dézoomer',zfit:'Tout le champ',zhome:'Retour au flâneur',ctl:'Se déplacer dans le champ',brand:'Le Champ des mots',brand2:'Le Flâneur écosystémique',areas:'Cinq zones',over:'Tout le champ',overB:'Revenir de près',journeys:'Parcours proposés',path:'Mots visités',pathS:'Visités',look:'Jour',lookN:'Nuit',
   hint:'Il n’y a pas d’ordre unique ici. Faites glisser pour flâner, approchez-vous ou éloignez-vous, et touchez un mot qui vous attire.',skip:'Directement à la sortie en flânerie',
-  gate:'Tout commence par la capacité de demeurer dans le non-savoir. De là s’ouvrent deux chemins.',p1:'Flânerie personnelle',p1s:'un dialogue avec l’environnement',p2:'Flânerie participative',p2s:'un dialogue avec les gens',out:'Partir flâner →',outP:'Partir flâner : flânerie personnelle →',outG:'Partir flâner : flânerie participative →',out2:'Partir flâner : le parcours adaptatif →',
+  gate:'Tout commence par la capacité de demeurer dans le non-savoir. D’ici, on peut continuer à explorer, ou sortir à la rencontre du monde.',p1:'Flânerie personnelle',p1s:'un dialogue avec l’environnement',p2:'Flânerie participative',p2s:'un dialogue avec les gens',out:'Partir flâner →',outP:'Partir flâner : flânerie personnelle →',outG:'Partir flâner : flânerie participative →',out2:'Partir flâner →',
   deep:'Approfondir',side:'À côté',go:'Sortir',close:'Fermer',hide:'Masquer',back:'Retour au champ',src:'Source sur le site ↗',page:'Sur le site ↗',more:'D’autres liens, pour flâner plus loin',
   doc:'Écrit sur le site',auth:'Dans nos propres mots',ext:'D’une source externe',read:'Lecture proposée',nav:'Sur le site',surp:'Surprise',silent:'Un mot silencieux. Pas d’explication ici, seulement des chemins pour continuer.',heonly:'Cette entrée est en hébreu.',
   areasT:'Cinq entrées dans le champ',areasP:'Ce sont des points d’entrée, pas des catégories. Chaque mot habite une zone, et certains s’allument aussi dans une zone voisine.',areaOff:'Tout le champ',
@@ -882,9 +882,9 @@ var Z={
  discernment:{q:'כיצד אבחין במה שחשוב בתוך העודף?',i:'לא צריך לראות הכול. מספיק לראות באמת דבר אחד.',p:['three-in-chaos','שלושה דברים בתוך הבלאגן'],t:['four-listening','ארבע רמות של הקשבה']},
  emergence:{q:'כיצד אשא הלאה את מה שצמח כאן?',i:'משהו התחיל לצמוח, ועוד אין לו שם.',p:['what-appeared','מה הופיע שלא תכננתי?'],t:['pro-action','פרו־אקשן קפה']},
  living:{q:'כיצד המקום הזה מדבר אליי?',i:'המקום הוא מערכת חיה, לא תפאורה.',p:['city-listening','הקשבת העיר'],t:['world-cafe','קפה עולם']}};
-var T={he:{lbl:'מה מזה מהדהד בך?',fit:'יכולים להתאים לכם:',out:'לצאת לשוטט ←',outP:'לצאת לשוטט: שוטטות אישית ←',outG:'לצאת לשוטט: שוטטות משתתפת ←',out2:'לצאת לשוטט: המנגנון האדפטיבי ←'},
- en:{lbl:'What of this resonates with you?',fit:'These may suit you:',out:'Go out wandering →',outP:'Go out wandering: personal wandering →',outG:'Go out wandering: participatory wandering →',out2:'Go out wandering: the adaptive journey →'},
- fr:{lbl:'Qu’est-ce qui résonne en vous ?',fit:'Cela pourrait vous convenir :',out:'Partir flâner →',outP:'Partir flâner : flânerie personnelle →',outG:'Partir flâner : flânerie participative →',out2:'Partir flâner : le parcours adaptatif →'}};
+var T={he:{lbl:'מה מזה מהדהד בך?',fit:'יכולים להתאים לכם:',out:'לצאת לשוטט ←',outP:'לצאת לשוטט: שוטטות אישית ←',outG:'לצאת לשוטט: שוטטות משתתפת ←',out2:'לצאת לשוטט ←'},
+ en:{lbl:'What of this resonates with you?',fit:'These may suit you:',out:'Go out wandering →',outP:'Go out wandering: personal wandering →',outG:'Go out wandering: participatory wandering →',out2:'Go out wandering →'},
+ fr:{lbl:'Qu’est-ce qui résonne en vous ?',fit:'Cela pourrait vous convenir :',out:'Partir flâner →',outP:'Partir flâner : flânerie personnelle →',outG:'Partir flâner : flânerie participative →',out2:'Partir flâner →'}};
 var O=[],S={};  /* opened words; selections: zone -> {q:bool,i:bool} */
 function tx(k){return (T[LANG]||T.he)[k]}
 var a=document.querySelector('#gate a.go');if(!a||!window.sugSeen)return;

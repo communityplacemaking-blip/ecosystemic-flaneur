@@ -335,3 +335,13 @@
 .view-c:focus-visible{outline:2px solid var(--mustard,#E3A857);outline-offset:2px}
 .to-end{margin:18px 0 6px;text-align:center}
 .j-end .end-k{margin:0;color:var(--mustard,#E3A857)}
+/* 06.12 collage as a wandering journal: order, main photo and a word per photo */
+.gal-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.gal-grid li{display:grid;gap:6px;align-content:start}
+.gal-grid li.main img{outline:2px solid var(--mustard,#E3A857);outline-offset:2px}
+.gal-tools{display:flex;gap:4px;justify-content:space-between}
+.gal-tools button{flex:1;min-height:32px;border-radius:8px;border:1px solid var(--line-2,rgba(255,255,255,.2));background:none;color:inherit;font-size:15px;cursor:pointer;padding:0}
+.gal-tools button[aria-pressed="true"]{color:var(--mustard,#E3A857);border-color:var(--mustard,#E3A857)}
+.gal-tools button:disabled{opacity:.35;cursor:default}
+.gal-cap{width:100%;font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line-2,rgba(255,255,255,.2));background:transparent;color:inherit}
+.gal-acts{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
