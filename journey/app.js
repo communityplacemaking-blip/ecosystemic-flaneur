@@ -30,7 +30,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   var S = {
     step: 'mode', back: [], ret: null, path: null, level: null, mode: null, intro: 0,
     a: { place: '', placeType: '', magic: '', challenge: '', curiosity: '', value: '', minutes: 45, boundaries: '',
-      people: '', groupSize: '', forces: '', purposes: [], purpose: '', done: '', meetings: 2, meetingMinutes: 90 },
+      gvalue: '', call: '', people: '', groupSize: '', forces: '', purposes: [], purpose: '', done: '', meetings: 2, meetingMinutes: 90 },
     themes: null, journey: null, fruits: [], swaps: {}, flowAt: null
   };
 
@@ -44,7 +44,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   /* 06.12 (creator's brief): one entrance, three ways to begin. The value question of the five-stage page lives here now,
      after the "how" question and before time and boundaries. */
   var SOLO = ['place', 'magic', 'challenge', 'curiosity', 'value', 'conditions'];
-  var GROUP = ['place', 'magic', 'challenge', 'people', 'forces', 'purpose', 'done', 'gconditions'];
+  var GROUP = ['place', 'magic', 'challenge', 'people', 'forces', 'purpose', 'done', 'gvalue', 'gconditions'];
   function flow() {
     // 06.12: the entrance is one screen with three ways to begin. No readiness-path screen and no level screen:
     // the level is set quietly by the form (personal l2, participatory l3) and stays one tap away on the summary.
@@ -55,10 +55,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     return f;
   }
   var RING = { path: 0, intro: 0, level: 0, mode: 0, place: 1, magic: 1, challenge: 1, people: 1, forces: 1,
-    curiosity: 2, value: 2, purpose: 2, done: 2, conditions: 3, gconditions: 3, reflect: 3 };
+    curiosity: 2, value: 2, purpose: 2, done: 2, gvalue: 2, conditions: 3, gconditions: 3, reflect: 3 };
   var SHORT = { path: 'מאיפה מתחילים', intro: 'להכיר את המשוטט', level: 'דרגת השוטטות', mode: 'שלוש דרכים להתחיל',
     place: 'המקום', magic: 'הקסם', challenge: 'האתגר', curiosity: 'מה מושך', value: 'הערך', conditions: 'התנאים',
-    people: 'האנשים', forces: 'הכוחות והקשרים', purpose: 'המטרה', done: 'מה כבר נעשה', gconditions: 'התנאים', reflect: 'מה הבנתי' };
+    people: 'האנשים', forces: 'הכוחות והקשרים', purpose: 'הכוונה', done: 'מה כבר נעשה', gvalue: 'הערך המכוון', gconditions: 'התנאים', reflect: 'מה הבנתי' };
 
   function guide(text) {
     // guidance adapts to the level: always for l1, on touch for l2, never in the way for l3–l4
@@ -202,7 +202,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       ]);
       var ECO = { solo: 'האקוסיסטם העירוני', group: 'האקוסיסטם הקהילתי' };
       var NEXT = { solo: 'בוחרים מקום, מנסחים שאלה וערך, ויוצאים לשוטט.',
-        group: 'מכינים את המקום, האנשים והמטרה, ומקבלים תהליך של מפגש אחד או כמה.' };
+        group: 'מכינים את המקום, האנשים והכוונה, ומקבלים תהליך של מפגש אחד או כמה.' };
       var WHO = { solo: 'דיאלוג עם המקום ועם רשת החיים שבו', group: 'דיאלוג עם אנשים, קבוצות וקהילות' };
       var list = h('div', { 'class': 'modes2 modes3' });
       list.appendChild(h('a', { 'class': 'mode-b m-try', href: '../try/' }, [
@@ -235,6 +235,13 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       return ask({ q: 'על מה חשוב לך לשמור, גם אם השוטטות תיקח אותך למקומות לא צפויים?', kicker: 'הערך',
         sub: 'הערך נותן כיוון לשוטטות, בלי לקבוע מראש מה יתגלה. אליו חוזרים בסוף הדרך.',
         key: 'value', area: true, example: 'למשל: סקרנות, כבוד למקום ולאנשים בו, הקשבה, הנאה.' });
+    },
+    gvalue: function () {
+      /* 06.12 (creator): the participatory process also starts from a guiding value, and from it an outgoing question or call */
+      return ask({ q: 'איזה ערך מכוון את התהליך?', kicker: 'הערך המכוון',
+        sub: 'קודם מנסחים את הערך, ומתוכו שאלת יציאה או קריאה שאיתה יוצאים לשוטט יחד.',
+        key: 'gvalue', ph: 'הערך, במילה או במשפט', key2: 'call', ph2: 'שאלת יציאה ("כיצד נוכל…") או קריאה',
+        example: 'למשל: ערך: שייכות. שאלת יציאה: כיצד נוכל להרגיש בבית ברחוב שלנו? או קריאה: בואו נגלה מי עוד גר כאן.' });
     },
     place: function () {
       var g = S.mode === 'group';
@@ -275,8 +282,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         example: 'ארגונים, יוזמות, אנשי מפתח, קשרים בין קבוצות.' });
     },
     purpose: function () {
-      return ask({ q: 'מה המטרה של התהליך?', kicker: 'הכנה עם המנחה · המטרה', key: 'purpose', area: true,
-        sub: 'אפשר לסמן גם מטרות מרכזיות. לפיהן ייבחרו בהמשך כלים ממאגר הכלים המשתתפים.',
+      return ask({ q: 'עם איזו כוונה נכנסים לתהליך?', kicker: 'הכנה עם המנחה · הכוונה', key: 'purpose', area: true,
+        sub: 'נכנסים עם כוונה, והמטרה מתגבשת רק אחרי התהליך. אפשר לסמן גם כיוונים מרכזיים, ולפיהם ייבחרו כלים ממאגר הכלים המשתתפים.',
         chips: K.PURPOSES.map(function (p, i) { return { v: i, t: p }; }), chipKey: 'purposes', multi: true });
     },
     done: function () {
@@ -313,8 +320,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     ];
     if (S.mode === 'group') {
       rows.push(['האנשים', S.a.people, 'people'], ['הכוחות והקשרים', S.a.forces, 'forces'],
-        ['המטרה', [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · '), 'purpose'],
+        ['הכוונה', [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · '), 'purpose'],
         ['מה כבר נעשה', S.a.done, 'done'],
+        ['הערך המכוון', [S.a.gvalue, S.a.call].filter(Boolean).join(' · '), 'gvalue'],
         ['תנאים', S.a.meetings + ' מפגשים, ' + S.a.meetingMinutes + ' דקות כל אחד' + (S.a.boundaries ? ' · גבול: ' + S.a.boundaries : ''), 'gconditions']);
     } else {
       rows.push(['הכוונה', howQ(S.a.curiosity), 'curiosity'], ['הערך', S.a.value, 'value'],
@@ -404,6 +412,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       J.magic ? h('div', { 'class': 'mc-i magic' }, [h('dt', { text: 'הקסם' }), h('dd', { text: J.magic })]) : null,
       J.challenge ? h('div', { 'class': 'mc-i challenge' }, [h('dt', { text: 'האתגר' }), h('dd', { text: J.challenge })]) : null]));
     if (!g && S.a.value) story.appendChild(h('p', { 'class': 'bound value' }, [h('b', { text: 'הערך שיוצאים איתו: ' }), S.a.value]));
+    if (g && S.a.call) story.appendChild(h('div', { 'class': 'intent' }, [
+      h('span', { 'class': 'intent-k', text: 'שאלת היציאה או הקריאה' }), h('p', { 'class': 'intent-q', text: S.a.call })]));
+    if (g && S.a.gvalue) story.appendChild(h('p', { 'class': 'bound value' }, [h('b', { text: 'הערך המכוון: ' }), S.a.gvalue]));
     if (J.boundaries) story.appendChild(h('p', { 'class': 'bound' }, [h('b', { text: 'גבול שחשוב לשמור: ' }), J.boundaries]));
     out.appendChild(story);
 
@@ -425,7 +436,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       out.appendChild(h('div', { 'class': 'prep' }, [
         h('b', { text: 'הכנה עם המנחה' }),
         h('p', { 'class': 'small', text: 'הנושאים: ' + K.PREP.join(', ') + '. מה שכתבתם מופיע כאן במילים שלכם, ונשאר בדף הזה בלבד.' }),
-        h('dl', {}, [['האנשים', S.a.people], ['הכוחות והקשרים', S.a.forces], ['המטרה', S.a.purpose], ['מה כבר נעשה', S.a.done]]
+        h('dl', {}, [['האנשים', S.a.people], ['הכוחות והקשרים', S.a.forces], ['הכוונה', S.a.purpose], ['מה כבר נעשה', S.a.done]]
           .filter(function (x) { return x[1]; }).map(function (x) { return h('div', {}, [h('dt', { text: x[0] }), h('dd', {}, [h('q', { text: x[1] })])]); }))
       ]));
       if (J.frame) out.appendChild(h('div', { 'class': 'prep frame' }, [
@@ -442,9 +453,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         var tf = m.tool.found, t0 = tf[0];
         mt.appendChild(h('article', { 'class': 'stn tool' }, [
           h('div', { 'class': 'stn-h' }, [h('span', { 'class': 'stn-role', text: m.closing ? 'סיום רפלקטיבי וחגיגי' : 'כלי השתתפותי' }),
-            t0 && t0.time ? h('span', { 'class': 'stn-min', text: t0.time }) : (!m.closing && pur.length ? h('span', { 'class': 'stn-min', text: 'לפי המטרה: ' + pur.join(', ') }) : null)]),
+            t0 && t0.time ? h('span', { 'class': 'stn-min', text: t0.time }) : (!m.closing && pur.length ? h('span', { 'class': 'stn-min', text: 'לפי הכוונה: ' + pur.join(', ') }) : null)]),
           h('h4', { text: t0 ? t0.name : 'כלי למפגש' }),
-          h('p', { 'class': 'inv', text: t0 ? t0.essence : (m.tool.avail != null && m.tool.avail < 15 ? 'הרעיונות של המפגש ממלאים את רוב הזמן שלו, ולא נשאר מקום לכלי נוסף.' : 'לא מצאתי כלי שמתאים גם למטרה או למילים שכתבתם וגם לזמן שנשאר במפגש. אפשר לבחור כלי מהקטלוג, או להשתמש בכלי שאתם מכירים.') }),
+          h('p', { 'class': 'inv', text: t0 ? t0.essence : (m.tool.avail != null && m.tool.avail < 15 ? 'הרעיונות של המפגש ממלאים את רוב הזמן שלו, ולא נשאר מקום לכלי נוסף.' : 'לא מצאתי כלי שמתאים גם לכוונה או למילים שכתבתם וגם לזמן שנשאר במפגש. אפשר לבחור כלי מהקטלוג, או להשתמש בכלי שאתם מכירים.') }),
           t0 && t0.discover ? h('p', { 'class': 'note' }, [h('b', { text: 'מה הוא יכול לעזור לגלות: ' }), t0.discover]) : null,
           h('p', { 'class': 'tool-go' }, [
             t0 ? h('a', { 'class': 'more', href: '../' + t0.href, target: '_blank', rel: 'noopener', text: 'לפתוח את הכלי המלא' }) : null,
@@ -466,7 +477,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var end = h('div', { 'class': 'j-end' }, [
       h('h3', { text: 'בסוף הדרך: מה גילית?' }),
       /* celebration (06.12): recognition and gratitude, and a return to the value with an understanding that may have changed */
-      h('p', { 'class': 'small cel-q', text: 'ורגע של חגיגה: על מה אני מודה מהדרך הזו?' + (!g && S.a.value ? ' ומה השתנה ביחס לערך שיצאתי איתו, "' + S.a.value + '"?' : '') }),
+      h('p', { 'class': 'small cel-q', text: 'ורגע של חגיגה: על מה אני מודה מהדרך הזו?' + (!g && S.a.value ? ' ומה השתנה ביחס לערך שיצאתי איתו, "' + S.a.value + '"?' : '') + (g && S.a.gvalue ? ' ומה השתנה ביחס לערך שהכווין אותנו, "' + S.a.gvalue + '"?' : '') }),
       ins,
       h('button', { type: 'button', 'class': 'btn primary', onclick: function () { shareFlow(shareMsg); } }, ['לשתף את הפלואו כתמונה']), shareMsg
     ]);
@@ -683,7 +694,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var st = document.createElementNS(NS, 'style'); st.textContent = '.wf-n{font:700 22px sans-serif;fill:#fdfbf6}.wf-role{font:500 17px sans-serif;fill:#6a6352}.wf-name{font:700 23px sans-serif;fill:#1f3a5f}.wf-ic{font:700 20px sans-serif;fill:#fff}.wf-fw{font:500 15px sans-serif;fill:#1f3a5f;paint-order:stroke;stroke:#fdfbf6;stroke-width:4px}.wf-mo{font:700 19px sans-serif}';
     cl.insertBefore(st, cl.firstChild);
     var xml = new XMLSerializer().serializeToString(cl), url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
-    var ctx, cv = document.createElement('canvas'), q = howQ(S.journey.intention || S.a.curiosity || S.a.purpose || ''), insight = (S.insight || '').trim();
+    var ctx, cv = document.createElement('canvas'), q = (S.mode === 'group' && S.a.call) ? S.a.call.trim() : howQ(S.journey.intention || S.a.curiosity || S.a.purpose || ''), insight = (S.insight || '').trim();
     cv.width = Wc; var tmp = cv.getContext('2d'); tmp.font = '700 44px Heebo, sans-serif';
     var qL = q ? canvasLines(tmp, q, Wc - 120) : [], iL = []; tmp.font = '500 40px Heebo, sans-serif'; if (insight) iL = canvasLines(tmp, insight, Wc - 120);
     top = 90 + qL.length * 56 + 30; var bottom = insight ? 110 + iL.length * 52 + bottomPad : bottomPad + 40;
@@ -876,7 +887,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     place: function () { return S.a.place; }, magic: function () { return S.a.magic; }, challenge: function () { return S.a.challenge; },
     curiosity: function () { return S.a.curiosity; }, value: function () { return S.a.value; }, conditions: function () { return S.a.minutes + S.a.boundaries; },
     people: function () { return S.a.people + S.a.groupSize; }, forces: function () { return S.a.forces; },
-    purpose: function () { return S.a.purpose + S.a.purposes.join(); }, done: function () { return S.a.done; },
+    purpose: function () { return S.a.purpose + S.a.purposes.join(); }, done: function () { return S.a.done; }, gvalue: function () { return S.a.gvalue + S.a.call; },
     gconditions: function () { return S.a.meetings + '·' + S.a.meetingMinutes + S.a.boundaries; }
   };
   function go(step) {

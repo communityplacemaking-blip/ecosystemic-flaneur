@@ -127,12 +127,12 @@ def txt(el):
 
 
 # ---------------------------------------------------------------- shared chrome
-NAV = [('the-wanderer', 'המשוטט'), ('flaneur', 'השיטה'), ('journey', 'המנגנון'), ('try', '10 דקות'), ('library', 'הספרייה'), ('academy', 'אקדמי ומקצועי')]
+NAV = [('the-wanderer', 'המשוטט'), ('flaneur', 'הגישה'), ('journey', 'המנגנון'), ('try', '10 דקות'), ('library', 'הספרייה'), ('academy', 'אקדמי ומקצועי')]
 TERR = [  # key, title, line, x%, y%
     ('', 'המסע', 'מאיפה הכול צמח', 50, 48),
     ('the-wanderer', 'המשוטט', 'הדמות, והאורות שלה', 20, 24),
-    ('flaneur', 'השיטה בקצרה', 'שבע התנועות, בעמוד אחד', 64, 16),
-    ('method', 'השיטה לעומק', 'עם המקורות', 88, 36),
+    ('flaneur', 'הגישה בקצרה', 'שבע התנועות, בעמוד אחד', 64, 16),
+    ('method', 'הגישה לעומק', 'עם המקורות', 88, 36),
     ('journey', 'המנגנון', 'לצאת לשוטט', 74, 74),
     ('mechanism', 'מסע בחמישה שלבים', 'יציאה אישית, צעד אחר צעד', 93, 88),
     ('academy', 'אקדמי ומקצועי', 'לעבוד יחד', 30, 80),
@@ -373,7 +373,7 @@ def p_home(ctx):
         cards += f'<a class="card rv" href="{ctx.link(a["href"], "")}"><span class="k">{txt(a.select_one("em"))}</span><h3>{txt(a.select_one("b"))}</h3><p>{txt(a.select_one("span"))}</p></a>'
     body += seam('s4') + section('deeper', f'''<div class="sec-h rv"><p class="kick">{txt(d.select_one(".kicker"))}</p><h2 id="deeper-h">{txt(d.select_one("h2"))}</h2><p class="lead">{inner(d.select_one(".h-lead"))}</p></div>
 <div class="cards">{cards}</div><p class="quiet" style="margin-top:22px">{txt(d.select_one(".voices"))}</p>''', cls='deep', label='deeper-h')
-    sp = [('journey', 'מסע בין עולמות'), ('method', 'מהמסע לשיטה'), ('work', 'לאן השיטה מובילה'), ('deeper', 'לעומק')]
+    sp = [('journey', 'מסע בין עולמות'), ('method', 'מהמסע לגישה'), ('work', 'לאן הגישה מובילה'), ('deeper', 'לעומק')]
     return page(ctx, 'המשוטט', txt(h.select_one('.lead')), body, sp, pre=threshold(ctx))
 
 
@@ -472,7 +472,7 @@ def p_flaneur(ctx):
             h2n['id'] = sid + '-h'
             h2n.insert_before(BeautifulSoup(f'<p class="kick">{txt(sec.select_one(".num"))}</p>', 'html.parser'))
         body += seam(sid) + section(sid, inner(t), cls='deep' if sid == 'place' else '', label=sid + '-h')
-    return page(ctx, 'השיטה בקצרה', 'מיהו המשוטט האקוסיסטמי, היסודות, שבע התנועות וחמש התובנות.', body, sp)
+    return page(ctx, 'הגישה בקצרה', 'מיהו המשוטט האקוסיסטמי, היסודות, שבע התנועות וחמש התובנות.', body, sp)
 
 
 def p_method(ctx):
@@ -502,7 +502,7 @@ def p_method(ctx):
     if end:
         t = translate(end, ctx, 'method/')
         body += section('end', inner(t), cls='deep')
-    return page(ctx, 'השיטה לעומק', 'המשוטט האקוסיסטמי לעומק: המבט האקוסיסטמי, המקורות, חמש התובנות ושבע התנועות.', body, sp[:9])
+    return page(ctx, 'הגישה לעומק', 'המשוטט האקוסיסטמי לעומק: המבט האקוסיסטמי, המקורות, חמש התובנות ושבע התנועות.', body, sp[:9])
 
 
 def p_academy(ctx):
