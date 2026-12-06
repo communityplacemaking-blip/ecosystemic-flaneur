@@ -127,13 +127,13 @@ def txt(el):
 
 
 # ---------------------------------------------------------------- shared chrome
-NAV = [('the-wanderer', 'המשוטט'), ('flaneur', 'הגישה'), ('journey', 'המנגנון'), ('try', '10 דקות'), ('library', 'הספרייה'), ('academy', 'אקדמי ומקצועי')]
+NAV = [('the-wanderer', 'המשוטט'), ('flaneur', 'הגישה'), ('journey', 'לצאת לשוטט'), ('try', '10 דקות'), ('library', 'הספרייה'), ('academy', 'אקדמי ומקצועי')]
 TERR = [  # key, title, line, x%, y%
     ('', 'המסע', 'מאיפה הכול צמח', 50, 48),
     ('the-wanderer', 'המשוטט', 'הדמות, והאורות שלה', 20, 24),
     ('flaneur', 'הגישה בקצרה', 'שבע התנועות, בעמוד אחד', 64, 16),
     ('method', 'הגישה לעומק', 'עם המקורות', 88, 36),
-    ('journey', 'המנגנון', 'לצאת לשוטט', 74, 74),
+    ('journey', 'לצאת לשוטט', 'שלוש דרכים להתחיל', 74, 74),
     ('mechanism', 'מסע בחמישה שלבים', 'יציאה אישית, צעד אחר צעד', 93, 88),
     ('academy', 'אקדמי ומקצועי', 'לעבוד יחד', 30, 80),
     ('library', 'הספרייה', 'רעיונות ותבניות מסע', 9, 54),
@@ -572,7 +572,7 @@ def p_library(ctx):
     ct = [p for p in c.select('p') if len(txt(p)) > 60][:2]
     moves = ' · '.join(txt(x) for x in c.select('.arc7 li, .mv7 li, ol li')[:7])
     body += seam('journeys') + section('journeys', f'''<div class="sec-h rv"><p class="kick">ג</p><h2 id="journeys-h">{txt(c.select_one("h2"))}</h2>{''.join(f'<p class="lead">{txt(p)}</p>' for p in ct[:1])}</div>
-<div class="cards"><a class="card rv" href="{ctx.to('journey')}"><span class="k">המנגנון</span><h3>שוטטות אישית ושוטטות משתתפת</h3><p>{txt(ct[1]) if len(ct) > 1 else ''}</p></a><a class="card rv" href="{ctx.to('mechanism')}"><span class="k">מסע אישי</span><h3>יציאה אחת בחמישה שלבים</h3><p>כניסה · תנועה · הבחנה · עקבה · חזרה</p></a></div>''', cls='deep', label='journeys-h')
+<div class="cards"><a class="card rv" href="{ctx.to('journey')}"><span class="k">לצאת לשוטט</span><h3>שוטטות אישית ושוטטות משתתפת</h3><p>{txt(ct[1]) if len(ct) > 1 else ''}</p></a><a class="card rv" href="{ctx.to('mechanism')}"><span class="k">מסע אישי</span><h3>יציאה אחת בחמישה שלבים</h3><p>כניסה · תנועה · הבחנה · עקבה · חזרה</p></a></div>''', cls='deep', label='journeys-h')
     extra = f'<script src="{ctx.root}library/ideas-snapshot.js"></script>\n'
     return page(ctx, 'הספרייה', 'ספריית הידע של המשוטט: רעיונות לשוטטות, כלים משתתפים ותבניות מסע.', body,
                 [('ideas', 'רעיונות'), ('tools', 'כלים'), ('journeys', 'תבניות מסע')], extra_js=extra)
@@ -582,7 +582,7 @@ def p_journey(ctx):
     """The adaptive mechanism, unchanged code, in the new world with the living circle."""
     s = soup('journey/index.html')
     top = s.select_one('.jr-top')
-    text = f'''<p class="kick">המנגנון האדפטיבי</p><h1>{txt(top.select_one("h1"))}</h1><p class="lead">{txt(top.select_one(".lead"))}</p>'''
+    text = f'''<p class="kick">כניסה אחת לשוטטות</p><h1>{txt(top.select_one("h1"))}</h1><p class="lead">{txt(top.select_one(".lead"))}</p>'''
     # a quiet invitation to the Word Field, the threshold before going out (architecture decision 12.11)
     text += f'<p class="quiet small"><a href="{ctx.to("field")}">לפני היציאה אפשר לשוטט בשדה המילים</a></p>'
     stage = copy.copy(s.select_one('section.stage'))
@@ -609,7 +609,7 @@ def p_journey(ctx):
 <script src="{ctx.assets}circle.js"></script>
 <script src="{R}journey/app.js"></script>
 '''
-    html = (head(ctx, 'המנגנון', 'המנגנון האדפטיבי של המשוטט האקוסיסטמי.') + head_extra + '</head>\n'
+    html = (head(ctx, 'לצאת לשוטט', 'כניסה אחת לשוטטות: טעימה ראשונה, שוטטות אישית או שוטטות משתתפת.') + head_extra + '</head>\n'
             + '<body class="sub jr-page pg-journey">\n' + header(ctx) + f'\n<main id="main">\n{body}\n</main>\n' + footer(ctx) + '\n' + scripts(ctx, js))
     return html
 

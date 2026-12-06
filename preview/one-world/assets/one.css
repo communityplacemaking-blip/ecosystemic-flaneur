@@ -252,3 +252,11 @@ html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; co
 #moves .ill:has(svg.compass7){margin:28px auto 0;max-width:420px;text-align:center}
 #moves svg.compass7{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;color:var(--ink);font-family:Heebo,sans-serif}
 #moves .ill:has(svg.compass7) figcaption{margin-top:8px;line-height:1.6}
+/* 06.12: on narrow phones, or with a larger system text size, the map button "נצא לדרך" must stay whole.
+   The buttons never shrink; the name of the site gives way first. */
+@media (max-width: 480px) {
+  .wb-in { gap: 6px; min-width: 0; }
+  .terr-btn, .sky, .langs, .wb-in > button { flex-shrink: 0; }
+  .brand { min-width: 0; flex: 0 1 auto; overflow: hidden; white-space: nowrap; }
+  .langs a, .langs b { padding: 5px 3px; }
+}

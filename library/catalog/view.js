@@ -37,7 +37,7 @@
   var kinds = col === 'toolbox'
     ? [{ id: 'all', name: 'הכול' }, { id: 'tools', name: 'כלים ומסגרות' }, { id: 'practice', name: 'תרגולים קצרים' }]
     : [{ id: 'all', name: 'הכול' }, { id: 'method', name: 'מתודולוגיות' }, { id: 'tool', name: 'כלים' }];
-  var cats = [{ id: 'all', name: col === 'participatory' ? 'כל המטרות' : 'כל התחומים' }].concat(present('categories', C.CATEGORIES[col] || []));
+  var cats = [{ id: 'all', name: col === 'participatory' ? 'כל הכיוונים' : 'כל התחומים' }].concat(present('categories', C.CATEGORIES[col] || []));
   var users = [{ id: 'all', name: 'לבד ובקבוצה' }].concat(present('users', [{ id: 'solo', name: 'לבד' }, { id: 'group', name: 'בקבוצה' }]));
   function sync() {
     [['.cv-kinds', 'kind'], ['.cv-cats', 'cat'], ['.cv-users', 'users'], ['.cv-scales', 'scale']].forEach(function (p) {
@@ -118,7 +118,7 @@
       var chips = el('p', 'cv-chips');
       (r.categories || []).forEach(function (c) { chips.appendChild(el('span', 'cv-chip', C.categoryName(r.collection, c))); });
       (r.intents || []).forEach(function (c) { chips.appendChild(el('span', 'cv-chip in', C.intentName(c))); });
-      sec(body, r.collection === 'participatory' ? 'מטרות וכוונות' : 'תחומים וכוונות', chips);
+      sec(body, r.collection === 'participatory' ? 'כיוונים' : 'תחומים וכוונות', chips);
     }
     if (r.parts) {
       var wrap = el('div');

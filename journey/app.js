@@ -44,7 +44,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   /* 06.12 (creator's brief): one entrance, three ways to begin. The value question of the five-stage page lives here now,
      after the "how" question and before time and boundaries. */
   var SOLO = ['place', 'magic', 'challenge', 'curiosity', 'value', 'conditions'];
-  var GROUP = ['place', 'magic', 'challenge', 'people', 'forces', 'purpose', 'done', 'gvalue', 'gconditions'];
+  var GROUP = ['place', 'magic', 'challenge', 'people', 'forces', 'done', 'gvalue', 'purpose', 'gcall', 'gconditions'];
   function flow() {
     // 06.12: the entrance is one screen with three ways to begin. No readiness-path screen and no level screen:
     // the level is set quietly by the form (personal l2, participatory l3) and stays one tap away on the summary.
@@ -55,10 +55,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     return f;
   }
   var RING = { path: 0, intro: 0, level: 0, mode: 0, place: 1, magic: 1, challenge: 1, people: 1, forces: 1,
-    curiosity: 2, value: 2, purpose: 2, done: 2, gvalue: 2, conditions: 3, gconditions: 3, reflect: 3 };
+    curiosity: 2, value: 2, purpose: 2, done: 2, gvalue: 2, gcall: 2, conditions: 3, gconditions: 3, reflect: 3 };
   var SHORT = { path: 'מאיפה מתחילים', intro: 'להכיר את המשוטט', level: 'דרגת השוטטות', mode: 'שלוש דרכים להתחיל',
     place: 'המקום', magic: 'הקסם', challenge: 'האתגר', curiosity: 'מה מושך', value: 'הערך', conditions: 'התנאים',
-    people: 'האנשים', forces: 'הכוחות והקשרים', purpose: 'הכוונה', done: 'מה כבר נעשה', gvalue: 'הערך המכוון', gconditions: 'התנאים', reflect: 'מה הבנתי' };
+    people: 'האנשים', forces: 'הכוחות והקשרים', purpose: 'הכוונה', done: 'מה כבר נעשה', gvalue: 'הערך המכוון', gcall: 'שאלת היציאה', gconditions: 'התנאים', reflect: 'מה הבנתי' };
 
   function guide(text) {
     // guidance adapts to the level: always for l1, on touch for l2, never in the way for l3–l4
@@ -239,25 +239,32 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     gvalue: function () {
       /* 06.12 (creator): the participatory process also starts from a guiding value, and from it an outgoing question or call */
       return ask({ q: 'איזה ערך מכוון את התהליך?', kicker: 'הערך המכוון',
-        sub: 'קודם מנסחים את הערך, ומתוכו שאלת יציאה או קריאה שאיתה יוצאים לשוטט יחד.',
-        key: 'gvalue', ph: 'הערך, במילה או במשפט', key2: 'call', ph2: 'שאלת יציאה ("כיצד נוכל…") או קריאה',
-        example: 'למשל: ערך: שייכות. שאלת יציאה: כיצד נוכל להרגיש בבית ברחוב שלנו? או קריאה: בואו נגלה מי עוד גר כאן.' });
+        sub: 'קודם הערך: הוא נותן כיוון לתהליך, בלי לקבוע מראש מה יתגלה. ממנו נגזרות הכוונה ושאלת היציאה.',
+        key: 'gvalue', ph: 'הערך, במילה או במשפט',
+        example: 'למשל: שייכות, הקשבה, אמון, אכפתיות למקום.' });
+    },
+    gcall: function () {
+      /* 06.12 (creator): value, then intention, then an outgoing question or call */
+      return ask({ q: 'עם איזו שאלה או קריאה יוצאים לשוטט יחד?', kicker: 'שאלת יציאה או קריאה',
+        sub: 'מתוך הערך והכוונה מנסחים שאלה פתוחה או קריאה, שאיתה הקבוצה יוצאת לשוטט.',
+        key: 'call', ph: 'כיצד נוכל… או קריאה',
+        example: 'למשל: כיצד נוכל להרגיש בבית ברחוב שלנו? או: בואו נגלה מי עוד גר כאן.' });
     },
     place: function () {
       var g = S.mode === 'group';
-      return ask({ q: g ? 'איזה מקום או קהילה התהליך יפגוש?' : 'איזה מקום או קהילה תרצו לפגוש?',
+      return ask({ q: g ? 'איזה מקום או קהילה התהליך יפגוש?' : 'איזה מקום תרצו לפגוש?',
         kicker: g ? 'הכנה עם המנחה · המקום או הקהילה' : null,
         key: 'place', ph: 'למשל: השכונה שלי, הגינה ליד בית הספר, הרחוב הראשי',
         example: 'אפשר לכתוב שם של מקום, או משפט קצר עליו.',
         chips: K.PLACES.map(function (p) { return { v: p.id, t: p.name }; }), chipKey: 'placeType' });
     },
     magic: function () {
-      return ask({ q: 'מה הקסם של המקום או הקהילה?', kicker: S.mode === 'group' ? 'הכנה עם המנחה · הסיפור והזהות' : 'סיפור המקום',
+      return ask({ q: S.mode === 'group' ? 'מה הקסם של המקום או הקהילה?' : 'מה הקסם של המקום?', kicker: S.mode === 'group' ? 'הכנה עם המנחה · הסיפור והזהות' : 'סיפור המקום',
         sub: 'לפני שמחפשים בעיה או משימה, מכירים במקום כשלם.', key: 'magic', area: true,
         example: 'מה אתם אוהבים שם? מה מיוחד בו, גם אם זה קטן?' });
     },
     challenge: function () {
-      return ask({ q: 'מה האתגר של המקום או הקהילה?', kicker: S.mode === 'group' ? 'הכנה עם המנחה · האתגרים והמתחים' : 'סיפור המקום',
+      return ask({ q: S.mode === 'group' ? 'מה האתגר של המקום או הקהילה?' : 'מה האתגר של המקום?', kicker: S.mode === 'group' ? 'הכנה עם המנחה · האתגרים והמתחים' : 'סיפור המקום',
         key: 'challenge', area: true, example: 'מה קשה שם, מה חסר, מה נמצא במתח?' });
     },
     curiosity: function () {
@@ -267,9 +274,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         example: 'למשל: כיצד אוכל לגלות היכן נוצרים חיבורים בין אנשים בשכונה?' });
     },
     conditions: function () {
-      return ask({ q: 'כמה זמן יש, ומה חשוב לשמור?', kicker: 'התנאים',
+      return ask({ q: 'כמה זמן יש, ואיזה גבול חשוב לכבד?', kicker: 'התנאים',
         chips: [{ v: 20, t: 'כ-20 דקות' }, { v: 45, t: 'כ-45 דקות' }, { v: 90, t: 'שעה וחצי' }, { v: 150, t: 'יותר משעתיים' }], chipKey: 'minutes',
-        key: 'boundaries', ph: 'גבול שחשוב לשמור, אם יש (למשל: לא מצלמים אנשים בלי רשות)',
+        key: 'boundaries', ph: 'גבול שחשוב לכבד, אם יש (למשל: לא מצלמים אנשים בלי רשות)',
         example: 'גבולות הם חלק מהערך. המשוטט יציג אותם בכרטיס המסע.' });
     },
     people: function () {
@@ -283,7 +290,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     },
     purpose: function () {
       return ask({ q: 'עם איזו כוונה נכנסים לתהליך?', kicker: 'הכנה עם המנחה · הכוונה', key: 'purpose', area: true,
-        sub: 'נכנסים עם כוונה, והמטרה מתגבשת רק אחרי התהליך. אפשר לסמן גם כיוונים מרכזיים, ולפיהם ייבחרו כלים ממאגר הכלים המשתתפים.',
+        sub: 'נכנסים עם כוונה, והמטרה מתגבשת רק אחרי התהליך. הכוונה נותנת כיוון בלי לסגור את החקירה. אפשר לסמן גם כיוונים מרכזיים, ולפיהם ייבחרו כלים ממאגר הכלים המשתתפים.',
         chips: K.PURPOSES.map(function (p, i) { return { v: i, t: p }; }), chipKey: 'purposes', multi: true });
     },
     done: function () {
@@ -297,10 +304,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         row.appendChild(h('button', { type: 'button', 'class': 'opt' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false',
           onclick: function () { S.a.meetingMinutes = v; render(); } }, [v === 60 ? 'שעה' : v === 90 ? 'שעה וחצי' : v === 120 ? 'שעתיים' : 'שלוש שעות']));
       });
-      return ask({ q: 'כמה מפגשים, ומה חשוב לשמור?', kicker: 'התנאים',
+      return ask({ q: 'כמה מפגשים, ואיזה גבול חשוב לכבד?', kicker: 'התנאים',
         chips: [1, 2, 3, 4].map(function (n) { return { v: n, t: n === 1 ? 'מפגש אחד' : n + ' מפגשים' }; }), chipKey: 'meetings',
         chips2: h('div', { 'class': 'sub-chips' }, [h('span', { 'class': 'quiet small', text: 'אורך כל מפגש:' }), row]),
-        key: 'boundaries', ph: 'גבול שחשוב לשמור, אם יש', skip: false });
+        key: 'boundaries', ph: 'גבול שחשוב לכבד, אם יש', skip: false });
     },
     reflect: function () { return reflect(); }
   };
@@ -320,9 +327,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     ];
     if (S.mode === 'group') {
       rows.push(['האנשים', S.a.people, 'people'], ['הכוחות והקשרים', S.a.forces, 'forces'],
-        ['הכוונה', [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · '), 'purpose'],
         ['מה כבר נעשה', S.a.done, 'done'],
-        ['הערך המכוון', [S.a.gvalue, S.a.call].filter(Boolean).join(' · '), 'gvalue'],
+        ['הערך המכוון', S.a.gvalue, 'gvalue'],
+        ['הכוונה', [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · '), 'purpose'],
+        ['שאלת היציאה', S.a.call, 'gcall'],
         ['תנאים', S.a.meetings + ' מפגשים, ' + S.a.meetingMinutes + ' דקות כל אחד' + (S.a.boundaries ? ' · גבול: ' + S.a.boundaries : ''), 'gconditions']);
     } else {
       rows.push(['הכוונה', howQ(S.a.curiosity), 'curiosity'], ['הערך', S.a.value, 'value'],
@@ -369,7 +377,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var cur = sw != null ? (sw === -1 ? { rec: st.rec, why: st.why } : st.alts[sw]) : { rec: st.rec, why: st.why };
     var r = cur.rec, lv = S.level;
     var card = h('article', { 'class': 'stn' }, [
-      h('div', { 'class': 'stn-h' }, [h('span', { 'class': 'stn-n', text: idx }), h('span', { 'class': 'stn-role', text: st.roleName }),
+      h('div', { 'class': 'stn-h' }, [h('span', { 'class': 'stn-n', text: idx }), null,
         h('span', { 'class': 'stn-min', text: r.min ? 'כ-' + r.min + ' דקות' : '' })]),
       h('h4', { text: r.name }),
       h('p', { 'class': 'inv', text: r.invite || '' }),
@@ -412,10 +420,12 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       J.magic ? h('div', { 'class': 'mc-i magic' }, [h('dt', { text: 'הקסם' }), h('dd', { text: J.magic })]) : null,
       J.challenge ? h('div', { 'class': 'mc-i challenge' }, [h('dt', { text: 'האתגר' }), h('dd', { text: J.challenge })]) : null]));
     if (!g && S.a.value) story.appendChild(h('p', { 'class': 'bound value' }, [h('b', { text: 'הערך שיוצאים איתו: ' }), S.a.value]));
+    if (g && S.a.gvalue) story.appendChild(h('p', { 'class': 'bound value' }, [h('b', { text: 'הערך המכוון: ' }), S.a.gvalue]));
+    var gInt = g ? [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · ') : '';
+    if (gInt) story.appendChild(h('p', { 'class': 'bound value' }, [h('b', { text: 'הכוונה: ' }), gInt]));
     if (g && S.a.call) story.appendChild(h('div', { 'class': 'intent' }, [
       h('span', { 'class': 'intent-k', text: 'שאלת היציאה או הקריאה' }), h('p', { 'class': 'intent-q', text: S.a.call })]));
-    if (g && S.a.gvalue) story.appendChild(h('p', { 'class': 'bound value' }, [h('b', { text: 'הערך המכוון: ' }), S.a.gvalue]));
-    if (J.boundaries) story.appendChild(h('p', { 'class': 'bound' }, [h('b', { text: 'גבול שחשוב לשמור: ' }), J.boundaries]));
+    if (J.boundaries) story.appendChild(h('p', { 'class': 'bound' }, [h('b', { text: 'גבול שחשוב לכבד: ' }), J.boundaries]));
     out.appendChild(story);
 
     if (!g) {
@@ -436,7 +446,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       out.appendChild(h('div', { 'class': 'prep' }, [
         h('b', { text: 'הכנה עם המנחה' }),
         h('p', { 'class': 'small', text: 'הנושאים: ' + K.PREP.join(', ') + '. מה שכתבתם מופיע כאן במילים שלכם, ונשאר בדף הזה בלבד.' }),
-        h('dl', {}, [['האנשים', S.a.people], ['הכוחות והקשרים', S.a.forces], ['הכוונה', S.a.purpose], ['מה כבר נעשה', S.a.done]]
+        h('dl', {}, [['האנשים', S.a.people], ['הכוחות והקשרים', S.a.forces], ['מה כבר נעשה', S.a.done]]
           .filter(function (x) { return x[1]; }).map(function (x) { return h('div', {}, [h('dt', { text: x[0] }), h('dd', {}, [h('q', { text: x[1] })])]); }))
       ]));
       if (J.frame) out.appendChild(h('div', { 'class': 'prep frame' }, [
@@ -551,10 +561,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var P = [];
     if (J.lenses && J.lenses.offered.length) P.push({ kind: 'lens', name: J.lenses.offered[0].name, role: 'עדשה לדרך', lens: J.lenses.offered[0] });
     if (J.mode === 'group') J.meetings.forEach(function (m, mi) {
-      m.ideas.forEach(function (st, i) { P.push({ kind: 'st', st: st, key: 'm' + mi + 'i' + i, idx: m.n + '.' + (i + 1), role: 'מפגש ' + m.n + ' · ' + st.roleName }); });
+      m.ideas.forEach(function (st, i) { P.push({ kind: 'st', st: st, key: 'm' + mi + 'i' + i, idx: m.n + '.' + (i + 1), role: 'מפגש ' + m.n }); });
       if (m.tool.found[0]) P.push({ kind: 'tool', t: m.tool.found[0], role: 'מפגש ' + m.n + ' · כלי השתתפותי' });
     });
-    else J.stations.forEach(function (st, i) { P.push({ kind: 'st', st: st, key: 's' + i, idx: i + 1, role: st.roleName }); });
+    else J.stations.forEach(function (st, i) { P.push({ kind: 'st', st: st, key: 's' + i, idx: i + 1, role: '' }); });
     if (J.mode !== 'group' && J.tools && J.tools[0]) P.push({ kind: 'tool', t: J.tools[0], role: 'ועוד כלי' });
     P.forEach(function (p) { if (p.kind === 'st') { var sw = S.swaps[p.key], c = sw != null && sw !== -1 ? p.st.alts[sw] : p.st; p.name = c.rec.name; } if (p.kind === 'tool') p.name = p.t.name; });
     return P;
@@ -903,8 +913,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     if (here.length) jr.appendChild(h('ul', { 'class': 'fr-list' }, here.map(function (f) { return h('li', {}, [h('b', { text: f.k }), ' ', f.w || '', f.au ? h('audio', { controls: true, preload: 'none', src: f.au }) : null, h('small', { text: ' ' + f.t })]); })));
     jr.appendChild(h('p', { 'class': 'small quiet', text: 'נשמר בדף הזה בלבד. אותו ליקוט מופיע גם על האיור.' }));
     var nav = h('div', { 'class': 'wst-nav' }, [
-      h('button', { type: 'button', 'class': 'btn', disabled: i === 0, onclick: function () { S.stepAt = i - 1; renderJourney(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['→ השלב הקודם']),
-      h('button', { type: 'button', 'class': 'btn primary', disabled: i === P.length - 1, onclick: function () { S.stepAt = i + 1; renderJourney(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['השלב הבא ←'])]);
+      h('button', { type: 'button', 'class': 'btn', disabled: i === 0, onclick: function () { S.stepAt = i - 1; renderJourney(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['→ הנקודה הקודמת']),
+      h('button', { type: 'button', 'class': 'btn primary', disabled: i === P.length - 1, onclick: function () { S.stepAt = i + 1; renderJourney(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['הנקודה הבאה ←'])]);
     return h('section', { 'class': 'wst', 'aria-labelledby': 'wst-h' }, [
       h('h3', { id: 'wst-h', 'class': 'j-sec', text: 'צעד אחר צעד' }),
       h('p', { 'class': 'small', text: 'שלב אחד בכל פעם. אפשר לרשום ביומן העקבות מה עלה בכל שלב.' }),
@@ -953,7 +963,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     place: function () { return S.a.place; }, magic: function () { return S.a.magic; }, challenge: function () { return S.a.challenge; },
     curiosity: function () { return S.a.curiosity; }, value: function () { return S.a.value; }, conditions: function () { return S.a.minutes + S.a.boundaries; },
     people: function () { return S.a.people + S.a.groupSize; }, forces: function () { return S.a.forces; },
-    purpose: function () { return S.a.purpose + S.a.purposes.join(); }, done: function () { return S.a.done; }, gvalue: function () { return S.a.gvalue + S.a.call; },
+    purpose: function () { return S.a.purpose + S.a.purposes.join(); }, done: function () { return S.a.done; }, gvalue: function () { return S.a.gvalue; }, gcall: function () { return S.a.call; },
     gconditions: function () { return S.a.meetings + '·' + S.a.meetingMinutes + S.a.boundaries; }
   };
   function go(step) {

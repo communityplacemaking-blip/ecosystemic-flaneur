@@ -397,7 +397,7 @@ def p_library_tools(ctx):
     text = f'<p class="kick">הספרייה</p><h1>{W.txt(h.select_one("h1"))}</h1><p class="lead">שני אוספים נפרדים של כלים, לשתי מטרות שונות. אפשר לעיין, לחפש ולפתוח כל כלי במלואו, גם בלי לצאת למסע.</p>'
     body = W.hero(ctx, 'library', ['מבט', 'שאלה', 'שולחן משותף', 'הקשבה', 'נקודת מבט', 'חלום'], text, anchor='.3,.7')
     doors = (f'<a class="card rv cat-door" id="door-toolbox" href="toolbox/"><span class="k">לבד או בקבוצה</span><h3>ארגז הכלים של המשוטט</h3>'
-             f'<p>כלים להתבוננות ולתפיסה, לנקודות מבט, לחשיבה ולחקירת מקומות, לדפוסים ולסיפורים נסתרים. ולצידם התרגולים הקצרים שהמנגנון משבץ בדרך.</p>'
+             f'<p>כלים להתבוננות ולתפיסה, לנקודות מבט, לחשיבה ולחקירת מקומות, לדפוסים ולסיפורים נסתרים. ולצידם התרגולים הקצרים שהמסע משבץ בדרך.</p>'
              f'<span class="cat-n" data-count="toolbox"></span></a>'
              f'<a class="card rv cat-door" id="door-participatory" href="participatory/"><span class="k">לקבוצה</span><h3>כלים השתתפותיים</h3>'
              f'<p>כלים ומתודולוגיות שמעוררים תבונה קולקטיבית: הקשבה ושיח, חקירה משותפת, זיהוי נכסים וצרכים, פיתוח יוזמות והחלטה משותפת. כל כלי עם שם מי שפיתח אותו.</p>'
@@ -419,11 +419,11 @@ def p_library_tools(ctx):
 
 CATALOGS = {
     'toolbox': {'name': 'ארגז הכלים של המשוטט', 'other': 'participatory',
-                'lead': 'כלים לשוטטות לבד או בקבוצה: להתבונן ולקלוט, לשנות נקודת מבט, לחשוב ולהרהר, לחקור מקומות ולגלות דפוסים וסיפורים נסתרים. לצד הכלים נמצאים כאן גם התרגולים הקצרים שהמנגנון משבץ בדרך.',
+                'lead': 'כלים לשוטטות לבד או בקבוצה: להתבונן ולקלוט, לשנות נקודת מבט, לחשוב ולהרהר, לחקור מקומות ולגלות דפוסים וסיפורים נסתרים. לצד הכלים נמצאים כאן גם התרגולים הקצרים שהמסע משבץ בדרך.',
                 'ph': 'חיפוש: שם, כוונה, הקשר, מילה', 'labels': ['מבט', 'חושים', 'שאלה', 'נקודת מבט', 'דפוס', 'סיפור', 'רעיון']},
     'participatory': {'name': 'כלים השתתפותיים', 'other': 'toolbox',
                       'lead': 'כלים ומתודולוגיות לקבוצה ולקהילה: הנחיה, הקשבה ושיח, חקירה משותפת, השתתפות, זיהוי נכסים וצרכים, פיתוח רעיונות ויוזמות והחלטה משותפת. כל כלי מופיע עם שם מי שפיתח אותו.',
-                      'ph': 'חיפוש: שם, מטרה, כוונה, מילה', 'labels': ['שולחן משותף', 'הקשבה', 'מעגל', 'שיחה', 'חלום', 'יוזמה']},
+                      'ph': 'חיפוש: שם, כיוון, כוונה, מילה', 'labels': ['שולחן משותף', 'הקשבה', 'מעגל', 'שיחה', 'חלום', 'יוזמה']},
 }
 
 
@@ -438,7 +438,7 @@ def p_catalog(col):
 <div class="cv-browse">
 <div class="lib-tools cv-bar"><input class="cv-q" id="cv-q" type="search" placeholder="{m["ph"]}" aria-label="חיפוש ב{m["name"]}" autocomplete="off"><span class="quiet small cv-n" aria-live="polite"></span></div>
 <div class="tl-pur cv-kinds" role="group" aria-label="סוג"></div>
-<div class="tl-pur cv-cats" role="group" aria-label="{"מטרה" if col == "participatory" else "תחום"}"></div>
+<div class="tl-pur cv-cats" role="group" aria-label="{"כיוון" if col == "participatory" else "תחום"}"></div>
 <div class="tl-pur cv-users" role="group" aria-label="למי"></div>
 <div class="tl-pur cv-scales" role="group" aria-label="היקף"></div>
 <ol class="cv-list"></ol>
@@ -446,7 +446,7 @@ def p_catalog(col):
 </div>
 <article class="cv-detail" hidden></article>
 </div>''', label=None)
-        body += W.seam('cat-end-' + col) + W.section('cat-more', f'''<div class="cards"><a class="card rv" href="{ctx.to('journey')}"><span class="k">המנגנון</span><h3>לתת למשוטט להציע כלי</h3><p>מספרים על המקום ועל הכוונה, והמנגנון מציע את מה שיכול לשרת את הרגע. לפעמים ההצעה הטובה היא בלי כלי נוסף.</p></a><a class="card rv" href="../{m["other"]}/"><span class="k">הקטלוג השני</span><h3>{o["name"]}</h3><p>{o["lead"].split(":")[0]}.</p></a></div>''', cls='deep')
+        body += W.seam('cat-end-' + col) + W.section('cat-more', f'''<div class="cards"><a class="card rv" href="{ctx.to('journey')}"><span class="k">לצאת לשוטט</span><h3>לתת למשוטט להציע כלי</h3><p>מספרים על המקום ועל הכוונה, והמסע מציע את מה שיכול לשרת את הרגע. לפעמים ההצעה הטובה היא בלי כלי נוסף.</p></a><a class="card rv" href="../{m["other"]}/"><span class="k">הקטלוג השני</span><h3>{o["name"]}</h3><p>{o["lead"].split(":")[0]}.</p></a></div>''', cls='deep')
         return W.page(ctx, m['name'], m['lead'][:150], body, extra_js=catalog_scripts(ctx, True))
     return build
 
@@ -688,7 +688,7 @@ if not LIVE_BUILD:
 
 INSTALL = ('<div class="app-install" hidden><button type="button" aria-expanded="false">'
            '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="2" width="10" height="16" rx="2"/><path d="M10 6v6M7.5 9.5 10 12l2.5-2.5"/></svg>'
-           'להוסיף את המנגנון למסך הבית</button><p class="app-how" hidden></p></div>')
+           'להוסיף את "לצאת לשוטט" למסך הבית</button><p class="app-how" hidden></p></div>')
 
 
 def app_shell(html, ctx, key):
