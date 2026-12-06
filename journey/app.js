@@ -525,8 +525,13 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   }
   var FCOL = { 'קול': '#b5533c', 'צילום': '#3FB7A8', 'אה אה!': '#E3A857', 'וואלה!': '#3FB7A8', 'מילה': '#d9c48f' }, FICO = { 'קול': '♪', 'אה אה!': '!', 'וואלה!': '✦' };
   /* the hat of the route (de Bono, behind the scenes): read from the wanderer's own words; it colours the aha and wow moments */
-  var HATS = [[/חסם|חסמים|סיכון|סכנ|פחד|חשש|מכשול|קשה/, 'black'], [/מרגיש|רגש|אהב|כאב|געגוע|לב/, 'red'], [/ליצור|יצירה|חדש|רעיון|לקפוץ|להמציא|לשחק/, 'green'],
-    [/לממש|חלום|הזדמנות|צמיחה|לפרוח|תקווה|חזון/, 'yellow'], [/לתכנן|תהליך|להחליט|סדר|צעד|כיוון/, 'blue']];
+  /* 06.12 (creator): no choice for the wanderer. The ground is laid by the temperature of the question:
+     hot words (feeling) red, risk and weight black, play and invention green, hope and fulfilment yellow,
+     order and decision blue; a question with no temperature stays white, open and observing. */
+  var HATS = [[/מרגיש|רגש|אהב|כאב|געגוע|לב |לבי|כועס|עצב|שמח|פוחד|בודד|מתרגש|נפש/, 'red'], [/חסם|חסמים|סיכון|סכנ|פחד|חשש|מכשול|קשה|תקוע|ביקורת|נכשל/, 'black'],
+    [/ליצור|יצירה|חדש|רעיון|לקפוץ|להמציא|לשחק|לדמיין|להפתיע|לגלות/, 'green'], [/לממש|חלום|הזדמנות|צמיחה|לפרוח|תקווה|חזון|להצליח|לשגשג|אופטימ/, 'yellow'],
+    [/לתכנן|תהליך|להחליט|סדר|צעד|כיוון|לבחור|מבנה|שלבים|לארגן/, 'blue']];
+  var HVEIL = { white: '#fdfbf6', red: '#fcefe9', black: '#f5f4f1', yellow: '#fdf6e2', green: '#eef9f4', blue: '#eef4fb' };
   var HACC = { white: '#9a8d70', red: '#c0603f', black: '#2f3a4a', yellow: '#c9962b', green: '#2f8f83', blue: '#3d6a9a' };
   function hatFor(J) { var t = [J.intention, S.a.curiosity, S.a.purpose, S.a.magic, S.a.challenge].join(' '); for (var i = 0; i < HATS.length; i++) if (HATS[i][0].test(t)) return HATS[i][1]; return 'white'; }
   var AHA = '<symbol id="wf-aha" viewBox="0 0 64 44"><ellipse cx="32" cy="22" rx="17" ry="15" fill="#e7b544" opacity=".45"/><g fill="#9fc4bb" opacity=".55"><path d="M24 21C17 11 8 11 3 15C8 16 11 18 12 20C7 20 4 23 3 26C8 25 11 25 13 26C10 27 8 29 8 32C13 30 18 28 24 26Z"/><path d="M40 21C47 11 56 11 61 15C56 16 53 18 52 20C57 20 60 23 61 26C56 25 53 25 51 26C54 27 56 29 56 32C51 30 46 28 40 26Z"/></g><g fill="none" stroke="#1b2f4a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M24 21C17 11 8 11 3 15C8 16 11 18 12 20C7 20 4 23 3 26C8 25 11 25 13 26C10 27 8 29 8 32C13 30 18 28 24 26"/><path d="M40 21C47 11 56 11 61 15C56 16 53 18 52 20C57 20 60 23 61 26C56 25 53 25 51 26C54 27 56 29 56 32C51 30 46 28 40 26"/><path d="M12 20l9 3M13 26l9 0M52 20l-9 3M51 26l-9 0"/><path d="M26 27C21 22 22 11 32 10C42 11 43 22 38 27L37 32H27Z" fill="#fbf3df"/><path d="M28 35h8M29 38h6M29 25l3-5 3 5"/></g><g stroke="#e7a23a" stroke-width="1.6" stroke-linecap="round"><path d="M32 3v3M22 6l2 2M42 6l-2 2"/></g></symbol>';
@@ -540,11 +545,11 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     svg.appendChild(defs); defs.insertAdjacentHTML('beforeend', AHA);
     var hc = HACC[hatFor(J)];
     for (var y = 0, k = 0; y < H; y += 380, k++) {
-      var im = sv('image', { href: '../img/journey/g-' + g + '-white.jpg', x: 0, y: y, width: W, height: 400, preserveAspectRatio: 'xMidYMid slice', 'class': 'wf-img' });
+      var im = sv('image', { href: '../img/journey/g-' + g + '-' + hatFor(J) + '.jpg', x: 0, y: y, width: W, height: 400, preserveAspectRatio: 'xMidYMid slice', 'class': 'wf-img' });
       if (k % 2) im.setAttribute('transform', 'translate(' + W + ' 0) scale(-1 1)');
       svg.appendChild(im);
     }
-    svg.appendChild(sv('rect', { width: W, height: H, fill: '#fdfbf6', opacity: '.62' }));
+    svg.appendChild(sv('rect', { width: W, height: H, fill: HVEIL[hatFor(J)], opacity: '.6', 'class': 'wf-veil' }));
     var pts = P.map(function (p, i) { return { x: i % 2 ? 170 : 430, y: 120 + SEG * i }; });
     var d = 'M300 20'; pts.forEach(function (q, i) { var pr = i ? pts[i - 1] : { x: 300, y: 20 }; d += ' C' + pr.x + ' ' + (pr.y + SEG * .5) + ' ' + q.x + ' ' + (q.y - SEG * .5) + ' ' + q.x + ' ' + q.y; });
     var last = pts[pts.length - 1]; d += ' C' + last.x + ' ' + (last.y + 120) + ' 300 ' + (H - 80) + ' 300 ' + (H - 20);
@@ -666,7 +671,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       ctx.fillStyle = '#fdfbf6'; ctx.fillRect(0, top, Wc, vb.height * K2);
       bgInfo.forEach(function (b, i) { var im = imgs[i + 1], y = top + b.y * K2, h2 = 400 * K2, r = Math.max(Wc / im.width, h2 / im.height), w2 = im.width * r, hh = im.height * r;
         ctx.save(); ctx.filter = 'saturate(.5)'; if (b.flip) { ctx.translate(Wc, 0); ctx.scale(-1, 1); } ctx.drawImage(im, (Wc - w2) / 2, y + (h2 - hh) / 2, w2, hh); ctx.restore(); });
-      ctx.fillStyle = 'rgba(253,251,246,.62)'; ctx.fillRect(0, top, Wc, vb.height * K2);
+      ctx.globalAlpha = .6; ctx.fillStyle = HVEIL[hatFor(S.journey)]; ctx.fillRect(0, top, Wc, vb.height * K2); ctx.globalAlpha = 1;
       ctx.drawImage(fg, 0, top, Wc, vb.height * K2); ctx.restore();
       ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = '#E3A857'; ctx.font = '500 30px Heebo, sans-serif'; ctx.fillText('הפלואו של השוטטות שלי', Wc - 60, 60);
       ctx.fillStyle = '#F7F2E8'; ctx.font = '700 44px Heebo, sans-serif'; qL.forEach(function (l, i) { ctx.fillText(l, Wc - 60, 120 + i * 56); });
