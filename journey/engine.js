@@ -77,7 +77,9 @@
     return c.slice(0, n || 3);
   }
 
-  var ROLE_NAME = { entry: 'פתיחה', move: 'יציאה לדרך', discern: 'הבחנה', trace: 'עקבה', 'return': 'חזרה' };
+  /* 06.12 (creator's brief): the seven movements are the one language of the approach. The stations are no longer a separate
+     five-stage model; each is named by the movement(s) it mostly serves. Not seven mandatory stations: the plan per level stays. */
+  var ROLE_NAME = { entry: 'ערך ושחרור', move: 'שוטטות', discern: 'קשב והבחנה', trace: 'יצירה', 'return': 'חגיגה' };
   E.ROLE_NAME = ROLE_NAME;
 
   /* Which stations each level composes (individual). Proposal, 31.10: depth changes, the method doesn't. */

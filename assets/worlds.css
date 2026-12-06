@@ -793,6 +793,27 @@ html[data-sky="day"] .btn:not(.go):not(.primary) { border-color: rgba(13, 31, 56
 html[data-sky="day"] .sky, html[data-sky="day"] .terr-btn, html[data-sky="day"] .wb-app { border-color: rgba(13, 31, 56, .16); background: rgba(255, 255, 255, .65); }
 html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; color: #0D1F38; }
 @media (prefers-reduced-motion: reduce) { html[data-sky] .btn.go::before, html[data-sky] .btn.primary::before { transition: none; } }
+/* 06.12: six places in the bar. Names never break in two; below 1120px the bar gives way to "נצא לדרך". */
+.wb-nav a { white-space: nowrap; padding-inline: 10px; }
+@media (max-width: 1280px) { .wb-nav a { padding-inline: 7px; font-size: 14.5px; } }
+@media (max-width: 1120px) { .wb-nav { display: none; } .sky { margin-inline-start: auto; } }
+#moves .mth ol li b { display: inline-block; min-width: 4.6em; margin-inline-end: .6em; }
+/* 06.12 compass of the movements (explanatory, on the approach page); the build turns the figure into .ill */
+#moves .ill:has(svg.compass7){margin:28px auto 0;max-width:420px;text-align:center}
+#moves svg.compass7{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;color:var(--ink);font-family:Heebo,sans-serif}
+#moves .ill:has(svg.compass7) figcaption{margin-top:8px;line-height:1.6}
+/* 06.12: on narrow phones, or with a larger system text size, the map button "נצא לדרך" must stay whole.
+   The buttons never shrink; the name of the site gives way first. */
+@media (max-width: 480px) {
+  .wb-in { gap: 6px; min-width: 0; }
+  .terr-btn, .sky, .langs, .wb-in > button { flex-shrink: 0; }
+  .brand { min-width: 0; flex: 0 1 auto; overflow: hidden; white-space: nowrap; }
+  .langs a, .langs b { padding: 5px 3px; }
+}
+
+/* the cloud model (Uri Alon) in "between chaos and order" on /method/: a modest explanatory diagram, not a main illustration */
+#chaord .ill:has(img[src*="alon-cloud"]) { max-width: 560px; margin: 18px auto 14px; }
+#chaord h3#cloud { margin-top: 36px; }
 
 /* ---------- star map as discovery (the Wanderer page) ---------- */
 .lights.disc .sky-map .route { display: none; }

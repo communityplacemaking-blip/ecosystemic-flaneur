@@ -211,7 +211,7 @@
   }
   function present(x, ws) {
     var why = x.why.map(function (w) { return 'המילים שכתבתם, "' + w.words.slice(0, 3).join('", "') + '", מתחברות אל: ' + w.name + '.'; });
-    if (x.purposes.length) why.push('מתאים למטרה שבחרתם: ' + x.purposes.map(function (p) { return (root.PURPOSES || [])[p]; }).filter(Boolean).join(', ') + '.');
+    if (x.purposes.length) why.push('מתאים לכוונה שבחרתם: ' + x.purposes.map(function (p) { return (root.PURPOSES || [])[p]; }).filter(Boolean).join(', ') + '.');
     if (x.stageWhy) why.push(x.stageWhy);
     return { id: x.r.id, collection: x.r.collection, name: x.r.name, subtitle: x.r.subtitle, essence: x.r.essence,
       discover: x.r.discover || '', why: why, focus: focusParts(x.r, ws), href: C.COLLECTIONS[x.r.collection].path + '#t-' + x.r.id,

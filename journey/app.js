@@ -29,8 +29,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
 
   var S = {
     step: 'mode', back: [], ret: null, path: null, level: null, mode: null, intro: 0,
-    a: { place: '', placeType: '', magic: '', challenge: '', curiosity: '', minutes: 45, boundaries: '',
-      people: '', groupSize: '', forces: '', purposes: [], purpose: '', done: '', meetings: 2, meetingMinutes: 90 },
+    a: { place: '', placeType: '', magic: '', challenge: '', curiosity: '', value: '', minutes: 45, boundaries: '',
+      gvalue: '', call: '', people: '', groupSize: '', forces: '', purposes: [], purpose: '', done: '', meetings: 2, meetingMinutes: 90 },
     themes: null, journey: null, fruits: [], swaps: {}, flowAt: null
   };
 
@@ -41,21 +41,24 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   var field = new window.EF_Field($('#field'));
 
   /* -------- the steps -------- */
-  var SOLO = ['place', 'magic', 'challenge', 'curiosity', 'conditions'];
-  var GROUP = ['place', 'magic', 'challenge', 'people', 'forces', 'purpose', 'done', 'gconditions'];
+  /* 06.12 (creator's brief): one entrance, three ways to begin. The value question of the five-stage page lives here now,
+     after the "how" question and before time and boundaries. */
+  var SOLO = ['place', 'magic', 'challenge', 'curiosity', 'value', 'conditions'];
+  var GROUP = ['place', 'magic', 'challenge', 'people', 'forces', 'done', 'gvalue', 'purpose', 'gcall', 'gconditions'];
   function flow() {
-    var f = ['mode', 'path'];  // one entrance: the two paths come first (19.11)
-    if (S.path === 'meet') f.push('intro');
-    // the path already suggests a level (27.11: one question fewer). The level stays one tap away, in the trail and in the result.
+    // 06.12: the entrance is one screen with three ways to begin. No readiness-path screen and no level screen:
+    // the level is set quietly by the form (personal l2, participatory l3) and stays one tap away on the summary.
+    // The introduction to the Wanderer is an optional side screen, reached from the entrance.
+    var f = ['mode'];
     f = f.concat(S.mode === 'group' ? GROUP : SOLO);
     f.push('reflect');
     return f;
   }
   var RING = { path: 0, intro: 0, level: 0, mode: 0, place: 1, magic: 1, challenge: 1, people: 1, forces: 1,
-    curiosity: 2, purpose: 2, done: 2, conditions: 3, gconditions: 3, reflect: 3 };
-  var SHORT = { path: 'מאיפה מתחילים', intro: 'להכיר את המשוטט', level: 'דרגת השוטטות', mode: 'בחירת השביל',
-    place: 'המקום', magic: 'הקסם', challenge: 'האתגר', curiosity: 'מה מושך', conditions: 'התנאים',
-    people: 'האנשים', forces: 'הכוחות והקשרים', purpose: 'המטרה', done: 'מה כבר נעשה', gconditions: 'התנאים', reflect: 'מה הבנתי' };
+    curiosity: 2, value: 2, purpose: 2, done: 2, gvalue: 2, gcall: 2, conditions: 3, gconditions: 3, reflect: 3 };
+  var SHORT = { path: 'מאיפה מתחילים', intro: 'להכיר את המשוטט', level: 'דרגת השוטטות', mode: 'שלוש דרכים להתחיל',
+    place: 'המקום', magic: 'הקסם', challenge: 'האתגר', curiosity: 'מה מושך', value: 'הערך', conditions: 'התנאים',
+    people: 'האנשים', forces: 'הכוחות והקשרים', purpose: 'הכוונה', done: 'מה כבר נעשה', gvalue: 'הערך המכוון', gcall: 'שאלת היציאה', gconditions: 'התנאים', reflect: 'מה הבנתי' };
 
   function guide(text) {
     // guidance adapts to the level: always for l1, on touch for l2, never in the way for l3–l4
@@ -71,6 +74,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     // 05.12: no kicker on the questions. The progress line above already names the step.
     box.appendChild(h('h2', { 'class': 'q-t', id: 'q-t', tabindex: '-1', text: o.q }));
     if (o.sub) box.appendChild(h('p', { 'class': 'q-sub', text: o.sub }));
+    if (o.note) box.appendChild(h('p', { 'class': 'q-sub q-note', text: o.note }));
     var g = guide(o.example); if (g) box.appendChild(g);
     if (o.chips) {
       var row = h('div', { 'class': 'chips', role: 'group', 'aria-label': o.q });
@@ -108,7 +112,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     }
     var nav = h('div', { 'class': 'q-nav' });
     nav.appendChild(h('button', { type: 'button', 'class': 'btn primary', onclick: next }, [S.ret ? 'חזרה לסיכום' : 'המשך']));
-    if (o.skip !== false) nav.appendChild(h('button', { type: 'button', 'class': 'linkish', onclick: function () { if (o.key) S.a[o.key] = ''; next(); } }, ['עוד לא יודעים, לדלג']));
+    if (o.skip !== false) nav.appendChild(h('button', { type: 'button', 'class': 'linkish', onclick: function () { if (o.key) S.a[o.key] = ''; next(); } }, [o.skipLabel || 'עוד לא יודעים, לדלג']));
     // 05.12: earlier choices are reached by stepping back, not by chips on every screen
     if (S.back.length && !S.ret) nav.appendChild(h('button', { type: 'button', 'class': 'linkish', onclick: back }, ['אחורה']));
     box.appendChild(nav);
@@ -158,9 +162,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       var dots = h('div', { 'class': 'intro-dots', 'aria-hidden': 'true' }, parts.map(function (_, i) { return h('i', { 'class': i === S.intro ? 'on' : '' }); }));
       var nav = h('div', { 'class': 'q-nav' });
       if (S.intro < 2) nav.appendChild(h('button', { type: 'button', 'class': 'btn primary', onclick: function () { S.intro++; render(); } }, ['הלאה']));
-      else nav.appendChild(h('button', { type: 'button', 'class': 'btn primary', onclick: function () { S.introSeen = true; next(); } }, ['מוכנים? יוצאים למסע']));
+      else nav.appendChild(h('button', { type: 'button', 'class': 'btn primary', onclick: function () { S.introSeen = true; go(S.mode ? 'place' : 'mode'); } }, ['מוכנים? יוצאים למסע']));
       if (S.intro > 0) nav.appendChild(h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.intro--; render(); } }, ['אחורה']));
-      nav.appendChild(h('a', { 'class': 'linkish', href: '../flaneur/' }, ['לעמוד השיטה']));
+      else nav.appendChild(h('button', { type: 'button', 'class': 'linkish', onclick: function () { go('mode'); } }, ['חזרה לשלוש הדרכים']));
+      nav.appendChild(h('a', { 'class': 'linkish', href: '../method/' }, ['לעמוד הגישה']));
       box.appendChild(dots); box.appendChild(nav);
       return box;
     },
@@ -169,7 +174,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       var box = h('div', { 'class': 'q' }, [
         h('p', { 'class': 'q-k', text: 'דרגת השוטטות' }),
         h('h2', { 'class': 'q-t', id: 'q-t', tabindex: '-1', text: 'באיזו דרגה תרצו לשוטט היום?' }),
-        h('p', { 'class': 'q-sub', text: 'הדרגה משנה את עומק המסע, לא את השיטה. היא בוחרת כמה תחנות יהיו, כמה הכוונה תקבלו ואילו שאלות ילוו אתכם. מי שמנוסה יכול לבחור היום דרגה פשוטה.' })
+        h('p', { 'class': 'q-sub', text: 'הדרגה משנה את עומק המסע, לא את הגישה. היא בוחרת כמה תחנות יהיו, כמה הכוונה תקבלו ואילו שאלות ילוו אתכם. מי שמנוסה יכול לבחור היום דרגה פשוטה.' })
       ]);
       var list = h('div', { 'class': 'levels' });
       K.LEVELS.forEach(function (l, i) {
@@ -190,47 +195,81 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       return box;
     },
     mode: function () {
+      /* 06.12 (creator's brief): "לצאת לשוטט" is the one entrance. Three ways to begin, not three methods:
+         a first taste of ten minutes, and the two forms of the approach, personal and participatory. */
       var box = h('div', { 'class': 'q q-door' }, [
-        h('p', { 'class': 'q-k', text: 'הכול מתחיל ביכולת לשהות באי־ידיעה' }),
-        h('h2', { 'class': 'q-t', id: 'q-t', tabindex: '-1', text: 'איך תרצו לשוטט?' }),
-        h('p', { 'class': 'q-sub', text: 'שני שבילים. בחרו אחד, ואפשר להחליף בכל רגע.' })
+        h('h2', { 'class': 'q-t', id: 'q-t', tabindex: '-1', text: 'איך תרצו להתחיל?' }),
+        h('p', { 'class': 'q-sub', text: 'שלוש דרכים להתחיל, לא שלוש שיטות. שבע התנועות מלוות את כולן.' })
       ]);
       var ECO = { solo: 'האקוסיסטם העירוני', group: 'האקוסיסטם הקהילתי' };
-      /* what each path leads to, so the choice explains itself (28.11) */
-      var NEXT = { solo: 'בוחרים מקום, מנסחים שאלה אחת ויוצאים לשוטט.',
-        group: 'מכינים את המקום, האנשים והמטרה, ומקבלים תהליך של מפגש אחד או כמה.' };
-      var list = h('div', { 'class': 'modes2' });
+      var NEXT = { solo: 'בוחרים מקום, מנסחים שאלה וערך, ויוצאים לשוטט.',
+        group: 'מכינים את המקום, האנשים והכוונה, ומקבלים תהליך של מפגש אחד או כמה.' };
+      var WHO = { solo: 'דיאלוג עם המקום ועם רשת החיים שבו', group: 'דיאלוג עם אנשים, קבוצות וקהילות' };
+      var list = h('div', { 'class': 'modes2 modes3' });
+      list.appendChild(h('a', { 'class': 'mode-b m-try', href: '../try/' }, [
+        h('small', { 'class': 'eco', text: 'טעימה ראשונה' }),
+        h('b', { text: '10 דקות' }),
+        h('small', { 'class': 'who', text: 'לכל אחד, עכשיו, בלי הכנה' }),
+        h('span', { 'class': 'next', text: 'מחדדים קשב, מנסחים שאלה ומלקטים מהמרחב.' })
+      ]));
       K.MODES.forEach(function (m) {
         var on = S.mode === m.id;
         list.appendChild(h('button', { type: 'button', 'class': 'mode-b m-' + m.id + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false',
-          onclick: function () { S.mode = m.id; field.set('mode', 0, m.id); next(); } }, [
-          /* 05.12: a card says only who it is for and what comes next */
+          onclick: function () {
+            S.mode = m.id; field.set('mode', 0, m.id);
+            if (!S.levelChosen) S.level = m.id === 'group' ? 'l3' : 'l2';
+            next();
+          } }, [
           h('small', { 'class': 'eco', text: ECO[m.id] }),
           h('b', { text: m.name }),
-          h('small', { 'class': 'who', text: m.id === 'group' ? 'למי שמנחה קבוצה או קהילה' : 'לבד, אתם והמקום' }),
+          h('small', { 'class': 'who', text: WHO[m.id] }),
           h('span', { 'class': 'next', text: NEXT[m.id] })
         ]));
       });
       box.appendChild(list);
-      box.appendChild(h('p', { 'class': 'q-alt small' }, ['רוצים משהו קצר יותר? ',
-        h('a', { href: '../try/' }, ['שוטטות של 10 דקות']), ' או ', h('a', { href: '../mechanism/' }, ['יציאה אחת בחמישה שלבים']), '.']));
+      box.appendChild(h('p', { 'class': 'q-alt small' }, [
+        h('button', { type: 'button', 'class': 'linkish', onclick: function () { go('intro'); } }, ['רוצים להכיר את המשוטט קודם?'])]));
       return box;
+    },
+    value: function () {
+      /* from the five-stage page (06.12): value gives direction without deciding where the wandering will lead */
+      return ask({ q: 'על מה חשוב לך לשמור, גם אם השוטטות תיקח אותך למקומות לא צפויים?', kicker: 'הערך',
+        sub: 'הערך נותן כיוון לשוטטות, בלי לקבוע מראש מה יתגלה. אליו חוזרים בסוף הדרך.',
+        note: 'אם עדיין לא ברור מה חשוב לך, אפשר לצאת גם בלי להגדיר זאת. לפעמים הערך מתגלה או מתבהר תוך כדי השוטטות.',
+        skipLabel: 'עוד לא ברור, אפשר להמשיך בלי להגדיר',
+        key: 'value', area: true, example: 'למשל: סקרנות, כבוד למקום ולאנשים בו, הקשבה, הנאה.' });
+    },
+    gvalue: function () {
+      /* 06.12 (creator): the participatory process also starts from a guiding value, and from it an outgoing question or call */
+      return ask({ q: 'איזה ערך מכוון את התהליך?', kicker: 'הערך המכוון',
+        sub: 'קודם הערך: הוא נותן כיוון לתהליך, בלי לקבוע מראש מה יתגלה. ממנו נגזרות הכוונה ושאלת היציאה.',
+        note: 'אם עדיין לא ברור מה חשוב לנו, אפשר לצאת גם בלי להגדיר זאת. לפעמים הערך מתגלה או מתבהר תוך כדי השוטטות.',
+        skipLabel: 'עוד לא ברור, אפשר להמשיך בלי להגדיר',
+        key: 'gvalue', ph: 'הערך, במילה או במשפט',
+        example: 'למשל: שייכות, הקשבה, אמון, אכפתיות למקום.' });
+    },
+    gcall: function () {
+      /* 06.12 (creator): value, then intention, then an outgoing question or call */
+      return ask({ q: 'עם איזו שאלה או קריאה יוצאים לשוטט יחד?', kicker: 'שאלת יציאה או קריאה',
+        sub: 'מתוך מה שכבר ידוע לכם — הערך או הכוונה — מנסחים שאלה פתוחה או קריאה, שאיתה הקבוצה יוצאת לשוטט.',
+        key: 'call', ph: 'כיצד נוכל… או קריאה',
+        example: 'למשל: כיצד נוכל להרגיש בבית ברחוב שלנו? או: בואו נגלה מי עוד גר כאן.' });
     },
     place: function () {
       var g = S.mode === 'group';
-      return ask({ q: g ? 'איזה מקום או קהילה התהליך יפגוש?' : 'איזה מקום או קהילה תרצו לפגוש?',
+      return ask({ q: g ? 'איזה מקום או קהילה התהליך יפגוש?' : 'איזה מקום תרצו לפגוש?',
         kicker: g ? 'הכנה עם המנחה · המקום או הקהילה' : null,
         key: 'place', ph: 'למשל: השכונה שלי, הגינה ליד בית הספר, הרחוב הראשי',
         example: 'אפשר לכתוב שם של מקום, או משפט קצר עליו.',
         chips: K.PLACES.map(function (p) { return { v: p.id, t: p.name }; }), chipKey: 'placeType' });
     },
     magic: function () {
-      return ask({ q: 'מה הקסם של המקום או הקהילה?', kicker: S.mode === 'group' ? 'הכנה עם המנחה · הסיפור והזהות' : 'סיפור המקום',
+      return ask({ q: S.mode === 'group' ? 'מה הקסם של המקום או הקהילה?' : 'מה הקסם של המקום?', kicker: S.mode === 'group' ? 'הכנה עם המנחה · הסיפור והזהות' : 'סיפור המקום',
         sub: 'לפני שמחפשים בעיה או משימה, מכירים במקום כשלם.', key: 'magic', area: true,
         example: 'מה אתם אוהבים שם? מה מיוחד בו, גם אם זה קטן?' });
     },
     challenge: function () {
-      return ask({ q: 'מה האתגר של המקום או הקהילה?', kicker: S.mode === 'group' ? 'הכנה עם המנחה · האתגרים והמתחים' : 'סיפור המקום',
+      return ask({ q: S.mode === 'group' ? 'מה האתגר של המקום או הקהילה?' : 'מה האתגר של המקום?', kicker: S.mode === 'group' ? 'הכנה עם המנחה · האתגרים והמתחים' : 'סיפור המקום',
         key: 'challenge', area: true, example: 'מה קשה שם, מה חסר, מה נמצא במתח?' });
     },
     curiosity: function () {
@@ -240,9 +279,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         example: 'למשל: כיצד אוכל לגלות היכן נוצרים חיבורים בין אנשים בשכונה?' });
     },
     conditions: function () {
-      return ask({ q: 'כמה זמן יש, ומה חשוב לשמור?', kicker: 'התנאים',
+      return ask({ q: 'כמה זמן יש, ואיזה גבול חשוב לכבד?', kicker: 'התנאים',
         chips: [{ v: 20, t: 'כ-20 דקות' }, { v: 45, t: 'כ-45 דקות' }, { v: 90, t: 'שעה וחצי' }, { v: 150, t: 'יותר משעתיים' }], chipKey: 'minutes',
-        key: 'boundaries', ph: 'גבול שחשוב לשמור, אם יש (למשל: לא מצלמים אנשים בלי רשות)',
+        key: 'boundaries', ph: 'גבול שחשוב לכבד, אם יש (למשל: לא מצלמים אנשים בלי רשות)',
         example: 'גבולות הם חלק מהערך. המשוטט יציג אותם בכרטיס המסע.' });
     },
     people: function () {
@@ -255,8 +294,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         example: 'ארגונים, יוזמות, אנשי מפתח, קשרים בין קבוצות.' });
     },
     purpose: function () {
-      return ask({ q: 'מה המטרה של התהליך?', kicker: 'הכנה עם המנחה · המטרה', key: 'purpose', area: true,
-        sub: 'אפשר לסמן גם מטרות מרכזיות. לפיהן ייבחרו בהמשך כלים ממאגר הכלים המשתתפים.',
+      return ask({ q: 'עם איזו כוונה נכנסים לתהליך?', kicker: 'הכנה עם המנחה · הכוונה', key: 'purpose', area: true,
+        sub: 'נכנסים עם כוונה, והמטרה מתגבשת רק אחרי התהליך. הכוונה נותנת כיוון לתהליך, בלי לסגור את החקירה או לקבוע מראש מה יתגלה. אפשר לסמן גם כיוונים מרכזיים, ולפיהם ייבחרו כלים ממאגר הכלים המשתתפים.',
         chips: K.PURPOSES.map(function (p, i) { return { v: i, t: p }; }), chipKey: 'purposes', multi: true });
     },
     done: function () {
@@ -270,10 +309,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         row.appendChild(h('button', { type: 'button', 'class': 'opt' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false',
           onclick: function () { S.a.meetingMinutes = v; render(); } }, [v === 60 ? 'שעה' : v === 90 ? 'שעה וחצי' : v === 120 ? 'שעתיים' : 'שלוש שעות']));
       });
-      return ask({ q: 'כמה מפגשים, ומה חשוב לשמור?', kicker: 'התנאים',
+      return ask({ q: 'כמה מפגשים, ואיזה גבול חשוב לכבד?', kicker: 'התנאים',
         chips: [1, 2, 3, 4].map(function (n) { return { v: n, t: n === 1 ? 'מפגש אחד' : n + ' מפגשים' }; }), chipKey: 'meetings',
         chips2: h('div', { 'class': 'sub-chips' }, [h('span', { 'class': 'quiet small', text: 'אורך כל מפגש:' }), row]),
-        key: 'boundaries', ph: 'גבול שחשוב לשמור, אם יש', skip: false });
+        key: 'boundaries', ph: 'גבול שחשוב לכבד, אם יש', skip: false });
     },
     reflect: function () { return reflect(); }
   };
@@ -293,11 +332,13 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     ];
     if (S.mode === 'group') {
       rows.push(['האנשים', S.a.people, 'people'], ['הכוחות והקשרים', S.a.forces, 'forces'],
-        ['המטרה', [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · '), 'purpose'],
         ['מה כבר נעשה', S.a.done, 'done'],
+        ['הערך המכוון', S.a.gvalue, 'gvalue'],
+        ['הכוונה', [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · '), 'purpose'],
+        ['שאלת היציאה', S.a.call, 'gcall'],
         ['תנאים', S.a.meetings + ' מפגשים, ' + S.a.meetingMinutes + ' דקות כל אחד' + (S.a.boundaries ? ' · גבול: ' + S.a.boundaries : ''), 'gconditions']);
     } else {
-      rows.push(['הכוונה', howQ(S.a.curiosity), 'curiosity'],
+      rows.push(['הכוונה', howQ(S.a.curiosity), 'curiosity'], ['הערך', S.a.value, 'value'],
         ['תנאים', 'כ-' + S.a.minutes + ' דקות' + (S.a.boundaries ? ' · גבול: ' + S.a.boundaries : ''), 'conditions']);
     }
     var dl = h('dl', { 'class': 'heard' });
@@ -328,7 +369,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   function build() {
     S.a.themes = S.themes.slice();
     S.journey = E.compose({ level: S.level, mode: S.mode }, S.a, IDEAS);
-    S.swaps = {}; S.flowAt = null;
+    S.swaps = {}; S.flowAt = null; S.stepAt = 0;
     S.step = 'journey';
     var n = S.mode === 'group' ? S.journey.meetings.length : S.journey.stations.length;
     field.emerge(n, JSON.stringify(S.a));
@@ -341,7 +382,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var cur = sw != null ? (sw === -1 ? { rec: st.rec, why: st.why } : st.alts[sw]) : { rec: st.rec, why: st.why };
     var r = cur.rec, lv = S.level;
     var card = h('article', { 'class': 'stn' }, [
-      h('div', { 'class': 'stn-h' }, [h('span', { 'class': 'stn-n', text: idx }), h('span', { 'class': 'stn-role', text: st.roleName }),
+      h('div', { 'class': 'stn-h' }, [h('span', { 'class': 'stn-n', text: idx }), null,
         h('span', { 'class': 'stn-min', text: r.min ? 'כ-' + r.min + ' דקות' : '' })]),
       h('h4', { text: r.name }),
       h('p', { 'class': 'inv', text: r.invite || '' }),
@@ -371,7 +412,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       h('p', { 'class': 'kicker', text: (g ? 'שוטטות בדיאלוג משתתף' : 'מסע שוטטות אישי') + ' · אב-טיפוס' }),
       h('h2', { id: 'j-t', tabindex: '-1', text: 'מסע שוטטות' + (J.place ? ': ' + J.place : '') }),
       h('div', { 'class': 'j-meta' }, [
-        h('span', { text: 'דרגה: ' + lv.name }), h('span', { text: g ? J.meetings.length + ' מפגשים' : 'כ-' + J.minutes + ' דקות מתוך ' + J.budget }),
+        h('span', { text: g ? J.meetings.length + ' מפגשים' : 'כ-' + J.minutes + ' דקות מתוך ' + J.budget }),
         J.placeName ? h('span', { text: J.placeName }) : null
       ])
     ]);
@@ -383,11 +424,17 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       h('p', { 'class': 'mc-k', text: 'סיפור המקום, במילים שלכם' }),
       J.magic ? h('div', { 'class': 'mc-i magic' }, [h('dt', { text: 'הקסם' }), h('dd', { text: J.magic })]) : null,
       J.challenge ? h('div', { 'class': 'mc-i challenge' }, [h('dt', { text: 'האתגר' }), h('dd', { text: J.challenge })]) : null]));
-    if (J.boundaries) story.appendChild(h('p', { 'class': 'bound' }, [h('b', { text: 'מה חשוב לשמור: ' }), J.boundaries]));
+    if (!g && S.a.value) story.appendChild(h('p', { 'class': 'bound value' }, [h('b', { text: 'הערך שיוצאים איתו: ' }), S.a.value]));
+    if (g && S.a.gvalue) story.appendChild(h('p', { 'class': 'bound value' }, [h('b', { text: 'הערך המכוון: ' }), S.a.gvalue]));
+    var gInt = g ? [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · ') : '';
+    if (gInt) story.appendChild(h('p', { 'class': 'bound value' }, [h('b', { text: 'הכוונה: ' }), gInt]));
+    if (g && S.a.call) story.appendChild(h('div', { 'class': 'intent' }, [
+      h('span', { 'class': 'intent-k', text: 'שאלת היציאה או הקריאה' }), h('p', { 'class': 'intent-q', text: S.a.call })]));
+    if (J.boundaries) story.appendChild(h('p', { 'class': 'bound' }, [h('b', { text: 'גבול שחשוב לכבד: ' }), J.boundaries]));
     out.appendChild(story);
 
     if (!g) {
-      var fb = flowBlock(J);
+      var fb = viewBlock(J);
       if (fb) out.appendChild(fb);
       var more = h('details', { 'class': 'j-list' }, [h('summary', { text: 'המסע כרשימה' })]);
       if (J.lenses && J.lenses.offered.length) more.appendChild(lensBlock(J.lenses));
@@ -399,12 +446,12 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       if (!fb) more.open = true;
       out.appendChild(more);
     } else {
-      var gfb = flowBlock(J);
+      var gfb = viewBlock(J);
       if (gfb) out.appendChild(gfb);
       out.appendChild(h('div', { 'class': 'prep' }, [
         h('b', { text: 'הכנה עם המנחה' }),
         h('p', { 'class': 'small', text: 'הנושאים: ' + K.PREP.join(', ') + '. מה שכתבתם מופיע כאן במילים שלכם, ונשאר בדף הזה בלבד.' }),
-        h('dl', {}, [['האנשים', S.a.people], ['הכוחות והקשרים', S.a.forces], ['המטרה', S.a.purpose], ['מה כבר נעשה', S.a.done]]
+        h('dl', {}, [['האנשים', S.a.people], ['הכוחות והקשרים', S.a.forces], ['מה כבר נעשה', S.a.done]]
           .filter(function (x) { return x[1]; }).map(function (x) { return h('div', {}, [h('dt', { text: x[0] }), h('dd', {}, [h('q', { text: x[1] })])]); }))
       ]));
       if (J.frame) out.appendChild(h('div', { 'class': 'prep frame' }, [
@@ -421,9 +468,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         var tf = m.tool.found, t0 = tf[0];
         mt.appendChild(h('article', { 'class': 'stn tool' }, [
           h('div', { 'class': 'stn-h' }, [h('span', { 'class': 'stn-role', text: m.closing ? 'סיום רפלקטיבי וחגיגי' : 'כלי השתתפותי' }),
-            t0 && t0.time ? h('span', { 'class': 'stn-min', text: t0.time }) : (!m.closing && pur.length ? h('span', { 'class': 'stn-min', text: 'לפי המטרה: ' + pur.join(', ') }) : null)]),
+            t0 && t0.time ? h('span', { 'class': 'stn-min', text: t0.time }) : (!m.closing && pur.length ? h('span', { 'class': 'stn-min', text: 'לפי הכוונה: ' + pur.join(', ') }) : null)]),
           h('h4', { text: t0 ? t0.name : 'כלי למפגש' }),
-          h('p', { 'class': 'inv', text: t0 ? t0.essence : (m.tool.avail != null && m.tool.avail < 15 ? 'הרעיונות של המפגש ממלאים את רוב הזמן שלו, ולא נשאר מקום לכלי נוסף.' : 'לא מצאתי כלי שמתאים גם למטרה או למילים שכתבתם וגם לזמן שנשאר במפגש. אפשר לבחור כלי מהקטלוג, או להשתמש בכלי שאתם מכירים.') }),
+          h('p', { 'class': 'inv', text: t0 ? t0.essence : (m.tool.avail != null && m.tool.avail < 15 ? 'הרעיונות של המפגש ממלאים את רוב הזמן שלו, ולא נשאר מקום לכלי נוסף.' : 'לא מצאתי כלי שמתאים גם לכוונה או למילים שכתבתם וגם לזמן שנשאר במפגש. אפשר לבחור כלי מהקטלוג, או להשתמש בכלי שאתם מכירים.') }),
           t0 && t0.discover ? h('p', { 'class': 'note' }, [h('b', { text: 'מה הוא יכול לעזור לגלות: ' }), t0.discover]) : null,
           h('p', { 'class': 'tool-go' }, [
             t0 ? h('a', { 'class': 'more', href: '../' + t0.href, target: '_blank', rel: 'noopener', text: 'לפתוח את הכלי המלא' }) : null,
@@ -439,12 +486,20 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     }
 
     /* 05.12 (creator): the end is the harvest. One insight in your words, then the flow leaves as an image to share. */
-    var ins = h('textarea', { 'class': 'ans', rows: 2, id: 'j-ins', placeholder: J.depthQ || 'מה גילית?', 'aria-label': 'מה גילית בדרך?' });
+    var galV = S.view === 'gallery';
+    var ins = h('textarea', { 'class': 'ans', rows: 2, id: 'j-ins', placeholder: galV ? 'מה הקולאז\' מספר? תובנה, או הפלואו של הדרך במילים' : (J.depthQ || 'מה גילית?'), 'aria-label': 'מה גילית בדרך?' });
     ins.value = S.insight || ''; ins.addEventListener('input', function () { S.insight = ins.value; });
     var shareMsg = h('p', { 'class': 'small quiet', role: 'status' });
-    var end = h('div', { 'class': 'j-end' }, [
-      h('h3', { text: 'בסוף הדרך: מה גילית?' }), ins,
-      h('button', { type: 'button', 'class': 'btn primary', onclick: function () { shareFlow(shareMsg); } }, ['לשתף את הפלואו כתמונה']), shareMsg
+    var end = h('div', { 'class': 'j-end', id: 'j-end' }, [
+      h('p', { 'class': 'j-sec end-k', text: 'סיום השוטטות' }),
+      h('h3', { text: 'בסוף הדרך: מה גילית?' }),
+      /* celebration (06.12): recognition and gratitude, and a return to the value with an understanding that may have changed */
+      h('p', { 'class': 'small cel-q', text: 'ורגע של חגיגה: על מה אני מודה מהדרך הזו?' + (!g && S.a.value ? ' ומה השתנה ביחס לערך שיצאתי איתו, "' + S.a.value + '"?' : '') + (g && S.a.gvalue ? ' ומה השתנה ביחס לערך שהכווין אותנו, "' + S.a.gvalue + '"?' : '') }),
+      /* 06.12 (creator): value may also emerge on the way; asked only when none was written, never assumed */
+      (!g && !S.a.value) ? h('p', { 'class': 'small cel-q', text: 'האם במהלך השוטטות התבהר משהו שחשוב לך?' }) : null,
+      (g && !S.a.gvalue) ? h('p', { 'class': 'small cel-q', text: 'האם במהלך השוטטות התבהר משהו שחשוב לנו?' }) : null,
+      ins,
+      h('button', { type: 'button', 'class': 'btn primary', onclick: function () { if (galV) shareCollage(shareMsg); else shareFlow(shareMsg); } }, [galV ? 'לשתף את הקולאז\' כתמונה' : 'לשתף את הפלואו כתמונה']), shareMsg
     ]);
     if (false) end.appendChild(h('p', { 'class': 'small' }, ['ועוד שאלה לחזרה: מה השתנה בסיפור שלכם על הקסם והאתגר? ', h('span', { 'class': 'verify', text: 'הצעה' })]));
     out.appendChild(end);
@@ -515,15 +570,15 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var P = [];
     if (J.lenses && J.lenses.offered.length) P.push({ kind: 'lens', name: J.lenses.offered[0].name, role: 'עדשה לדרך', lens: J.lenses.offered[0] });
     if (J.mode === 'group') J.meetings.forEach(function (m, mi) {
-      m.ideas.forEach(function (st, i) { P.push({ kind: 'st', st: st, key: 'm' + mi + 'i' + i, idx: m.n + '.' + (i + 1), role: 'מפגש ' + m.n + ' · ' + st.roleName }); });
+      m.ideas.forEach(function (st, i) { P.push({ kind: 'st', st: st, key: 'm' + mi + 'i' + i, idx: m.n + '.' + (i + 1), role: 'מפגש ' + m.n }); });
       if (m.tool.found[0]) P.push({ kind: 'tool', t: m.tool.found[0], role: 'מפגש ' + m.n + ' · כלי השתתפותי' });
     });
-    else J.stations.forEach(function (st, i) { P.push({ kind: 'st', st: st, key: 's' + i, idx: i + 1, role: st.roleName }); });
+    else J.stations.forEach(function (st, i) { P.push({ kind: 'st', st: st, key: 's' + i, idx: i + 1, role: '' }); });
     if (J.mode !== 'group' && J.tools && J.tools[0]) P.push({ kind: 'tool', t: J.tools[0], role: 'ועוד כלי' });
     P.forEach(function (p) { if (p.kind === 'st') { var sw = S.swaps[p.key], c = sw != null && sw !== -1 ? p.st.alts[sw] : p.st; p.name = c.rec.name; } if (p.kind === 'tool') p.name = p.t.name; });
     return P;
   }
-  var FCOL = { 'קול': '#b5533c', 'צילום': '#3FB7A8', 'אה אה!': '#E3A857', 'וואלה!': '#3FB7A8', 'מילה': '#d9c48f' }, FICO = { 'קול': '♪', 'אה אה!': '!', 'וואלה!': '✦' };
+  var FCOL = { 'קול': '#b5533c', 'צילום': '#3FB7A8', 'אה אה!': '#E3A857', 'וואלה!': '#3FB7A8', 'מילה': '#d9c48f', 'תצפית': '#c9b98a' }, FICO = { 'קול': '♪', 'אה אה!': '!', 'וואלה!': '✦' };
   /* the hat of the route (de Bono, behind the scenes): read from the wanderer's own words; it colours the aha and wow moments */
   /* 06.12 (creator): no choice for the wanderer. The ground is laid by the temperature of the question:
      hot words (feeling) red, risk and weight black, play and invention green, hope and fulfilment yellow,
@@ -649,7 +704,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   function loadImg(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
   function canvasLines(ctx, t, maxW) { var w = String(t).split(/\s+/), L = [], c = ''; w.forEach(function (x) { var n = (c + ' ' + x).trim(); if (ctx.measureText(n).width > maxW && c) { L.push(c); c = x; } else c = n; }); if (c) L.push(c); return L; }
   function shareFlow(msg) {
-    var svg = $('.wf-svg'); if (!svg) return;
+    var svg = $('.wf-svg'); if (!svg && S.journey) { var P0 = flowPoints(S.journey); if (P0.length) svg = flowSvg(S.journey, P0); } if (!svg) return;
     msg.textContent = 'מכין תמונה…';
     var vb = svg.viewBox.baseVal, K2 = 1.8, Wc = vb.width * K2, top = 230, bottomPad = 60;
     var cl = svg.cloneNode(true), bgs = [].slice.call(cl.querySelectorAll('.wf-img')), bgInfo = bgs.map(function (im) { return { href: im.getAttribute('href'), y: +im.getAttribute('y'), flip: !!im.getAttribute('transform') }; });
@@ -659,7 +714,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var st = document.createElementNS(NS, 'style'); st.textContent = '.wf-n{font:700 22px sans-serif;fill:#fdfbf6}.wf-role{font:500 17px sans-serif;fill:#6a6352}.wf-name{font:700 23px sans-serif;fill:#1f3a5f}.wf-ic{font:700 20px sans-serif;fill:#fff}.wf-fw{font:500 15px sans-serif;fill:#1f3a5f;paint-order:stroke;stroke:#fdfbf6;stroke-width:4px}.wf-mo{font:700 19px sans-serif}';
     cl.insertBefore(st, cl.firstChild);
     var xml = new XMLSerializer().serializeToString(cl), url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
-    var ctx, cv = document.createElement('canvas'), q = howQ(S.journey.intention || S.a.curiosity || S.a.purpose || ''), insight = (S.insight || '').trim();
+    var ctx, cv = document.createElement('canvas'), q = (S.mode === 'group' && S.a.call) ? S.a.call.trim() : howQ(S.journey.intention || S.a.curiosity || S.a.purpose || ''), insight = (S.insight || '').trim();
     cv.width = Wc; var tmp = cv.getContext('2d'); tmp.font = '700 44px Heebo, sans-serif';
     var qL = q ? canvasLines(tmp, q, Wc - 120) : [], iL = []; tmp.font = '500 40px Heebo, sans-serif'; if (insight) iL = canvasLines(tmp, insight, Wc - 120);
     top = 90 + qL.length * 56 + 30; var bottom = insight ? 110 + iL.length * 52 + bottomPad : bottomPad + 40;
@@ -705,6 +760,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       img.src = url; } });
     var word = h('input', { type: 'text', 'class': 'ans small', placeholder: 'מילה או משפט', 'aria-label': 'מילה לליקוט', autocomplete: 'off', hidden: !S.wordOpen,
       onkeydown: function (e) { if (e.key === 'Enter' && word.value.trim()) { S.wordOpen = false; pocketAdd({ k: 'מילה', w: word.value.trim() }); } } });
+    /* the written observation comes from the five-stage page's trace journal (06.12): what I saw, and what it says to me */
+    var obs = h('div', { 'class': 'wf-obs', hidden: !S.obsOpen }, [
+      h('textarea', { 'class': 'ans small', rows: 3, placeholder: 'מה ראיתי, ומה זה אומר לי', 'aria-label': 'תצפית לליקוט' }),
+      h('button', { type: 'button', 'class': 'btn', onclick: function () { var v = obs.querySelector('textarea').value.trim(); if (!v) return; S.obsOpen = false; pocketAdd({ k: 'תצפית', w: v }); } }, ['לשים בכיס'])]);
     var msg = h('p', { 'class': 'small wf-msg', role: 'status' });
     function recToggle() {
       if (REC) { try { REC.stop(); } catch (e) {} return; }
@@ -724,9 +783,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       h('div', { 'class': 'wf-btns' }, [
         h('button', { type: 'button', onclick: function () { file.click(); } }, ['צילום']), recB,
         h('button', { type: 'button', onclick: function () { S.wordOpen = !S.wordOpen; word.hidden = !S.wordOpen; if (S.wordOpen) word.focus(); } }, ['מילה']),
+        h('button', { type: 'button', onclick: function () { S.obsOpen = !S.obsOpen; obs.hidden = !S.obsOpen; if (S.obsOpen) obs.querySelector('textarea').focus(); } }, ['תצפית']),
         h('button', { type: 'button', 'class': 'aha', style: 'border-color:' + HACC[hatFor(S.journey)] + ';color:#F7F2E8;background:' + HACC[hatFor(S.journey)] + '55', onclick: function () { pocketAdd({ k: 'אה אה!', w: '' }); } }, ['אה אה!']),
         h('button', { type: 'button', 'class': 'wow', style: 'border-color:' + HACC[hatFor(S.journey)] + ';color:#F7F2E8;background:' + HACC[hatFor(S.journey)] + '55', onclick: function () { pocketAdd({ k: 'וואלה!', w: '' }); } }, ['וואלה!'])]),
-      word, file, msg,
+      word, obs, file, msg,
       h('p', { 'class': 'small quiet wf-count', tabindex: '-1', text: (S.fruits.length ? 'בכיס ' + S.fruits.length + ' · ' : '') + 'נשמר בדף הזה בלבד.' })]);
   }
   /* zoom the illustration inside its own frame: + / − and free panning in every direction (06.12) */
@@ -750,6 +810,197 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     return h('div', { 'class': 'wf-zwrap' }, [h('div', { 'class': 'wf-zoom' }, [plus, minus]), h('div', { 'class': 'wf-paper' }, [sc])]);
   }
 
+  /* 06.12 (creator): one entrance and one set of questions, two ways to receive the route. The illustrated flow with the
+     pocket, or the five-stage page's way: one station at a time, with a trace journal. Same journey, same harvest. */
+  function viewBlock(J) {
+    var P = flowPoints(J);
+    if (!P.length) return null;
+    var v = S.view || 'flow';
+    /* 06.12 (creator): the choice reads as three clear ways to document the same route, not as three methods */
+    var OPTS = [['flow', 'על האיור, עם הכיס', 'כותבים, מצלמים ומקליטים על האיור של המסלול, ובסוף משתפים הכול כתמונה אחת.'],
+      ['gallery', 'גלריית צילומים וקולאז\'', 'מצלמים לאורך הדרך. בסוף נוצר קולאז\', וממנו מנסחים תובנה.'],
+      ['steps', 'צעד אחר צעד, עם יומן עקבות', 'נקודה אחת בכל פעם, ויומן קצר לכל נקודה.']];
+    var sw = h('div', { 'class': 'view-cards', role: 'group', 'aria-labelledby': 'view-h' }, OPTS.map(function (o) {
+      return h('button', { type: 'button', 'class': 'view-c' + (v === o[0] ? ' on' : ''), 'aria-pressed': v === o[0] ? 'true' : 'false',
+        onclick: function () { S.view = o[0]; renderJourney(); var w = $('.view-wrap'); if (w) w.scrollIntoView({ block: 'start' }); } }, [h('b', { text: o[1] }), h('span', { text: o[2] })]); }));
+    var box = h('div', { 'class': 'view-wrap' }, [
+      h('h3', { id: 'view-h', 'class': 'j-sec', text: 'איך לתעד את הדרך?' }),
+      h('p', { 'class': 'small quiet view-note', text: 'אותו מסלול. בוחרים רק איך לתעד אותו.' }), sw,
+      h('p', { 'class': 'small view-note', text: 'העקבות נשארות בזיכרון הדף כל עוד הוא פתוח. אם תסגרו או תטענו מחדש את הדף, הן עלולות להיעלם.' })]);
+    box.appendChild(v === 'steps' ? stepsBlock(J, P) : v === 'gallery' ? galleryBlock(J, P) : flowBlock(J));
+    box.appendChild(h('p', { 'class': 'to-end' }, [h('button', { type: 'button', 'class': 'btn', onclick: toEnd }, ['סיימתי לשוטט ↓'])]));
+    return box;
+  }
+  function toEnd() { var e = $('#j-end'); if (e) { e.scrollIntoView({ block: 'start', behavior: 'smooth' }); var t = $('#j-ins'); if (t) setTimeout(function () { t.focus({ preventScroll: true }); }, 400); }
+  }
+  /* 06.12 (creator): a second way of collecting. A photo gallery along the way; at the end a collage is made from it,
+     and from the collage the wanderer words an insight or a flow. Everything is processed here, in the browser:
+     no photo leaves the device. The collage reads as a wandering journal: one main photo, the others in varied sizes,
+     optional words, calm paper, and a faint line of traces that joins them in the order they were met. */
+  var GAL_MAX = 2400, GAL_THUMB = 360;
+  function galleryBlock(J, P) {
+    S.gallery = S.gallery || [];
+    var file = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: function (e) {
+      var files = [].slice.call(e.target.files || []), left = files.length;
+      files.forEach(function (fl) {
+        var img = new Image(), url = URL.createObjectURL(fl);
+        img.onload = function () {
+          var mk = function (px, q) { var k = Math.min(1, px / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); };
+          S.gallery.push({ img: mk(GAL_THUMB, .8), big: mk(GAL_MAX, .9), w: img.width, h: img.height, cap: '', t: new Date().toTimeString().slice(0, 5) });
+          URL.revokeObjectURL(url); if (--left === 0) renderJourney(); };
+        img.onerror = function () { URL.revokeObjectURL(url); if (--left === 0) renderJourney(); };
+        img.src = url; }); } });
+    var box = h('section', { 'class': 'gal', 'aria-labelledby': 'gal-h' }, [
+      h('h3', { id: 'gal-h', 'class': 'j-sec', text: 'גלריית השוטטות' }),
+      h('p', { 'class': 'small', text: 'מצלמים לאורך הדרך. בסוף נוצר מהצילומים קולאז\', ומתוכו מנסחים תובנה או פלואו.' }),
+      h('p', { 'class': 'small quiet gal-route' }, [h('b', { text: 'הדרך: ' }), P.map(function (p) { return p.name; }).join(' · ')]),
+      file, h('button', { type: 'button', 'class': 'btn gal-add', onclick: function () { file.click(); } }, ['להוסיף צילום'])]);
+    var cv = null;
+    var redraw = function () { if (cv) drawCollage(cv); };
+    var move = function (i, d) { var j = i + d; if (j < 0 || j >= S.gallery.length) return; var x = S.gallery[i]; S.gallery[i] = S.gallery[j]; S.gallery[j] = x; renderJourney(); };
+    if (S.gallery.length) {
+      box.appendChild(h('p', { 'class': 'small quiet', text: 'הצילום הראשון הוא המרכזי בקולאז\'. אפשר לבחור צילום אחר עם ★, לשנות סדר, ולהוסיף מילה לכל צילום.' }));
+      box.appendChild(h('ol', { 'class': 'gal-grid' }, S.gallery.map(function (g, i) {
+        var cap = h('input', { type: 'text', 'class': 'gal-cap', maxlength: 40, placeholder: 'מילה, אם רוצים', 'aria-label': 'מילה לצילום ' + (i + 1), autocomplete: 'off' });
+        cap.value = g.cap || ''; cap.addEventListener('input', function () { g.cap = cap.value; clearTimeout(S.capT); S.capT = setTimeout(redraw, 300); });
+        return h('li', { 'class': i === 0 ? 'main' : '' }, [
+          h('img', { src: g.img, alt: 'צילום ' + (i + 1) + ' מהדרך' + (i === 0 ? ', הצילום המרכזי' : '') }),
+          h('div', { 'class': 'gal-tools' }, [
+            h('button', { type: 'button', 'aria-label': 'לבחור כצילום המרכזי', 'aria-pressed': i === 0 ? 'true' : 'false', onclick: function () { if (!i) return; S.gallery.unshift(S.gallery.splice(i, 1)[0]); renderJourney(); } }, ['★']),
+            h('button', { type: 'button', 'aria-label': 'להקדים', disabled: i === 0, onclick: function () { move(i, -1); } }, ['→']),
+            h('button', { type: 'button', 'aria-label': 'לאחר', disabled: i === S.gallery.length - 1, onclick: function () { move(i, 1); } }, ['←']),
+            h('button', { type: 'button', 'aria-label': 'להסיר את צילום ' + (i + 1), onclick: function () { S.gallery.splice(i, 1); renderJourney(); } }, ['×'])]),
+          cap]); })));
+      cv = h('canvas', { 'class': 'gal-cv', width: 1200, height: 900, role: 'img', 'aria-label': 'קולאז\' מצילומי הדרך' });
+      var hiMsg = h('span', { 'class': 'small quiet', role: 'status' });
+      box.appendChild(h('div', { 'class': 'gal-col' }, [h('p', { 'class': 'small quiet', text: 'הקולאז\' מהדרך.' }), cv,
+        h('p', { 'class': 'gal-acts' }, [
+          h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.cSeed = (S.cSeed || 1) + 1; redraw(); } }, ['קומפוזיציה אחרת']),
+          h('button', { type: 'button', 'class': 'linkish', onclick: function () { downloadCollage(hiMsg); } }, ['להוריד את הקולאז\' באיכות גבוהה']), hiMsg])]));
+      drawCollage(cv);
+    }
+    return box;
+  }
+  /* layout in units of a 4:3 page. The first photo is the main one; the rest find their places beside it, in varied sizes. */
+  function collageLayout(n, seed) {
+    var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (var z = 0; z < 5; z++) rnd();
+    var W = 4, H = 3, m = .16, g = .1, R = [];
+    if (n === 1) return { rnd: rnd, rects: [[m * 3, m, W - m * 6, H - m * 2]] };
+    var flip = rnd() < .5, mw = n === 2 ? (W - 2 * m - g) * .58 : (W - 2 * m - g) * .54;
+    var mx = flip ? m : W - m - mw;  /* RTL first: the main photo usually sits on the right */
+    R.push([mx, m, mw, H - 2 * m]);
+    var sx = flip ? m + mw + g : m, sw = W - 2 * m - g - mw, k = n - 1, y = m, hh = H - 2 * m;
+    if (k === 1) { R.push([sx, m + hh * .18, sw, hh * .64]); return { rnd: rnd, rects: R }; }
+    /* one larger secondary photo on top, the others in a row or two below it */
+    var big = k >= 3 ? hh * .46 : (hh - g) / 2;
+    R.push([sx, y, sw, big]); y += big + g; k--;
+    var rows = k <= 3 ? 1 : 2, per = Math.ceil(k / rows), rh = (H - m - y - g * (rows - 1)) / rows;
+    for (var r = 0; r < rows; r++) {
+      var cnt = Math.min(per, k - r * per), cw = (sw - g * (cnt - 1)) / cnt;
+      for (var c = 0; c < cnt; c++) R.push([sx + c * (cw + g), y + r * (rh + g), cw, rh]);
+    }
+    return { rnd: rnd, rects: R };
+  }
+  function drawCollage(cv) {
+    var list = S.gallery || [], n = Math.min(list.length, 13), W = cv.width, H = cv.height, u = W / 4, ctx = cv.getContext('2d');
+    ctx.fillStyle = '#F3EEE4'; ctx.fillRect(0, 0, W, H);
+    if (!n) return Promise.resolve(cv);
+    var L = collageLayout(n, S.cSeed || 1), rects = L.rects, rnd = L.rnd;
+    return Promise.all(list.slice(0, n).map(function (g) { return loadImg(g.big || g.img); })).then(function (imgs) {
+      /* a faint line of traces joins the photos in the order they were met */
+      ctx.save(); ctx.strokeStyle = 'rgba(180,140,60,.45)'; ctx.lineWidth = u * .008; ctx.setLineDash([u * .02, u * .03]); ctx.beginPath();
+      rects.forEach(function (r, i) { var x = (r[0] + r[2] / 2) * u, y = (r[1] + r[3] / 2) * u; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.stroke(); ctx.restore();
+      imgs.forEach(function (im, i) {
+        var r = rects[i], cap = (list[i].cap || '').trim(), capH = cap ? u * (i ? .1 : .13) : 0, pad = u * (i ? .022 : .03);
+        var bw = r[2] * u, bh = r[3] * u, iw = bw - pad * 2, ih = bh - pad * 2 - capH;
+        var s2 = Math.max(iw / im.width, ih / im.height), sw2 = iw / s2, sh2 = ih / s2, sx = (im.width - sw2) / 2, sy = (im.height - sh2) / 2;
+        ctx.save(); ctx.translate((r[0] + r[2] / 2) * u, (r[1] + r[3] / 2) * u); ctx.rotate((rnd() - .5) * (i ? .05 : .02));
+        ctx.shadowColor = 'rgba(15,45,74,.18)'; ctx.shadowBlur = u * .03; ctx.shadowOffsetY = u * .008;
+        ctx.fillStyle = '#FFFDF8'; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.shadowColor = 'transparent';
+        ctx.drawImage(im, sx, sy, sw2, sh2, -bw / 2 + pad, -bh / 2 + pad, iw, ih);
+        if (cap) { ctx.fillStyle = '#1f3a5f'; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = '400 ' + Math.round(u * (i ? .05 : .065)) + 'px Heebo, sans-serif'; ctx.fillText(cap, 0, bh / 2 - pad / 2 - capH / 2, iw); }
+        ctx.restore();
+      });
+      return cv;
+    });
+  }
+  function canvasOut(cv, name, title, msg) {
+    cv.toBlob(function (blob) {
+      var file = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: title }).then(function () { msg.textContent = ''; }).catch(function () { msg.textContent = ''; });
+      else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = 'התמונה ירדה למכשיר. משם אפשר לשלוח או להדפיס אותה.'; }
+    }, 'image/png');
+  }
+  /* the collage alone, 3600 × 2700 pixels: enough for sharing and for a print of about 30 × 23 cm at 300 dpi */
+  function downloadCollage(msg) {
+    if (!S.gallery || !S.gallery.length) return;
+    msg.textContent = 'מכין תמונה באיכות גבוהה…';
+    var col = document.createElement('canvas'); col.width = 3600; col.height = 2700;
+    drawCollage(col).then(function () { canvasOut(col, 'collage-shotetut.png', 'הקולאז\' של השוטטות שלי', msg); })
+      .catch(function () { msg.textContent = 'לא הצלחתי להכין תמונה כאן. אפשר לצלם את המסך.'; });
+  }
+  function shareCollage(msg) {
+    if (!S.gallery || !S.gallery.length) { msg.textContent = 'צריך לפחות צילום אחד כדי ליצור קולאז\'.'; return; }
+    msg.textContent = 'מכין תמונה…';
+    var Wc = 2400, k = 2, col = document.createElement('canvas'); col.width = Wc; col.height = Wc * 3 / 4;
+    drawCollage(col).then(function () {
+      var cv = document.createElement('canvas'), tmp = cv.getContext('2d'), insight = (S.insight || '').trim(),
+        q = (S.mode === 'group' && S.a.call) ? S.a.call.trim() : howQ(S.journey.intention || S.a.curiosity || S.a.purpose || '');
+      tmp.font = '700 ' + 44 * k + 'px Heebo, sans-serif'; var qL = q ? canvasLines(tmp, q, Wc - 120 * k) : [];
+      tmp.font = '500 ' + 40 * k + 'px Heebo, sans-serif'; var iL = insight ? canvasLines(tmp, insight, Wc - 120 * k) : [];
+      var top = (90 + qL.length * 56 + 30) * k; cv.width = Wc; cv.height = top + col.height + (insight ? (110 + iL.length * 52 + 60) * k : 100 * k);
+      var ctx = cv.getContext('2d'); ctx.fillStyle = '#0F2D4A'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(col, 0, top);
+      ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = '#E3A857'; ctx.font = '500 ' + 30 * k + 'px Heebo, sans-serif'; ctx.fillText('הקולאז\' של השוטטות שלי', Wc - 60 * k, 60 * k);
+      ctx.fillStyle = '#F7F2E8'; ctx.font = '700 ' + 44 * k + 'px Heebo, sans-serif'; qL.forEach(function (l, i) { ctx.fillText(l, Wc - 60 * k, (120 + i * 56) * k); });
+      if (insight) { var y0 = top + col.height + 70 * k; ctx.fillStyle = '#E3A857'; ctx.font = '500 ' + 30 * k + 'px Heebo, sans-serif'; ctx.fillText('מה גיליתי', Wc - 60 * k, y0); ctx.fillStyle = '#F7F2E8'; ctx.font = '500 ' + 40 * k + 'px Heebo, sans-serif'; iL.forEach(function (l, i) { ctx.fillText(l, Wc - 60 * k, y0 + (56 + i * 52) * k); }); }
+      ctx.textAlign = 'left'; ctx.direction = 'ltr'; ctx.fillStyle = '#8fa3b8'; ctx.font = '400 ' + 26 * k + 'px Heebo, sans-serif'; ctx.fillText('ecosystemicflaneur.com', 60 * k, cv.height - 28 * k);
+      canvasOut(cv, 'collage-shotetut.png', 'הקולאז\' של השוטטות שלי', msg);
+    }).catch(function () { msg.textContent = 'לא הצלחתי להכין תמונה כאן. אפשר לצלם את המסך.'; });
+  }
+  var JOURNAL = ['תצפית', 'פרשנות שלי', 'מילה ששמעתי'];
+  function stepsBlock(J, P) {
+    var i = Math.min(S.stepAt || 0, P.length - 1), pt = P[i];
+    var card = h('article', { 'class': 'stn wst-card' }, [
+      h('div', { 'class': 'stn-h' }, [h('span', { 'class': 'stn-n', text: (i + 1) + ' / ' + P.length }), h('span', { 'class': 'stn-role', text: pt.role || '' })]),
+      h('h4', { text: pt.name })]);
+    if (pt.kind === 'st') {
+      var sw = S.swaps[pt.key], c = sw != null && sw !== -1 ? pt.st.alts[sw] : pt.st;
+      card.appendChild(h('p', { 'class': 'inv', text: c.rec.invite || '' }));
+      if (S.mode !== 'group' && K.STOPS[pt.st.role]) card.appendChild(h('p', { 'class': 'stop-at' }, [h('b', { text: 'איפה לעצור: ' }), K.STOPS[pt.st.role]]));
+      if (c.rec.note && (S.mode === 'group' || S.level === 'l1')) card.appendChild(h('p', { 'class': 'note' }, [h('b', { text: S.mode === 'group' ? 'למנחה: ' : 'טיפ: ' }), c.rec.note]));
+    } else if (pt.kind === 'lens') {
+      card.appendChild(h('p', { 'class': 'inv', text: pt.lens.practice }));
+      if (pt.lens.try) card.appendChild(h('p', { 'class': 'lens-t' }, [h('b', { text: 'אם תרצו: ' }), pt.lens.try]));
+    } else if (pt.kind === 'tool') {
+      card.appendChild(h('p', { 'class': 'inv', text: pt.t.essence || '' }));
+      card.appendChild(h('p', {}, [h('a', { 'class': 'more', href: '../' + pt.t.href, target: '_blank', rel: 'noopener', text: 'לפתוח את הכלי המלא' })]));
+    }
+    var kind = S.jKind || JOURNAL[0];
+    var ta = h('textarea', { 'class': 'ans small', rows: 2, placeholder: 'מה עלה כאן?', 'aria-label': 'רשומה ביומן העקבות' });
+    var jr = h('div', { 'class': 'wst-journal' }, [
+      h('b', { text: 'יומן עקבות' }),
+      h('div', { 'class': 'chips', role: 'group', 'aria-label': 'סוג הרשומה' }, JOURNAL.map(function (k) {
+        return h('button', { type: 'button', 'class': 'opt' + (k === kind ? ' on' : ''), 'aria-pressed': k === kind ? 'true' : 'false', onclick: function () { S.jKind = k; renderJourney(); } }, [k]); })),
+      ta,
+      h('div', { 'class': 'q-nav' }, [
+        h('button', { type: 'button', 'class': 'btn', onclick: function () { var v = ta.value.trim(); if (!v) return; S.fruits.push({ k: kind, w: v, at: i, t: new Date().toTimeString().slice(0, 5) }); renderJourney(); } }, ['להוסיף']),
+        h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.fruits.push({ k: 'אה אה!', w: ta.value.trim(), at: i, t: new Date().toTimeString().slice(0, 5) }); renderJourney(); } }, ['אה אה!']),
+        h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.fruits.push({ k: 'וואלה!', w: ta.value.trim(), at: i, t: new Date().toTimeString().slice(0, 5) }); renderJourney(); } }, ['וואלה!'])])]);
+    var here = S.fruits.filter(function (f) { return f.at === i; });
+    if (here.length) jr.appendChild(h('ul', { 'class': 'fr-list' }, here.map(function (f) { return h('li', {}, [h('b', { text: f.k }), ' ', f.w || '', f.au ? h('audio', { controls: true, preload: 'none', src: f.au }) : null, h('small', { text: ' ' + f.t })]); })));
+    jr.appendChild(h('p', { 'class': 'small quiet', text: 'נשמר בדף הזה בלבד. אותו ליקוט מופיע גם על האיור.' }));
+    var nav = h('div', { 'class': 'wst-nav' }, [
+      h('button', { type: 'button', 'class': 'btn', disabled: i === 0, onclick: function () { S.stepAt = i - 1; renderJourney(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['→ הנקודה הקודמת']),
+      i === P.length - 1 ? h('button', { type: 'button', 'class': 'btn primary', onclick: toEnd }, ['לסיום הדרך ↓'])
+        : h('button', { type: 'button', 'class': 'btn primary', onclick: function () { S.stepAt = i + 1; renderJourney(); var t = $('.wst-card h4'); if (t) t.scrollIntoView({ block: 'center' }); } }, ['הנקודה הבאה ←'])]);
+    return h('section', { 'class': 'wst', 'aria-labelledby': 'wst-h' }, [
+      h('h3', { id: 'wst-h', 'class': 'j-sec', text: 'צעד אחר צעד' }),
+      h('p', { 'class': 'small', text: 'נקודה אחת בכל פעם. אפשר לרשום ביומן העקבות מה עלה בכל נקודה.' }),
+      card, jr, nav]);
+  }
   function flowBlock(J) {
     var P = flowPoints(J);
     if (!P.length) return null;
@@ -785,17 +1036,15 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     if (S.step === 'level' && !S.ret) { go(f[firstAsk(f)]); return; }
     if (S.ret) { var r = S.ret; S.ret = null; go(r); return; }
     var i = f.indexOf(S.step);
-    if (S.step !== 'intro' && S.step !== 'path' && STEP_KEY[S.step]) field.set(S.step, RING[S.step], STEP_KEY[S.step]());
-    if (S.path === 'meet' && S.step === 'path' && S.introSeen) i++; // the introduction is offered once
-    if (S.step === 'mode' && S.path && S.level && !S.ret) { go(f[firstAsk(f)]); return; } // a changed path keeps the answers
+    if (S.step !== 'intro' && STEP_KEY[S.step]) field.set(S.step, RING[S.step], STEP_KEY[S.step]());
     go(f[Math.min(i + 1, f.length - 1)]);
   }
   function firstAsk(f) { return f.indexOf('place'); }
   var STEP_KEY = {
     place: function () { return S.a.place; }, magic: function () { return S.a.magic; }, challenge: function () { return S.a.challenge; },
-    curiosity: function () { return S.a.curiosity; }, conditions: function () { return S.a.minutes + S.a.boundaries; },
+    curiosity: function () { return S.a.curiosity; }, value: function () { return S.a.value; }, conditions: function () { return S.a.minutes + S.a.boundaries; },
     people: function () { return S.a.people + S.a.groupSize; }, forces: function () { return S.a.forces; },
-    purpose: function () { return S.a.purpose + S.a.purposes.join(); }, done: function () { return S.a.done; },
+    purpose: function () { return S.a.purpose + S.a.purposes.join(); }, done: function () { return S.a.done; }, gvalue: function () { return S.a.gvalue; }, gcall: function () { return S.a.call; },
     gconditions: function () { return S.a.meetings + '·' + S.a.meetingMinutes + S.a.boundaries; }
   };
   function go(step) {
@@ -818,8 +1067,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var items = [];
     if (S.step === 'reflect' || S.step === 'journey') {
       if (S.mode) items.push(['שביל', byId(K.MODES, S.mode).name, 'mode']);
-      if (S.path) items.push(['מסלול', byId(K.PATHS, S.path).label, 'path']);
-      if (S.level) items.push(['דרגה', byId(K.LEVELS, S.level).name, 'level']);
+      /* 06.12 (creator): the level stays an internal setting, never a label given to the wanderer */
     }
     items.forEach(function (it) {
       trail.appendChild(h('button', { type: 'button', 'class': 'tr', onclick: function () { if (S.step === 'journey' || S.step === 'reflect') S.ret = 'reflect'; go(it[2]); } },
@@ -836,7 +1084,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     prog.innerHTML = '';
     if (S.step === 'journey') { prog.hidden = true; return; }
     prog.hidden = false;
-    var f = flow(), qs = f.filter(function (st) { return st !== 'mode' && st !== 'path' && st !== 'intro'; });
+    var f = flow(), qs = f.filter(function (st) { return st !== 'mode' && st !== 'intro'; });
     var i = qs.indexOf(S.step);
     if (i < 0) {  /* the entrance: no count yet, the length depends on the path */
       prog.appendChild(h('p', { 'class': 'prog-t' }, [h('b', { text: SHORT[S.step] })]));
@@ -864,7 +1112,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     } else panel.appendChild(STEPS[step]());
     field.focus(RING[step]);
     center.querySelector('b').textContent = S.step === 'journey' ? 'המסע' : SHORT[step];
-    var qs = flow().filter(function (st) { return st !== 'mode' && st !== 'path' && st !== 'intro'; }), i = qs.indexOf(step);
+    var qs = flow().filter(function (st) { return st !== 'mode' && st !== 'intro'; }), i = qs.indexOf(step);
     center.querySelector('span').textContent = i < 0 ? '' : (i + 1) + ' / ' + qs.length;
     renderTrail(); renderProg();
     if (focus) {
@@ -878,6 +1126,6 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   }
 
   var DOOR = { '#personal': 'solo', '#participatory': 'group' }[location.hash];
-  if (DOOR) { S.mode = DOOR; field.set('mode', 0, DOOR); S.back = ['mode']; S.step = 'path'; }
+  if (DOOR) { S.mode = DOOR; S.level = DOOR === 'group' ? 'l3' : 'l2'; field.set('mode', 0, DOOR); S.back = ['mode']; S.step = 'place'; }
   render();
 })();
