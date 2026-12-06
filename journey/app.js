@@ -729,13 +729,34 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       word, file, msg,
       h('p', { 'class': 'small quiet wf-count', tabindex: '-1', text: (S.fruits.length ? 'בכיס ' + S.fruits.length + ' · ' : '') + 'נשמר בדף הזה בלבד.' })]);
   }
+  /* zoom the illustration inside its own frame: + / − and free panning in every direction (06.12) */
+  var ZS = [1, 1.5, 2, 3];
+  function zoomPaper(svg) {
+    var z = S.zoom || 1;
+    var zin = h('div', { 'class': 'wf-zin', style: 'width:' + z * 100 + '%' }, [svg]);
+    var sc = h('div', { 'class': 'wf-scroll' + (z > 1 ? ' on' : '') }, [zin]);
+    sc.addEventListener('scroll', function () { S.zpos = [sc.scrollLeft / (zin.offsetWidth || 1), sc.scrollTop / (zin.offsetHeight || 1)]; }, { passive: true });
+    function set(nz) {
+      var cx = (sc.scrollLeft + sc.clientWidth / 2) / (zin.offsetWidth || 1), cy = (sc.scrollTop + sc.clientHeight / 2) / (zin.offsetHeight || 1);
+      S.zoom = nz; zin.style.width = nz * 100 + '%'; sc.classList.toggle('on', nz > 1);
+      sc.scrollLeft = cx * zin.offsetWidth - sc.clientWidth / 2; sc.scrollTop = cy * zin.offsetHeight - sc.clientHeight / 2;
+      minus.disabled = nz <= ZS[0]; plus.disabled = nz >= ZS[ZS.length - 1];
+    }
+    function step(d) { var i = ZS.indexOf(S.zoom || 1); set(ZS[Math.max(0, Math.min(ZS.length - 1, (i < 0 ? 0 : i) + d))]); }
+    var plus = h('button', { type: 'button', 'aria-label': 'להגדיל את האיור', onclick: function () { step(1); } }, ['+']);
+    var minus = h('button', { type: 'button', 'aria-label': 'להקטין את האיור', onclick: function () { step(-1); } }, ['−']);
+    minus.disabled = z <= ZS[0]; plus.disabled = z >= ZS[ZS.length - 1];
+    if (z > 1 && S.zpos) requestAnimationFrame(function () { sc.scrollLeft = S.zpos[0] * zin.offsetWidth; sc.scrollTop = S.zpos[1] * zin.offsetHeight; });
+    return h('div', { 'class': 'wf-zwrap' }, [h('div', { 'class': 'wf-zoom' }, [plus, minus]), h('div', { 'class': 'wf-paper' }, [sc])]);
+  }
+
   function flowBlock(J) {
     var P = flowPoints(J);
     if (!P.length) return null;
     var box = h('section', { 'class': 'wf', 'aria-labelledby': 'wf-h' }, [
       h('h3', { id: 'wf-h', 'class': 'j-sec', text: 'פלואו השוטטות' }),
       h('p', { 'class': 'small', text: 'נוגעים בנקודה כדי לפתוח את הכלי.' }),
-      h('div', { 'class': 'wf-paper' }, [flowSvg(J, P)]), pocket()]);
+      zoomPaper(flowSvg(J, P)), pocket()]);
     if (S.fruits.some(function (f) { return f.au || f.w; })) box.appendChild(h('ul', { 'class': 'fr-list wf-list' }, S.fruits.map(function (f) {
       return h('li', {}, [h('b', { text: f.k }), ' ', f.w || '', f.au ? h('audio', { controls: true, preload: 'none', src: f.au }) : null, h('small', { text: ' ' + f.t + ' · ' + (P[f.at] ? P[f.at].name : '') })]); })));
     return box;
@@ -785,7 +806,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   }
   function back() { var p = S.back.pop(); if (p) { S.step = p; render(true); } }
   function restart() {
-    S.step = 'mode'; S.back = []; S.ret = null; S.path = null; S.level = null; S.levelChosen = false; S.mode = null; S.themes = null; S.journey = null; S.fruits = []; S.flowAt = null; S.insight = '';
+    S.step = 'mode'; S.back = []; S.ret = null; S.path = null; S.level = null; S.levelChosen = false; S.mode = null; S.themes = null; S.journey = null; S.fruits = []; S.flowAt = null; S.insight = ''; S.zoom = 1; S.zpos = null;
     Object.keys(S.a).forEach(function (k) { S.a[k] = Array.isArray(S.a[k]) ? [] : (k === 'minutes' ? 45 : k === 'meetings' ? 2 : k === 'meetingMinutes' ? 90 : ''); });
     field.reset(); out.hidden = true; render(true);
   }
