@@ -709,7 +709,7 @@ def p_harvest(ctx):
     body = f'''<section class="hero inner short jr-hero" data-listen>
 <div class="field" data-field="harvest-w" data-density=".5" data-anchor=".2,.7"></div>
 <div class="wrap" style="min-height:0;padding-block:clamp(24px,4vw,48px) 6px;grid-template-columns:minmax(0,1fr)"><div class="hero-text"><p class="kick">שוטטות משתתפת</p><h1>הקציר המשותף</h1>
-<p class="lead">הקבוצה משוטטת שוב, הפעם בין העקבות, הסיפורים והמשמעויות שהמשתתפים הביאו. כל אחד חקר בדרך שלו, ויחד אפשר לגלות מה שאף אחד לא יכול היה לראות לבד.</p></div></div></section>
+<p class="lead">המקום שבו הקבוצה נפגשת אחרי השוטטות. המנחה מניח על קיר אחד את העקבות שהמשתתפים הביאו, והקבוצה מגיבה, מחברת ומגלה יחד מה שאף אחד לא יכול היה לראות לבד.</p></div></div></section>
 <div class="hv-page" id="hv-app"><noscript><p>מרחב הקציר פועל בתוך הדפדפן, וצריך JavaScript.</p></noscript></div>'''
     head = (f'<meta http-equiv="Content-Security-Policy" content="{HARVEST_CSP}">\n'
             f'<link rel="stylesheet" href="{R}site.css">\n<link rel="stylesheet" href="{R}journey/journey.css">\n<link rel="stylesheet" href="{R}journey/harvest.css">\n')

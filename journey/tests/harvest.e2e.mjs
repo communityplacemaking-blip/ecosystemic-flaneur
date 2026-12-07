@@ -389,6 +389,98 @@ await t('phone: no free canvas; islands as a list, a trace opens to its echoes',
 });
 
 /* ---------------------------------------------------------------- 5. the personal companion is the one on main */
+/* ---------------------------------------------------------------- 5. a first-time user (07.12): intro, help, hints, tips, key, walkthrough */
+const FIRST = { desktop: { viewport: { width: 1366, height: 900 } }, tablet: { ...devices['iPad (gen 7) landscape'] }, phone: { ...devices['iPhone 13'] } };
+await t('first time (desktop): an intro, the three actions explained, hints on selecting, a tip after each action, a key', async () => {
+  const ctx = await ctxFor(browser, FIRST.desktop); const page = await ctx.newPage(); watch(page);
+  await page.goto(BASE + '/journey/harvest/'); await page.waitForSelector('#hv-hfile', { state: 'attached' });
+  await page.setInputFiles('#hv-hfile', harvestFile); await page.waitForSelector('#hv-wall .hv-tr');
+  const intro = page.locator('.hv-intro');
+  assert.match(await intro.textContent(), /זה קיר העקבות/);
+  assert.deepEqual(await intro.locator('.hv-act-k').allTextContents(), ['איים', 'קווים', '1הדים']);
+  await shot(page, '20-first-intro');
+  await page.click('text=הבנתי, להתחיל'); assert.equal(await page.locator('.hv-intro').count(), 0);
+  // the help: three actions, five kinds of line, how they meet (not a sequence), the map, the method
+  await page.click('.hv-tool:has-text("איך זה עובד?")');
+  const help = page.locator('.hv-help');
+  assert.deepEqual(await help.locator('.hv-rk b').allTextContents(), ['חיבור', 'דפוס חוזר', 'מתח', 'סתירה', 'הפתעה']);
+  assert.match(await help.textContent(), /מה נגע בי\? · מה הפתיע אותי\? · למה התחברתי\? · איזו מחשבה התעוררה בי\?/);
+  assert.deepEqual(await help.locator('.hv-flow7 li').allTextContents(), ['עקבות אישיות', 'הדים', 'איים וקווים', 'תגליות ושאלות חדשות', 'הקציר המשותף']);
+  assert.match(await help.textContent(), /זה לא סדר חובה/);
+  assert.match(await help.textContent(), /לא כל עקבה צריכה להיות באי, לא כל עקבה צריכה הד, ולא כל קו צריך להוביל למסקנה/);
+  assert.match(await help.textContent(), /ההדים מופיעים ברשומה הכתובה/);
+  await shot(page, '21-help');
+  await page.click('.hv-side-x');
+  // key under the wall
+  assert.match(await page.locator('.hv-key').textContent(), /אי.*קו.*קו של מתח.*הדים לעקבה/s);
+  // hints while selecting
+  await page.click('.hv-tr:has-text("שקט")', { position: { x: 20, y: 20 } });
+  assert.match(await page.locator('.hv-hint').textContent(), /לפתוח אותה ולכתוב הד/);
+  await page.click('.hv-tr:has-text("מי עוד לא כאן")', { position: { x: 20, y: 20 } });
+  assert.match(await page.locator('.hv-hint').textContent(), /לקבץ אותן לאי, או למתוח ביניהן קו/);
+  await page.fill('#new-isl', 'שקט ושאלה'); await page.click('.hv-form button:has-text("לקבץ לאי")');
+  assert.match(await page.locator('.hv-tip').textContent(), /נוצר אי "שקט ושאלה"\. הצל הרך/);
+  await shot(page, '22-tip-island');
+  await page.click('.hv-tip-x'); assert.equal(await page.locator('.hv-tip').count(), 0);
+  await ctx.close();
+});
+
+async function walkthrough(kind) {
+  const ctx = await ctxFor(browser, FIRST[kind]); const page = await ctx.newPage(); watch(page);
+  await page.goto(BASE + '/journey/harvest/'); await page.waitForSelector('.hv-tourcta');
+  await page.click('text=סיור מודרך קצר על קיר לדוגמה');
+  const card = page.locator('.hv-tour');
+  assert.match(await card.textContent(), /1 מתוך 8/);
+  if (kind !== 'phone') assert.equal(await page.locator('#hv-wall .hv-tr').count(), 6); else assert.ok(await page.locator('.hv-ph-tr').count() === 6);
+  assert.equal(await page.locator('.hv-intro').count(), 0, 'no intro over the walkthrough');
+  const steps = ['לבחור אותן', 'לקבץ לאי', 'למתוח קו', 'להוסיף הד', 'להוסיף תגלית', 'לפתוח את המפה'];
+  await card.locator('text=הבא').click();
+  for (const s of steps) {
+    await card.locator(`button:has-text("${s}")`).click();
+    if (s === 'לקבץ לאי' && kind !== 'phone') { await page.waitForSelector('.hv-isl-l'); assert.match(await page.locator('.hv-isl-l').textContent(), /הספסל כמקום מפגש/); }
+    if (s === 'למתוח קו' && kind !== 'phone') await page.waitForSelector('.hv-rel-l');
+    if (s === 'להוסיף הד') { assert.match(await page.locator('.hv-echo').textContent(), /שמישהי עוד אופה לשכנים/); await shot(page, `23-tour-echo-${kind}`); }
+    if (s === 'לבחור אותן' && kind !== 'phone') await shot(page, `24-tour-select-${kind}`);
+    if (s === 'לפתוח את המפה') { await page.waitForFunction(() => { const i = document.querySelector('.hv-map'); return i && i.naturalWidth === 1600; }); await shot(page, `25-tour-map-${kind}`); }
+    await card.locator('button:has-text("הבא")').click();
+  }
+  assert.match(await card.textContent(), /8 מתוך 8/);
+  await card.locator('text=לסיים ולחזור לקיר שלי').click();
+  assert.equal(await page.locator('.hv-tour').count(), 0);
+  assert.equal(await page.locator('.hv-tr, .hv-ph-tr').count(), 0, 'the example is gone; the empty start is back');
+  assert.ok(await page.locator('#hv-files-h').isVisible());
+  assert.deepEqual(await idbKeys(page), [], 'nothing of the example was saved');
+  await ctx.close();
+}
+await t('walkthrough (desktop): select, island, line, echo, discovery, map; then the real (empty) space is back, nothing saved', () => walkthrough('desktop'));
+await t('walkthrough (tablet): the same, on a tablet', () => walkthrough('tablet'));
+await t('walkthrough (phone): the same, on a phone', () => walkthrough('phone'));
+await t('walkthrough can be skipped, and the real harvest returns exactly as it was', async () => {
+  const ctx = await ctxFor(browser, FIRST.desktop); const page = await ctx.newPage(); watch(page);
+  await page.goto(BASE + '/journey/harvest/'); await page.waitForSelector('#hv-hfile', { state: 'attached' });
+  await page.setInputFiles('#hv-hfile', harvestFile); await page.waitForSelector('#hv-wall .hv-tr');
+  const before = await page.locator('#hv-wall .hv-tr').allTextContents();
+  await page.click('.hv-intro >> text=סיור מודרך קצר');
+  assert.equal(await page.locator('#hv-wall .hv-tr').count(), 6);
+  await page.click('.hv-tour >> text=לדלג על הסיור');
+  assert.deepEqual(await page.locator('#hv-wall .hv-tr').allTextContents(), before);
+  await page.waitForSelector('.hv-isl-l'); assert.equal(await page.locator('.hv-isl-l').count(), 1);
+  await ctx.close();
+});
+await t('first time (phone): a short intro, help on demand, no wall tools', async () => {
+  const ctx = await ctxFor(browser, FIRST.phone); const page = await ctx.newPage(); watch(page);
+  await page.goto(BASE + '/journey/harvest/'); await page.waitForSelector('#hv-hfile', { state: 'attached' });
+  await page.setInputFiles('#hv-hfile', harvestFile); await page.waitForSelector('.hv-phone');
+  assert.match(await page.locator('.hv-intro').textContent(), /את האיים והקווים יוצרים במחשב או בטאבלט/);
+  await shot(page, '26-first-phone');
+  await page.click('.hv-intro >> text=הבנתי, להתחיל');
+  await page.locator('.hv-ph-help').evaluate(e => e.click());
+  await page.waitForSelector('.hv-help'); await page.locator('.hv-help').evaluate(e => e.scrollIntoView({ block: 'start' }));
+  assert.ok(await page.locator('.hv-help').isVisible());
+  await shot(page, '27-help-phone');
+  await ctx.close();
+});
+
 await t('personal journey: no harvest parts, nothing saved; the term is "שאלת הקריאה" in the participatory path', async () => {
   const ctx = await ctxFor(browser, { viewport: { width: 1280, height: 900 } }); const page = await ctx.newPage(); watch(page);
   await page.goto(BASE + '/journey/');

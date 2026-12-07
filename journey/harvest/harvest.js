@@ -14,7 +14,7 @@
 
   var H = null;
   var UI = { view: 'wall', side: null, sel: [], rel: null, focus: null, speaker: 'group', echoBy: null, echoKind: 'touched', relKind: 'connection',
-    cap: null, ctype: {}, links: [], moves: [], compass: false, draft: {}, qOpen: false, proj: false, zoom: 0, scroll: null, save: false, saveMsg: '', fileMsgs: [], savedList: null, toast: '' };
+    cap: null, ctype: {}, links: [], moves: [], compass: false, intro: true, tip: '', tour: null, draft: {}, qOpen: false, proj: false, zoom: 0, scroll: null, save: false, saveMsg: '', fileMsgs: [], savedList: null, toast: '' };
   var GROUP_C = '#C8963E', FACIL_C = '#8A96A3';
   var ISLAND_C = ['#6E7B4F', '#B5653F', '#4F6D8C', '#C8963E', '#6B4E3A', '#7A5C8E', '#3F7F78', '#A0526B'];
   var REL_STYLE = { connection: ['#14304D', '', 2], pattern: ['#5E6B3F', '', 3], tension: ['#B5653F', '10 7', 2.5], contradiction: ['#8E3B22', '16 5 3 5', 2.5], surprise: ['#4F6D8C', '2 6', 3] };
@@ -96,9 +96,143 @@
     d.appendChild(h('p', { 'class': 'small quiet', text: 'השאלות כאן אופציונליות, ואינן שלב חובה.' }));
     return d;
   }
-  function setSel(ids) { UI.sel = ids; UI.rel = null; if (UI.side !== 'capture') UI.side = ids.length ? 'sel' : (UI.side === 'sel' ? null : UI.side); }
+  function setSel(ids) { if (ids.length) UI.tip = ''; UI.sel = ids; UI.rel = null; if (UI.side !== 'capture') UI.side = ids.length ? 'sel' : (UI.side === 'sel' ? null : UI.side); }
   function toggleSel(id) { var i = UI.sel.indexOf(id), s = UI.sel.slice(); if (i > -1) s.splice(i, 1); else s.push(id); setSel(s); }
   function announce(t) { UI.toast = t; var m = $('#hv-toast'); if (m) m.textContent = t; }
+
+
+  /* ---------------------------------------------------------------- first time: what the wall is, the three actions, how they meet (07.12)
+     Short words, no stages. Nothing here is required, nothing is classified, and nothing is stored: the intro returns on
+     every new visit until the facilitator closes it. */
+  var FLOW = ['עקבות אישיות', 'הדים', 'איים וקווים', 'תגליות ושאלות חדשות', 'הקציר המשותף'];
+  var REL_HELP = {
+    connection: 'יש ביניהן קשר, בלי לקבוע איזה בדיוק.',
+    pattern: 'אותו דבר חוזר אצל כמה אנשים.',
+    tension: 'הן מושכות לכיוונים שונים, ושתיהן נכונות.',
+    contradiction: 'אחת סותרת את השנייה.',
+    surprise: 'קשר שלא ציפינו לו.'
+  };
+  function flowRow() {
+    var ol = h('ol', { 'class': 'hv-flow7', 'aria-label': 'איך הפעולות נפגשות' });
+    FLOW.forEach(function (f, i) { ol.appendChild(h('li', {}, [h('span', { text: f })])); });
+    return h('div', { 'class': 'hv-flowbox' }, [ol, h('p', { 'class': 'small quiet', text: 'זה לא סדר חובה. אפשר לעבור בין הפעולות בחופשיות, לחזור אחורה, או לדלג.' })]);
+  }
+  function relSample(k) {
+    var s = REL_STYLE[k];
+    var svg = svgEl('svg', { width: 54, height: 12, viewBox: '0 0 54 12', 'aria-hidden': 'true', 'class': 'hv-rs' });
+    svg.appendChild(svgEl('line', { x1: 2, y1: 6, x2: 52, y2: 6, stroke: s[0], 'stroke-width': s[2], 'stroke-dasharray': s[1] || 'none', 'stroke-linecap': 'round' }));
+    return svg;
+  }
+  function actionCards(compact) {
+    var isl = h('section', { 'class': 'hv-act a-isl' }, [h('p', { 'class': 'hv-act-k' }, [h('i', { 'class': 'sw-isl', 'aria-hidden': 'true' }), 'איים']),
+      h('p', { text: 'מקבצים עקבות שהקבוצה רואה ביניהן משהו משותף.' }),
+      compact ? null : h('p', { 'class': 'small', text: 'בוחרים שתיים או יותר, כותבים שם במילים של הקבוצה, ולוחצים "לקבץ לאי". על הקיר נוצר צל רך עם השם.' })]);
+    var rel = h('section', { 'class': 'hv-act a-rel' }, [h('p', { 'class': 'hv-act-k' }, [relSample('connection'), 'קווים']),
+      h('p', { text: 'מראים קשר בין שתי עקבות, או בין עקבה לאי, או בין שני איים.' }),
+      compact ? null : h('ul', { 'class': 'hv-rk small' }, Object.keys(HV.REL_KINDS).map(function (k) {
+        return h('li', {}, [relSample(k), h('b', { text: HV.REL_KINDS[k] }), h('span', { text: ' ' + REL_HELP[k] })]);
+      }))]);
+    var ech = h('section', { 'class': 'hv-act a-ech' }, [h('p', { 'class': 'hv-act-k' }, [h('i', { 'class': 'sw-ech', 'aria-hidden': 'true', text: '1' }), 'הדים']),
+      h('p', { text: 'תגובה אישית לעקבה של מישהו אחר. כל אחד כותב בעצמו.' }),
+      compact ? null : h('p', { 'class': 'small', text: Object.keys(HV.ECHO_KINDS).map(function (k) { return HV.ECHO_KINDS[k]; }).join(' · ') })]);
+    return h('div', { 'class': 'hv-acts3' }, [isl, rel, ech]);
+  }
+  function helpPanel() {
+    var box = h('div', { 'class': 'hv-help' }, [h('h2', { 'class': 'hv-sub', text: 'איך זה עובד' }),
+      h('p', { 'class': 'small', text: 'כל כרטיס על הקיר הוא עקבה שמשתתף הביא. שלוש פעולות עוזרות לקבוצה לראות מה עולה מהעקבות:' }),
+      actionCards(false),
+      h('h3', { 'class': 'hv-mini', text: 'איך הן נפגשות' }), flowRow(),
+      h('p', { 'class': 'small' }, [h('b', { text: 'בכל רגע ' }), 'אפשר להוסיף תגלית, שאלה, מחלוקת או משהו שמתחיל לצמוח, בכפתורים שמתחת לקיר.']),
+      h('h3', { 'class': 'hv-mini', text: 'במפה הסופית' }),
+      h('ul', { 'class': 'small hv-maphelp' }, [
+        h('li', { text: 'בטבעת החיצונית: העקבות שהבאנו, בצבע של מי שהביא.' }),
+        h('li', { text: 'באמצע: האיים והקווים, כל קו בסגנון שלו.' }),
+        h('li', { text: 'בפנים: התגליות, כולן באותו גודל. אין אחת מרכזית.' }),
+        h('li', { text: 'בתיבה נפרדת: עקבות שנשארו בפני עצמן. וגם "מה נשאר פתוח": שאלות, מחלוקות וקולות שונים.' }),
+        h('li', { text: 'ההדים מופיעים ברשומה הכתובה שמתחת למפה, תחת "מה אנחנו שומעים".' })]),
+      h('p', { 'class': 'small hv-method', text: 'לא כל עקבה צריכה להיות באי, לא כל עקבה צריכה הד, ולא כל קו צריך להוביל למסקנה. הקבוצה יוצרת את המשמעות. הכלי רק עוזר לראות קשרים.' }),
+      h('div', { 'class': 'q-nav' }, [h('button', { type: 'button', 'class': 'btn primary', onclick: startTour }, ['סיור מודרך על קיר לדוגמה'])])]);
+    return box;
+  }
+  function introCard() {
+    var phone = isPhone();
+    return h('section', { 'class': 'hv-intro', 'aria-labelledby': 'hv-intro-h' }, [
+      h('h2', { id: 'hv-intro-h', 'class': 'hv-sub', text: phone ? 'העקבות של הקבוצה' : 'זה קיר העקבות' }),
+      h('p', { text: phone ? 'כל שורה היא עקבה שמשתתף הביא. נוגעים בעקבה כדי לקרוא אותה ולכתוב הד. את האיים והקווים יוצרים במחשב או בטאבלט.'
+        : 'כל כרטיס הוא עקבה שמשתתף הביא. נוגעים בעקבה כדי לפתוח אותה ולכתוב הד. בוחרים שתיים או יותר כדי לקבץ לאי או למתוח קו.' }),
+      phone ? null : actionCards(true),
+      h('div', { 'class': 'q-nav' }, [
+        h('button', { type: 'button', 'class': 'btn primary', onclick: function () { UI.intro = false; render(); } }, ['הבנתי, להתחיל']),
+        h('button', { type: 'button', 'class': 'btn', onclick: startTour }, ['סיור מודרך קצר']),
+        h('button', { type: 'button', 'class': 'linkish', onclick: function () { UI.intro = false; UI.side = 'help'; UI.view = 'wall'; render(); } }, ['איך זה עובד?'])])]);
+  }
+  /* after an action: what happened, and what one may do next. Visible, short, and it goes away on its own next step. */
+  function tip(t) { UI.tip = t; announce(t); }
+  function tipBar() {
+    if (!UI.tip) return null;
+    return h('div', { 'class': 'hv-tip', role: 'status' }, [h('p', { text: UI.tip }),
+      h('button', { type: 'button', 'class': 'hv-tip-x', 'aria-label': 'לסגור', onclick: function () { UI.tip = ''; render(); } }, ['×'])]);
+  }
+  function legendRow() {
+    return h('div', { 'class': 'hv-key small', 'aria-label': 'מקרא' }, [
+      h('span', {}, [h('i', { 'class': 'sw-isl', 'aria-hidden': 'true' }), 'אי']),
+      h('span', {}, [relSample('connection'), 'קו']),
+      h('span', {}, [relSample('tension'), 'קו של מתח']),
+      h('span', {}, [h('i', { 'class': 'sw-ech', 'aria-hidden': 'true', text: '1' }), 'הדים לעקבה']),
+      h('button', { type: 'button', 'class': 'linkish', onclick: function () { UI.side = UI.side === 'help' ? null : 'help'; render(); } }, ['מה כל דבר אומר?'])]);
+  }
+
+  /* the walkthrough: a small example wall, set aside the real harvest and brought back at the end. "Show me" does the step. */
+  var DEMO = [
+    ['דנה', [['מילה', 'ספסל'], ['סיפור', 'שכנה הביאה לנו עוגה'], ['שאלה חדשה', 'מי עוד לא כאן?']]],
+    ['יוסי', [['מילה', 'שקט'], ['סיפור', 'פה כולם מכירים את כולם']]],
+    ['נועה', [['תצפית', 'ילדים משחקים ליד הספסל']]]
+  ];
+  function demoHarvest() {
+    var D = HV.newHarvest({ q: 'כיצד נוכל להרגיש בבית ברחוב שלנו?' });
+    DEMO.forEach(function (p) { HV.addTraceFile(D, HV.makeTraceFile({ invite: D.invite, name: p[0], traces: p[1].map(function (x) { return { k: x[0], w: x[1] }; }) })); });
+    return D;
+  }
+  function dt(w) { return H.traces.filter(function (t) { return t.w === w; })[0]; }
+  var TOUR = [
+    { h: 'עקבות על קיר', p: 'זה קיר לדוגמה, עם שש עקבות של שלושה משתתפים. כל צבע הוא משתתף אחר. העקבות מסודרות בלי שום מיון, ואפשר לגרור אותן.' },
+    { h: 'בוחרים עקבות', p: 'נוגעים בעקבה כדי לבחור אותה. בוחרים שתיים: "ספסל" ו"ילדים משחקים ליד הספסל".', show: 'לבחור אותן',
+      act: function () { setSel([dt('ספסל').id, dt('ילדים משחקים ליד הספסל').id]); } },
+    { h: 'יוצרים אי', p: 'כשהקבוצה רואה ביניהן משהו משותף, נותנים שם במילים שלה ולוחצים "לקבץ לאי". נוצר צל רך עם השם.', show: 'לקבץ לאי',
+      act: function () { var th = HV.addThread(H, [dt('ספסל').id, dt('ילדים משחקים ליד הספסל').id], 'הספסל כמקום מפגש', [], 'group'); setSel([th.id]); } },
+    { h: 'מותחים קו', p: 'בוחרים שתי עקבות, בוחרים סוג קשר ולוחצים "למתוח קו". כאן: "שקט" ו"פה כולם מכירים את כולם" מושכות לכיוונים שונים, ולכן זה קו של מתח, מקווקו.', show: 'למתוח קו',
+      act: function () { setSel([]); HV.addRelation(H, dt('שקט').id, dt('פה כולם מכירים את כולם').id, 'tension', 'שקט מול היכרות', 'group'); } },
+    { h: 'מוסיפים הד', p: 'פותחים עקבה של מישהו אחר. מי שרוצה להגיב בוחר את שמו, בוחר סוג הד וכותב. כאן יוסי מגיב לעוגה של דנה.', show: 'להוסיף הד',
+      act: function () { var t = dt('שכנה הביאה לנו עוגה'); HV.addEcho(H, t.id, 'surprised', 'שמישהי עוד אופה לשכנים', 'p:' + H.people[1].id); UI.focus = t.id; } },
+    { h: 'מתעדים תגלית', p: 'בכל רגע אפשר ללחוץ "+ תגלית" ולכתוב מה נעשה גלוי. היא נשמרת ב"מה נוצר".', show: 'להוסיף תגלית',
+      act: function () { UI.focus = null; HV.addItem(H, 'notice', 'insight', 'הספסל הוא הכיכר של הרחוב', 'group', [dt('ספסל').id]); UI.side = 'made'; } },
+    { h: 'רואים את המפה', p: 'בלשונית "המפה והרשומה" הכול נפגש: העקבות בחוץ, האי והקו באמצע, והתגלית בפנים. "מי עוד לא כאן?" נשארת בפני עצמה, וזה בסדר.', show: 'לפתוח את המפה',
+      act: function () { UI.side = null; UI.view = 'map'; } },
+    { h: 'זהו', p: 'לא כל עקבה צריכה אי או הד, ולא כל קו צריך להוביל למסקנה. הקבוצה יוצרת את המשמעות. בסיום הסיור הקיר שלכם חוזר בדיוק כמו שהיה.' }
+  ];
+  function startTour() {
+    if (UI.tour) return;
+    UI.tour = { i: 0, saved: H, view: UI.view, side: UI.side, save: UI.save };
+    UI.save = false; UI.intro = false; UI.tip = ''; UI.focus = null; UI.sel = []; UI.side = null; UI.view = 'wall'; UI.zoom = 0; UI.scroll = null;
+    H = demoHarvest(); render();
+  }
+  function endTour() {
+    var T = UI.tour; if (!T) return;
+    H = T.saved; UI.save = T.save; UI.view = H.traces.length ? T.view : 'wall'; UI.side = null; UI.sel = []; UI.focus = null; UI.tip = ''; UI.zoom = 0; UI.scroll = null;
+    UI.tour = null; render();
+  }
+  function tourCard() {
+    var T = UI.tour, s = TOUR[T.i], last = T.i === TOUR.length - 1;
+    var next = function () { if (s.act && !T.done) s.act(); T.done = false; T.i++; render(); };
+    return h('div', { 'class': 'hv-tour', role: 'dialog', 'aria-labelledby': 'hv-tour-h' }, [
+      h('p', { 'class': 'small quiet', text: 'סיור מודרך · ' + (T.i + 1) + ' מתוך ' + TOUR.length + ' · על קיר לדוגמה' }),
+      h('h2', { id: 'hv-tour-h', 'class': 'hv-sub', text: s.h }), h('p', { text: s.p }),
+      h('div', { 'class': 'q-nav' }, [
+        s.act && !T.done ? h('button', { type: 'button', 'class': 'btn primary', onclick: function () { s.act(); T.done = true; render(); } }, [s.show]) : null,
+        last ? h('button', { type: 'button', 'class': 'btn primary', onclick: endTour }, ['לסיים ולחזור לקיר שלי'])
+          : h('button', { type: 'button', 'class': 'btn' + (s.act && !T.done ? '' : ' primary'), onclick: next }, ['הבא']),
+        last ? null : h('button', { type: 'button', 'class': 'linkish', onclick: endTour }, ['לדלג על הסיור'])])]);
+  }
 
   /* ---------------------------------------------------------------- start */
   function start() {
@@ -125,6 +259,9 @@
     rememberScroll();
     app.innerHTML = '';
     [].slice.call(document.querySelectorAll('body > .hv-echo')).forEach(function (e) { e.remove(); });
+    [].slice.call(document.querySelectorAll('body > .hv-tour')).forEach(function (e) { e.remove(); });
+    if (UI.tour) document.body.appendChild(tourCard());
+    document.body.classList.toggle('hv-touring', !!UI.tour);
     var has = H.traces.length > 0;
     document.body.classList.toggle('hv-proj', UI.proj);
     document.body.classList.toggle('hv-active', has);
@@ -153,7 +290,7 @@
     var made = H.items.length;
     var tools = h('div', { 'class': 'hv-tools', role: 'toolbar', 'aria-label': 'כלי הקציר' }, [
       h('div', { 'class': 'hv-tabs' }, [tab('wall', 'קיר העקבות'), tab('map', 'המפה והרשומה')]),
-      h('div', { 'class': 'hv-tools-r' }, [side('made', 'מה נוצר' + (made ? ' (' + made + ')' : '')), side('setup', 'משתתפים והזמנה'), side('keep', 'שמירה וקבצים'),
+      h('div', { 'class': 'hv-tools-r' }, [side('made', 'מה נוצר' + (made ? ' (' + made + ')' : '')), side('setup', 'משתתפים והזמנה'), side('keep', 'שמירה וקבצים'), side('help', 'איך זה עובד?'),
         h('button', { type: 'button', 'class': 'hv-tool', 'aria-pressed': UI.proj ? 'true' : 'false', onclick: toggleProj }, [UI.proj ? 'לצאת ממצב הקרנה' : 'מצב הקרנה'])])]);
     return h('div', { 'class': 'hv-head' }, [bar, tools]);
   }
@@ -172,6 +309,7 @@
       h('li', { text: 'כל משתתף אוסף עקבות בטלפון שלו. הן נשארות אצלו בלבד.' }),
       h('li', { text: 'בסוף ההליכה כל אחד בוחר מה לשתף, ושולח לכם קובץ עקבות בעצמו.' }),
       h('li', { text: 'פותחים כאן את הקבצים, והקבוצה עובדת יחד על מסך אחד.' })]));
+    box.appendChild(h('p', { 'class': 'hv-tourcta' }, [h('span', { 'class': 'small', text: 'פעם ראשונה כאן? ' }), h('button', { type: 'button', 'class': 'btn', onclick: startTour }, ['סיור מודרך קצר על קיר לדוגמה'])]));
     box.appendChild(filesBlock(true));
     box.appendChild(inviteBlock());
     return box;
@@ -290,6 +428,8 @@
   /* ---------------------------------------------------------------- the stage: movements, the wall, the side panel */
   function stage() {
     var st = h('div', { 'class': 'hv-stage' });
+    if (UI.intro && !UI.tour) st.appendChild(introCard());
+    var tb = tipBar(); if (tb) st.appendChild(tb);
     st.appendChild(rail());
     st.appendChild(wallBox());
     var sp = sidePanel();
@@ -325,6 +465,7 @@
       h('button', { type: 'button', 'aria-label': 'להקטין', onclick: function () { setZoom(UI.zoom / 1.2); } }, ['−']),
       h('button', { type: 'button', onclick: function () { UI.zoom = 0; UI.scroll = null; render(); } }, ['להתאים למסך'])]));
     wrap.appendChild(captureBar());
+    wrap.appendChild(legendRow());
     return wrap;
   }
   function svgEl(tag, attrs) { var e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
@@ -497,6 +638,7 @@
     else if (s === 'made') inner = madePanel();
     else if (s === 'setup') inner = setupPanel();
     else if (s === 'keep') inner = keepPanel();
+    else if (s === 'help') inner = helpPanel();
     if (!inner) return null;
     return h('aside', { 'class': 'hv-side', 'aria-label': 'פרטים' }, [h('button', { type: 'button', 'class': 'hv-side-x', 'aria-label': 'לסגור', onclick: function () { if (s === 'sel') setSel([]); UI.side = null; UI.cap = null; UI.rel = null; render(); } }, ['×']), inner]);
   }
@@ -533,6 +675,11 @@
     if (!ids.length) return null;
     var trs = ids.filter(traceById), isl = ids.filter(islandById);
     var box = h('div', { 'class': 'hv-selp' }, [h('h2', { 'class': 'hv-sub', text: ids.length === 1 ? (isl.length ? 'אי' : 'עקבה') : 'נבחרו ' + ids.length })]);
+    var hint = ids.length === 1 && trs.length ? 'אפשר לפתוח אותה ולכתוב הד, או לבחור עוד עקבה כדי לקבץ לאי או למתוח קו.'
+      : ids.length === 1 ? 'אפשר לתת לאי שם וסימן, או לבחור עוד עקבה או אי כדי למתוח קו.'
+      : ids.length === 2 ? 'שתיים נבחרו: אפשר' + (trs.length === 2 ? ' לקבץ אותן לאי, או' : '') + ' למתוח ביניהן קו.'
+      : 'אפשר לקבץ אותן לאי. קו נמתח בין שתיים בדיוק.';
+    box.appendChild(h('p', { 'class': 'small hv-hint', text: hint }));
     if (ids.length > 1) box.appendChild(h('div', { 'class': 'hv-board small' }, ids.map(function (id) { return chipFor(id, function () { toggleSel(id); render(); }, true); })));
     if (trs.length === 1 && ids.length === 1) {
       var t = traceById(trs[0]);
@@ -571,7 +718,7 @@
       box.appendChild(h('div', { 'class': 'hv-form' }, [h('h3', { 'class': 'hv-mini', text: 'לקבץ לאי חדש' }), nm2,
         h('button', { type: 'button', 'class': 'btn primary', onclick: function () {
           var th3 = HV.addThread(H, trs, nm2.value, [], UI.speaker);
-          if (th3) { clearDraft('isl'); setSel([th3.id]); announce('נוצר אי' + (th3.name ? ': ' + th3.name : '')); changed(); } } }, ['לקבץ לאי'])]));
+          if (th3) { clearDraft('isl'); setSel([th3.id]); tip('נוצר אי' + (th3.name ? ' "' + th3.name + '"' : '') + '. הצל הרך מסביב לעקבות הוא האי. אפשר לתת לו סימן, להוסיף אליו עקבות, או למתוח ממנו קו.'); changed(); } } }, ['לקבץ לאי'])]));
     }
     if (ids.length === 2) {
       var txt = drafted(h('input', { type: 'text', 'class': 'ans small', id: 'rel-t', maxlength: 300, placeholder: 'במילים קצרות, אם רוצים', 'aria-label': 'מה הקו אומר' }), 'rel');
@@ -582,7 +729,7 @@
         })), txt,
         h('button', { type: 'button', 'class': 'btn', onclick: function () {
           var r = HV.addRelation(H, ids[0], ids[1], UI.relKind, txt.value, UI.speaker);
-          if (r) { clearDraft('rel'); setSel([]); announce('נמתח קו: ' + HV.REL_KINDS[r.kind]); changed(); } } }, ['למתוח קו']),
+          if (r) { clearDraft('rel'); setSel([]); tip('נמתח קו: ' + HV.REL_KINDS[r.kind] + '. נגיעה בתווית שעל הקו פותחת אותו. קו לא חייב להוביל למסקנה, ואם עולה משהו חדש אפשר להוסיף תגלית.'); changed(); } } }, ['למתוח קו']),
         h('p', { 'class': 'small quiet', text: 'לא כל קשר הוא הרמוניה. גם מתח וסתירה נשמרים כמו שהם.' })]));
     }
     if (ids.length > 1 || isl.length) box.appendChild(speakerBar(false));
@@ -738,13 +885,14 @@
         if (!UI.echoBy) { em.textContent = 'קודם בוחרים מי כותב.'; return; }
         var e = HV.addEcho(H, t.id, UI.echoKind, ta.value, UI.echoBy);
         if (!e) { em.textContent = 'כותבים מילה או משפט קצר.'; ta.focus(); return; }
-        clearDraft('echo:' + t.id); UI.echoBy = null; announce('נוסף הד של ' + whoLabel(e.by)); changed();
+        clearDraft('echo:' + t.id); UI.echoBy = null; tip('נוסף הד של ' + whoLabel(e.by) + '. הוא מופיע ליד העקבה. אפשר שמישהו נוסף יגיב, לעבור לעקבה הבאה, או לחזור לקיר.'); changed();
       } }, ['להוסיף הד']), em]));
     }
     form.appendChild(h('p', { 'class': 'small quiet', text: 'הד נכתב רק בידי מי שאמר אותו. המנחה לא כותב בשם אף אחד.' }));
     var ov = h('div', { 'class': 'hv-echo', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'echo-h' }, [
       h('div', { 'class': 'hv-echo-top' }, [h('h2', { id: 'echo-h', tabindex: '-1', 'class': 'hv-sub', text: 'עקבה ' + (i + 1) + ' מתוך ' + list.length }),
         h('button', { type: 'button', 'class': 'btn', onclick: function () { UI.focus = null; render(); var b = document.getElementById('tr-' + t.id); if (b) b.focus(); } }, [isPhone() ? 'חזרה' : 'חזרה לקיר'])]),
+      tipBar(),
       h('div', { 'class': 'hv-echo-in' }, [h('div', { 'class': 'hv-echo-c' }, [traceBody(t, true), es.length ? cards : h('p', { 'class': 'small quiet', text: 'עוד אין הדים לעקבה הזאת.' })]), form]),
       h('div', { 'class': 'q-nav hv-echo-nav' }, [h('button', { type: 'button', 'class': 'btn', onclick: function () { go(-1); } }, ['→ העקבה הקודמת']),
         h('button', { type: 'button', 'class': 'btn primary', onclick: function () { go(1); } }, ['העקבה הבאה ←'])])]);
@@ -755,6 +903,10 @@
   /* ---------------------------------------------------------------- the phone: islands as a list, traces open to their echoes */
   function phoneView() {
     var box = h('div', { 'class': 'hv-phone' });
+    if (UI.intro && !UI.tour) box.appendChild(introCard());
+    var tbp = tipBar(); if (tbp) box.appendChild(tbp);
+    box.appendChild(h('p', {}, [h('button', { type: 'button', 'class': 'linkish hv-ph-help', 'aria-expanded': UI.side === 'help' ? 'true' : 'false', onclick: function () { UI.side = UI.side === 'help' ? null : 'help'; render(); } }, [UI.side === 'help' ? 'לסגור את ההסבר' : 'איך זה עובד?'])]));
+    if (UI.side === 'help') { var hp = sidePanel(); if (hp) box.appendChild(hp); }
     box.appendChild(h('details', { 'class': 'hv-ph-mv' }, [h('summary', { text: 'שאלות הקציר' }), harvestQs('ph')]));
     box.appendChild(compass());
     var card = function (t) {
@@ -774,7 +926,7 @@
     if (H.relations.length) box.appendChild(h('section', { 'class': 'hv-ph-isl' }, [h('h2', { 'class': 'hv-sub', text: 'קווים' }),
       h('ul', { 'class': 'hv-ph-rel' }, H.relations.map(function (r) { return h('li', {}, [h('b', { text: HV.REL_KINDS[r.kind] + ': ' }), chipFor(r.a), ' ⟷ ', chipFor(r.b), r.text ? h('span', { 'class': 'small', text: ' · ' + r.text }) : null]); }))]));
     box.appendChild(h('p', { 'class': 'small quiet', text: 'בטלפון רואים את העקבות לפי איים, פותחים עקבה וקוראים את ההדים. הקיר המלא, עם גרירה ואיים, פתוח במחשב ובטאבלט.' }));
-    var sp = sidePanel(); if (sp) box.appendChild(sp);
+    var sp = UI.side === 'help' ? null : sidePanel(); if (sp) box.appendChild(sp);
     box.appendChild(captureBar());
     return box;
   }
@@ -784,6 +936,10 @@
     var box = h('section', { 'class': 'hv-record', id: 'hv-record' });
     var img = h('img', { 'class': 'hv-map', alt: 'מפת הקציר: מה הבאנו בשכבה החיצונית, החוטים באמצע, מה נעשה גלוי בפנים, ובצד מה שנשאר פתוח' });
     var mapMsg = h('p', { 'class': 'small quiet', role: 'status', text: 'מצייר את המפה…' });
+    box.appendChild(h('details', { 'class': 'hv-howmap hv-noprint', open: true }, [h('summary', { text: 'איך לקרוא את המפה' }),
+      h('ul', { 'class': 'small' }, [h('li', { text: 'בחוץ: העקבות שהבאנו, בצבע של מי שהביא.' }), h('li', { text: 'באמצע: האיים והקווים שהקבוצה יצרה.' }),
+        h('li', { text: 'בפנים: התגליות, כולן באותו גודל.' }), h('li', { text: 'בצד: עקבות שנשארו בפני עצמן, ומה שנשאר פתוח.' }),
+        h('li', { text: 'ההדים מופיעים ברשומה הכתובה שמתחת למפה.' })])]));
     box.appendChild(h('div', { 'class': 'hv-map-w' }, [img, mapMsg]));
     var cv = document.createElement('canvas'); cv.width = 1600; cv.height = 1100;
     drawMap(cv).then(function () { img.src = cv.toDataURL('image/png'); mapMsg.textContent = ''; }).catch(function () { mapMsg.textContent = 'לא הצלחתי לצייר את המפה בדפדפן הזה.'; });

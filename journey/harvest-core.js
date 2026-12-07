@@ -34,7 +34,7 @@
   ];
   /* the seven movements of the approach: a compass for the facilitator, not navigation and not a sequence (ruling 07.12).
      Names and lines are the site's approved wording (/method/ #moves). Prompts only where the creator gave the wording:
-     Celebration = the four questions he set on 07.11. Release waits for his wording. */
+     Celebration = the four questions he set on 07.11. Release has no prompts, by his decision (07.12). */
   var SEVEN = [
     { k: 'value', name: 'ערך', line: 'מעניק כיוון. מה חשוב לי, או לנו? מה נותן כיוון לשוטטות, בלי לקבוע מראש את התוצאה?', qs: [] },
     { k: 'release', name: 'שחרור', line: 'משהה את הצורך לשלוט ולמצוא תשובה מיד. היכולת לרפות שליטה, ציפיות והצורך לדעת מראש, ולפנות מקום לאי־ודאות ולגילוי.', qs: [] },
