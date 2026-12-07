@@ -58,7 +58,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     curiosity: 2, value: 2, purpose: 2, done: 2, gvalue: 2, gcall: 2, conditions: 3, gconditions: 3, reflect: 3 };
   var SHORT = { path: 'מאיפה מתחילים', intro: 'להכיר את המשוטט', level: 'דרגת השוטטות', mode: 'שלוש דרכים להתחיל',
     place: 'המקום', magic: 'הקסם', challenge: 'האתגר', curiosity: 'מה מושך', value: 'הערך', conditions: 'התנאים',
-    people: 'האנשים', forces: 'הכוחות והקשרים', purpose: 'הכוונה', done: 'מה כבר נעשה', gvalue: 'הערך המכוון', gcall: 'שאלת היציאה', gconditions: 'התנאים', reflect: 'מה הבנתי' };
+    people: 'האנשים', forces: 'הכוחות והקשרים', purpose: 'הכוונה', done: 'מה כבר נעשה', gvalue: 'הערך המכוון', gcall: 'שאלת הקריאה', gconditions: 'התנאים', reflect: 'מה הבנתי' };
 
   function guide(text) {
     // guidance adapts to the level: always for l1, on touch for l2, never in the way for l3–l4
@@ -242,7 +242,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     gvalue: function () {
       /* 06.12 (creator): the participatory process also starts from a guiding value, and from it an outgoing question or call */
       return ask({ q: 'איזה ערך מכוון את התהליך?', kicker: 'הערך המכוון',
-        sub: 'קודם הערך: הוא נותן כיוון לתהליך, בלי לקבוע מראש מה יתגלה. ממנו נגזרות הכוונה ושאלת היציאה.',
+        sub: 'קודם הערך: הוא נותן כיוון לתהליך, בלי לקבוע מראש מה יתגלה. ממנו נגזרות הכוונה ושאלת הקריאה.',
         note: 'אם עדיין לא ברור מה חשוב לנו, אפשר לצאת גם בלי להגדיר זאת. לפעמים הערך מתגלה או מתבהר תוך כדי השוטטות.',
         skipLabel: 'עוד לא ברור, אפשר להמשיך בלי להגדיר',
         key: 'gvalue', ph: 'הערך, במילה או במשפט',
@@ -250,7 +250,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     },
     gcall: function () {
       /* 06.12 (creator): value, then intention, then an outgoing question or call */
-      return ask({ q: 'עם איזו שאלה או קריאה יוצאים לשוטט יחד?', kicker: 'שאלת יציאה או קריאה',
+      return ask({ q: 'עם איזו שאלה או קריאה יוצאים לשוטט יחד?', kicker: 'שאלת הקריאה',
         sub: 'מתוך מה שכבר ידוע לכם — הערך או הכוונה — מנסחים שאלה פתוחה או קריאה, שאיתה הקבוצה יוצאת לשוטט.',
         key: 'call', ph: 'כיצד נוכל… או קריאה',
         example: 'למשל: כיצד נוכל להרגיש בבית ברחוב שלנו? או: בואו נגלה מי עוד גר כאן.' });
@@ -335,7 +335,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         ['מה כבר נעשה', S.a.done, 'done'],
         ['הערך המכוון', S.a.gvalue, 'gvalue'],
         ['הכוונה', [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · '), 'purpose'],
-        ['שאלת היציאה', S.a.call, 'gcall'],
+        ['שאלת הקריאה', S.a.call, 'gcall'],
         ['תנאים', S.a.meetings + ' מפגשים, ' + S.a.meetingMinutes + ' דקות כל אחד' + (S.a.boundaries ? ' · גבול: ' + S.a.boundaries : ''), 'gconditions']);
     } else {
       rows.push(['הכוונה', howQ(S.a.curiosity), 'curiosity'], ['הערך', S.a.value, 'value'],
@@ -429,7 +429,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var gInt = g ? [S.a.purpose].concat(S.a.purposes.map(function (i) { return K.PURPOSES[i]; })).filter(Boolean).join(' · ') : '';
     if (gInt) story.appendChild(h('p', { 'class': 'bound value' }, [h('b', { text: 'הכוונה: ' }), gInt]));
     if (g && S.a.call) story.appendChild(h('div', { 'class': 'intent' }, [
-      h('span', { 'class': 'intent-k', text: 'שאלת היציאה או הקריאה' }), h('p', { 'class': 'intent-q', text: S.a.call })]));
+      h('span', { 'class': 'intent-k', text: 'שאלת הקריאה' }), h('p', { 'class': 'intent-q', text: S.a.call })]));
     if (J.boundaries) story.appendChild(h('p', { 'class': 'bound' }, [h('b', { text: 'גבול שחשוב לכבד: ' }), J.boundaries]));
     out.appendChild(story);
 
