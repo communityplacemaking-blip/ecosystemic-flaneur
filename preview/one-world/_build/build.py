@@ -250,7 +250,7 @@ def p_echoes(ctx):
 <ul class="tie-notes" aria-live="polite">{tn}</ul></div>
 <div class="echo-panel" id="ep" aria-live="polite"><p class="ep-hint">בחרו אחת מחמש התובנות. סביבה יידלקו ההדים שלה.</p></div>
 </div>
-<p class="echo-door rv"><a class="more" href="{ctx.to('method')}#five">חזרה לחמש התובנות, בעמוד הגישה לעומק</a></p>
+<p class="echo-door rv"><a class="more" href="{ctx.to('method')}#five">חזרה לחמש התובנות, בעמוד הגישה</a></p>
 </div></section>
 <script>window.ECHO={js_data};window.ECHO_KIND={json.dumps(KIND, ensure_ascii=False)};</script>'''
     js = f'<script src="{ctx.assets}echoes.js"></script>\n'
@@ -734,6 +734,69 @@ def p_collect(ctx):
 W.BUILDERS['journey/collect'] = p_collect
 
 
+# ---------------------------------------------------------------- 07.12 the lean site (creator approved the lean architecture: "תאחד הכל")
+# Six doors and one try button; one name for every place; no second map of the site lower on the home page;
+# "in short" is the first screen of /method/ (/flaneur/ becomes a redirect); the footer is the menu; each page offers one next point.
+DOORS[:] = [(k, t, line, ()) for k, t, line, _ in DOORS]   # no sub-doors: depth opens inside a page, not as another door
+FLANEUR_REDIRECT = REDIRECT.replace('לצאת לשוטט |', 'הגישה |').replace('../journey/">לצאת לשוטט', '../method/">הגישה').replace('journey/', 'method/')
+NEXT = {'the-wanderer': ('method', 'הגישה'), 'library': ('journey', 'לצאת לשוטט'), 'library/toolbox': ('journey', 'לצאת לשוטט'),
+        'library/participatory': ('journey', 'לצאת לשוטט'), 'academy': ('journey', 'לצאת לשוטט'), 'research': ('journey', 'לצאת לשוטט'),
+        'research/sources': ('research', 'בית המחקר'), 'echoes': ('journey', 'לצאת לשוטט')}
+NEXT_CSS = ('<style>.next-pt{max-width:var(--wrap,1180px);margin:0 auto;padding:clamp(28px,5vw,56px) clamp(18px,4vw,40px) clamp(20px,3vw,32px);'
+            'display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}.next-pt .k{font-size:.85rem;letter-spacing:.04em;color:var(--gold-t,#E3A857)}'
+            '.next-pt a{font-size:clamp(1.15rem,2.2vw,1.4rem);font-weight:400}</style>\n')
+
+
+def footer_lean(ctx):
+    nxt = ''
+    if ctx.page in NEXT:
+        k, t = NEXT[ctx.page]
+        nxt = NEXT_CSS + f'<nav class="next-pt" aria-label="הנקודה הבאה"><span class="k">הנקודה הבאה</span><a class="more" href="{ctx.to(k)}">{t}</a></nav>\n'
+    links = (f'<a href="{ctx.to("")}">דף הבית</a>' + ''.join(f'<a href="{ctx.to(k)}">{t}</a>' for k, t, _, _ in DOORS)
+             + f'<a href="{ctx.to("try")}">טעימה ראשונה</a>')
+    return nxt + f'<footer class="wf"><div class="wrap"><span class="wf-brand">המשוטט · <span lang="en" dir="ltr">The Ecosystemic Flâneur</span></span>{links}<span>איורים: ליאל</span></div></footer>'
+
+
+W.footer = footer_lean
+
+
+def p_home_lean(ctx):
+    """The home page keeps one map of the site (the six doors at the top); the "deeper" list at the bottom repeated it."""
+    html = p_home_why(ctx)
+    i = html.index('<section class="sec deep" id="deeper"')
+    k = html.rfind('<div class="seam"', 0, i)
+    j = html.index('</section>', i) + len('</section>')
+    html = html[:k] + html[j:]
+    return re.sub(r'<a href="#deeper"><i></i><span>[^<]*</span></a>', '', html, count=1)
+
+
+W.BUILDERS[''] = p_home_lean
+W.BUILDERS.pop('flaneur', None)
+_p_method_full = W.BUILDERS['method']
+SHORT_JUMPS = (('ego', 'היסודות'), ('five', 'חמש התובנות'), ('moves', 'שבע התנועות'), ('modes', 'שני אופני שוטטות'))
+
+
+def p_method_short(ctx):
+    """The approach, in short, is the first screen of the approach (it was a separate page, /flaneur/, that repeated it)."""
+    html = _p_method_full(ctx)
+    s = W.soup('flaneur/index.html')
+    h = s.select_one('.short-hero')
+    lead = h.select_one('.lead').decode_contents().replace('<br/>', '<br>').split('<br>')[-1].strip()
+    line = W.inner(h.select_one('.abc + p.quiet'))
+    jumps = ''.join(f'<a class="more" href="#{a}">{t}</a>' for a, t in SHORT_JUMPS)
+    inner_html = (f'<div class="sec-h rv"><p class="kick">בקצרה</p><p class="lead">{lead}</p></div>'
+                  f'<p class="prose">{line}</p>'
+                  f'<nav class="short-jump" aria-label="בעמוד הזה">{jumps}</nav>')
+    block = W.section('short', inner_html)
+    i = html.index('<section class="hero'); j = html.index('</section>', i) + len('</section>')
+    html = html[:j] + '\n' + block + html[j:]
+    html = html.replace('</head>', '<style>#short .short-jump{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:clamp(16px,2.4vw,24px)}</style>\n</head>', 1)
+    return html.replace('<nav class="spine" aria-label="בעמוד הזה">', '<nav class="spine" aria-label="בעמוד הזה"><a href="#short"><i></i><span>בקצרה</span></a>', 1)
+
+
+W.BUILDERS['method'] = p_method_short
+
+
 def app_shell(html, ctx, key):
     up = '' if key == '' else '../' * (key.count('/') + 1)
     tags = (f'<link rel="icon" href="{up}favicon.ico" sizes="any">\n<link rel="icon" type="image/png" sizes="32x32" href="{up}img/app/favicon-32.png">\n'
@@ -836,6 +899,9 @@ def main():
         print('wrote', os.path.relpath(path, ROOT), len(html))
     open(os.path.join(OUT, 'mechanism', 'index.html'), 'w', encoding='utf-8').write(REDIRECT)
     print('wrote', os.path.relpath(os.path.join(OUT, 'mechanism', 'index.html'), ROOT), 'redirect to /journey/')
+    os.makedirs(os.path.join(OUT, 'flaneur'), exist_ok=True)
+    open(os.path.join(OUT, 'flaneur', 'index.html'), 'w', encoding='utf-8').write(FLANEUR_REDIRECT)
+    print('wrote flaneur/index.html redirect to /method/')
     if LIVE_BUILD:
         home_i18n()
 
