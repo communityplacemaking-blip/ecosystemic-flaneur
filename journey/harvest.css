@@ -360,3 +360,17 @@ body.hv-proj .hv-rail,body.hv-proj .hv-side{top:120px}
 body.hv-echoing{overflow:hidden}
 .hv-wall .hv-isl-l b{color:var(--pc)!important;font-weight:600}
 .hv-wall .hv-isl-l.sel b{color:#fff!important}
+
+/* participant page on a phone (07.12, creator's test): the question scrolls away with the page, so the pocket's
+   buttons are always reachable; type a little smaller; icons apart from their words */
+.cl-page .hv-bar{position:static;margin:0 0 10px;padding:10px 14px 8px;border-radius:16px;border-top:1px solid var(--line)}
+.cl-page .hv-bar-q{font-size:clamp(1.05rem,4.4vw,1.3rem);line-height:1.35}
+.cl-page .hv-bar-k,.cl-page .hv-bar-i,.cl-saved{font-size:.8rem}
+.cl-k{display:flex;align-items:center;justify-content:center;gap:8px}
+.cl-k i{font-style:normal;opacity:.8}
+.cl-k.big{font-size:1.05rem;min-height:62px}
+.cl-k{font-size:.95rem;min-height:46px;padding:10px 8px}
+.cl-stop b{font-size:1rem}
+.cl-pocket{padding:12px}
+.cl-kinds{gap:8px}
+.cl-row .btn{font-size:.92rem}
