@@ -434,16 +434,22 @@ async function walkthrough(kind) {
   if (kind !== 'phone') assert.equal(await page.locator('#hv-wall .hv-tr').count(), 6); else assert.ok(await page.locator('.hv-ph-tr').count() === 6);
   assert.equal(await page.locator('.hv-intro').count(), 0, 'no intro over the walkthrough');
   const steps = ['לבחור אותן', 'לקבץ לאי', 'למתוח קו', 'להוסיף הד', 'להוסיף תגלית', 'לפתוח את המפה'];
+  const opaque = async () => assert.match(await card.evaluate(e => getComputedStyle(e).backgroundColor), /^rgb\(/, 'the walkthrough card is opaque');
+  let n = 0; const vshot = async () => { await opaque(); if (kind === 'phone') await shot(page, `28-tour-phone-${String(++n).padStart(2, '0')}`); };
+  await vshot();
   await card.locator('text=הבא').click();
   for (const s of steps) {
+    await vshot();
     await card.locator(`button:has-text("${s}")`).click();
     if (s === 'לקבץ לאי' && kind !== 'phone') { await page.waitForSelector('.hv-isl-l'); assert.match(await page.locator('.hv-isl-l').textContent(), /הספסל כמקום מפגש/); }
     if (s === 'למתוח קו' && kind !== 'phone') await page.waitForSelector('.hv-rel-l');
     if (s === 'להוסיף הד') { assert.match(await page.locator('.hv-echo').textContent(), /שמישהי עוד אופה לשכנים/); await shot(page, `23-tour-echo-${kind}`); }
     if (s === 'לבחור אותן' && kind !== 'phone') await shot(page, `24-tour-select-${kind}`);
     if (s === 'לפתוח את המפה') { await page.waitForFunction(() => { const i = document.querySelector('.hv-map'); return i && i.naturalWidth === 1600; }); await shot(page, `25-tour-map-${kind}`); }
+    await vshot();
     await card.locator('button:has-text("הבא")').click();
   }
+  await vshot();
   assert.match(await card.textContent(), /8 מתוך 8/);
   await card.locator('text=לסיים ולחזור לקיר שלי').click();
   assert.equal(await page.locator('.hv-tour').count(), 0);

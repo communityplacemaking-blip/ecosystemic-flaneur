@@ -420,10 +420,13 @@ body.hv-proj .hv-compass,body.hv-proj .hv-mvpick{display:none}
 .hv-key{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:8px 4px 0;color:var(--muted)}
 .hv-key span{display:inline-flex;align-items:center;gap:6px}
 .hv-tr .tc-who{gap:4px}
-.hv-tour{position:fixed;z-index:1100;inset-inline:max(12px,calc(50% - 300px));bottom:16px;padding:14px 18px;border-radius:16px;background:var(--surface-2,#132f4c);border:2px solid var(--gold);box-shadow:0 12px 40px rgba(0,0,0,.35);max-height:46vh;overflow:auto}
+.hv-tour{position:fixed;z-index:1100;inset-inline:max(12px,calc(50% - 300px));bottom:16px;padding:14px 18px;border-radius:16px;background:var(--solid,#0C1930);color:var(--ink,inherit);border:2px solid var(--gold);box-shadow:0 12px 40px rgba(0,0,0,.55);max-height:46vh;overflow:auto;font-size:1rem;line-height:1.55}
+.hv-tour .hv-sub{font-size:1.1rem;margin:2px 0 4px}
 .hv-tour p{margin:4px 0}
 .hv-tour .q-nav{margin-top:10px}
 body.hv-touring .hv-echo{padding-bottom:42vh}
+body.hv-touring{padding-bottom:46vh}
+@media (max-width:760px){.hv-tour{inset-inline:0;bottom:0;border-radius:16px 16px 0 0;border-width:2px 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));max-height:42vh;font-size:.95rem}.hv-tour .btn{padding:8px 14px}}
 .hv-tourcta{margin:0 0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hv-howmap{margin:0 0 10px}
 .hv-howmap summary{cursor:pointer;color:var(--gold);font-weight:500}
