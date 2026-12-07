@@ -482,7 +482,13 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       });
       out.appendChild(ms);
       out.appendChild(toolBlock(J));
-      out.appendChild(h('p', { 'class': 'small quiet', text: 'שום קציר לא נשמר באתר. כללי בעלות, גישה, הסכמה ושימור עוד לא נקבעו. גם הביטוי של ערך ושחרור בתהליך משתתף עוד פתוח.' }));
+      /* 07.12 (creator): the shared harvest is where the participatory path continues; a link only, nothing passes between the tools */
+      out.appendChild(h('div', { 'class': 'stn-card hv-link' }, [
+        h('div', { 'class': 'stn-h' }, [h('span', { 'class': 'stn-role', text: 'למנחה · אחרי השוטטות' })]),
+        h('h4', { text: 'הקציר המשותף' }),
+        h('p', { 'class': 'inv', text: 'מזמינים את המשתתפים לאסוף עקבות בטלפון בזמן השוטטות. אחר כך פורשים את העקבות על קיר אחד, והקבוצה מגיבה, מחברת ומגלה יחד.' }),
+        h('p', { 'class': 'small quiet', text: 'הכל נשאר במכשירים של המשתתפים ושל המנחה. שום דבר לא נשלח לאתר.' }),
+        h('p', { 'class': 'tool-go' }, [h('a', { 'class': 'more', href: 'harvest/', text: 'לפתוח את הקציר המשותף' })])]));
     }
 
     /* 05.12 (creator): the end is the harvest. One insight in your words, then the flow leaves as an image to share. */

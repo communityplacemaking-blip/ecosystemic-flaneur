@@ -39,7 +39,7 @@ it does not load or depend on any harvest code. Its only change is the term "ש�
   (מה נגע בי? / מה הפתיע אותי? / למה התחברתי? / איזו מחשבה התעוררה בי?, up to 140 characters). The trace's author
   is not offered. Nothing requires an echo for every trace. The facilitator never writes for anyone.
 - **Harvest questions ("שאלות הקציר"):** six open prompts, unnumbered, in any order, never stages. Each shows its three questions only when the facilitator opens it; nothing is open at the start.
-- **Compass of the seven movements (ערך, שחרור, שוטטות, קשב, הבחנה, יצירה, חגיגה):** folded by default, a reference for the facilitator, not navigation or a sequence. It says wandering continues in the harvest, among traces, perspectives and emerging meanings. Celebration carries the four questions set on 07.11 as optional prompts; Release has no prompts until the creator gives the wording.
+- **Compass of the seven movements (ערך, שחרור, שוטטות, קשב, הבחנה, יצירה, חגיגה):** folded by default, a reference for the facilitator, not navigation or a sequence. It says wandering continues in the harvest, among traces, perspectives and emerging meanings. Celebration carries the four questions set on 07.11 as optional prompts; Release has no prompts, by the creator's decision.
 - **Movements on contributions are optional:** a discovery, question, disagreement or something growing can touch none, one or several movements; nothing is assigned by default and the choice can change later. Traces, islands, lines and echoes are never classified.
 - **At any moment:** + תגלית (or "מתח שהתגלה") / + שאלה / + מחלוקת / + משהו שמתחיל לצמוח, with who formulated it
   and what it came from. What the facilitator formulates stays "הצעה" until the group accepts it. Other voices are
@@ -68,3 +68,10 @@ in the page (valid kind, existing ends, the author cannot echo their own trace).
 
 Browser data can be cleared; a harvest file is the backup. Android may not offer .json in the share sheet (it falls
 back to a download). A long invitation makes a dense QR. There is no live multi-device sync by design.
+
+## First-time help
+
+- **Intro card** on first opening the wall: what a trace is and the three actions (islands, lines, echoes). Closes with one tap and stays closed for the session.
+- **"איך זה עובד?"** panel: the three actions, the five relation kinds with their line styles, the flow (traces → echoes → islands and lines → discoveries and questions → collective harvest) marked as *not* a required order, how the final map reads, and the method line: not every trace needs an island or an echo, and not every line leads to a conclusion.
+- **Hints** when traces are selected, and a short **tip** after an island, a line or an echo (what happened, what can come next). A small key under the wall.
+- **Guided tour** (optional, skippable, 8 steps) runs on a sample wall in memory. The real harvest is set aside and restored exactly; nothing is saved during the tour.

@@ -1,6 +1,6 @@
 /* The Ecosystemic Flâneur as an app: the journey keeps working with a weak connection or none.
    Pages are fetched from the network first (so updates arrive), and the last copy is used offline. */
-var CACHE = 'ef-app-v22';
+var CACHE = 'ef-app-v23';
 var CORE = [
   './', 'field/', 'journey/', 'try/', 'assets/try.js', 'manifest.webmanifest',
   'journey/app.js', 'journey/engine.js', 'journey/knowledge.js', 'journey/journey.css', 'journey/harvest-core.js', 'journey/harvest.css', 'journey/vendor/qrcode.js',

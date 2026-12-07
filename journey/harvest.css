@@ -389,3 +389,48 @@ body.hv-echoing{overflow:hidden}
 @media (max-width:900px){.hv-rail{max-height:none;overflow:visible}.hv-hq,.hv-compass{flex-basis:100%}}
 .hv-hq.ph .hv-rail-k{display:none}
 body.hv-proj .hv-compass,body.hv-proj .hv-mvpick{display:none}
+
+/* first time (07.12): intro, the three actions, how they meet, tips after an action, a small key, the walkthrough */
+.hv-intro{grid-column:1/-1;margin:0 0 12px;padding:16px 18px;border-radius:16px;background:var(--surface-2);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.hv-intro p{margin:4px 0 10px}
+.hv-acts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}
+.hv-act{padding:10px 12px;border-radius:12px;background:var(--surface,transparent);border:1px solid var(--line)}
+.hv-act p{margin:4px 0}
+.hv-act-k{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
+.sw-isl{display:inline-block;width:26px;height:16px;border-radius:50%;background:color-mix(in srgb,#6E7B4F 28%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,#6E7B4F 14%,transparent)}
+.sw-ech{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px 10px 10px 2px;background:var(--gold);color:#0F2D4A;font-size:.75rem;font-style:normal;font-weight:600}
+.hv-rs{flex:none;vertical-align:middle}
+.hv-rk{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
+.hv-rk li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hv-flowbox{margin:6px 0 10px}
+.hv-flow7{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center}
+.hv-flow7 li{display:flex;align-items:center;gap:4px}
+.hv-flow7 li span{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:.84rem;background:var(--surface-2)}
+.hv-flow7 li:not(:last-child)::after{content:'←';color:var(--muted);font-size:.9rem}
+.hv-flow7 li:last-child span{border-color:var(--gold);color:var(--gold)}
+.hv-help .hv-acts3{grid-template-columns:1fr}
+.hv-help .hv-mini{margin:14px 0 4px}
+.hv-maphelp{margin:0;padding-inline-start:18px;display:grid;gap:4px}
+.hv-method{margin-top:12px;padding:8px 10px;border-radius:10px;border-inline-start:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.hv-hint{margin:0 0 8px;color:var(--ink-2)}
+.hv-tip{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--gold) 14%,var(--surface-2));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.hv-tip p{margin:0;flex:1;font-size:.92rem}
+.hv-tip-x{font:inherit;background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.1rem;line-height:1}
+.hv-echo .hv-tip{margin:0 0 12px}
+.hv-key{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:8px 4px 0;color:var(--muted)}
+.hv-key span{display:inline-flex;align-items:center;gap:6px}
+.hv-tr .tc-who{gap:4px}
+.hv-tour{position:fixed;z-index:1100;inset-inline:max(12px,calc(50% - 300px));bottom:16px;padding:14px 18px;border-radius:16px;background:var(--solid,#0C1930);color:var(--ink,inherit);border:2px solid var(--gold);box-shadow:0 12px 40px rgba(0,0,0,.55);max-height:46vh;overflow:auto;font-size:1rem;line-height:1.55}
+.hv-tour .hv-sub{font-size:1.1rem;margin:2px 0 4px}
+.hv-tour p{margin:4px 0}
+.hv-tour .q-nav{margin-top:10px}
+body.hv-touring .hv-echo{padding-bottom:42vh}
+body.hv-touring{padding-bottom:46vh}
+@media (max-width:760px){.hv-tour{inset-inline:0;bottom:0;border-radius:16px 16px 0 0;border-width:2px 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));max-height:42vh;font-size:.95rem}.hv-tour .btn{padding:8px 14px}}
+.hv-tourcta{margin:0 0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hv-howmap{margin:0 0 10px}
+.hv-howmap summary{cursor:pointer;color:var(--gold);font-weight:500}
+.hv-howmap ul{margin:6px 0 0;padding-inline-start:18px;display:grid;gap:3px}
+@media (max-width:900px){.hv-acts3{grid-template-columns:1fr}}
+body.hv-proj .hv-intro,body.hv-proj .hv-key{display:none}
+@media print{.hv-tour,.hv-intro,.hv-tip,.hv-key{display:none!important}}
