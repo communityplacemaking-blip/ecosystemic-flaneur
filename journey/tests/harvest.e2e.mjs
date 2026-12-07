@@ -160,8 +160,12 @@ await t('harvest: files open locally onto the wall; participants distinct; bad f
   const boxes = await page.locator('#hv-wall .hv-tr').evaluateAll(es => es.map(e => [parseFloat(e.style.left), parseFloat(e.style.top)]));
   assert.equal(new Set(boxes.map(b => b.join(','))).size, boxes.length);
   await page.click('.hv-tool:has-text("משתתפים והזמנה")');
-  assert.deepEqual(await page.locator('.hv-mv span:not(.hv-mv-n)').allTextContents(), ['מה הבאנו?', 'מה אנחנו שומעים?', 'אילו חיבורים מתגלים?', 'מה נעשה גלוי עכשיו?', 'מה מתחיל לצמוח?', 'מה נשאר פתוח?']);
+  assert.deepEqual(await page.locator('.hv-hq .hv-mv').allTextContents(), ['מה הבאנו?', 'מה אנחנו שומעים?', 'אילו חיבורים מתגלים?', 'מה נעשה גלוי עכשיו?', 'מה מתחיל לצמוח?', 'מה נשאר פתוח?']);
+  assert.match(await page.locator('.hv-rail').textContent(), /שאלות הקציר/);
+  assert.doesNotMatch(await page.locator('.hv-rail').textContent(), /שש תנועות|תנועה \d|[1-6]\./, 'unnumbered, no "six movements"');
+  assert.equal(await page.locator('.hv-mv.on').count(), 0, 'no question chosen at the start');
   assert.equal(await page.locator('.hv-qs').count(), 0, 'questions only on demand');
+  assert.equal(await page.locator('.hv-compass[open]').count(), 0, 'compass folded by default');
   await shot(page, '04-wall-desktop');
 });
 
@@ -228,16 +232,29 @@ await t('echoes: each person writes their own; the author of a trace cannot echo
   assert.match(await page.locator('.hv-tr:has-text("שכנה עם עוגה")').textContent(), /1 הד/);
 });
 
-await t('six movements: free order, each with its three questions shown only on demand, exact wording', async () => {
+await t('harvest questions: open prompts in any order, unnumbered, exact wording, opened and closed on demand', async () => {
   const page = await harvestPage();
   await page.click('.hv-mv:has-text("אילו חיבורים מתגלים?")');
-  assert.equal(await page.locator('.hv-qs').count(), 0);
-  await page.click('text=שאלות למנחה, לפי הצורך');
   assert.deepEqual(await page.locator('.hv-qs li').allTextContents(), MOVE3);
   await page.click('.hv-mv:has-text("מה נשאר פתוח?")');
-  assert.equal(await page.locator('.hv-mv.on').count(), 1);
-  await page.click('.hv-mv:has-text("מה נעשה גלוי עכשיו?")');
-  await page.click('text=להסתיר את השאלות'); assert.equal(await page.locator('.hv-qs').count(), 0);
+  assert.equal(await page.locator('.hv-mv.on').count(), 1); assert.equal(await page.locator('.hv-qs').count(), 1);
+  await page.click('.hv-mv:has-text("מה נשאר פתוח?")');
+  assert.equal(await page.locator('.hv-mv.on').count(), 0); assert.equal(await page.locator('.hv-qs').count(), 0);
+});
+
+await t('compass: all seven movements, a reference only; wandering continues in the harvest; Celebration prompts optional', async () => {
+  const page = await harvestPage();
+  await page.click('.hv-compass summary');
+  assert.deepEqual(await page.locator('.hv-cmp > li > b').allTextContents(), ['ערך', 'שחרור', 'שוטטות', 'קשב', 'הבחנה', 'יצירה', 'חגיגה']);
+  const txt = await page.locator('.hv-compass').textContent();
+  assert.match(txt, /השוטטות ממשיכה גם בקציר: עכשיו בין עקבות, נקודות מבט ומשמעויות שמתהוות/);
+  assert.match(txt, /לא ניווט ולא רצף/);
+  assert.deepEqual(await page.locator('.hv-cmp .cmp-celebrate .hv-cmp-q li').allTextContents(), ['על מה מודים?', 'מה היה מאתגר?', 'כיצד נוכל לשפר?', 'מהו הצעד הראשון הבא קדימה?']);
+  assert.equal(await page.locator('.hv-compass button, .hv-compass input, .hv-compass textarea').count(), 0, 'nothing to fill, nothing to select');
+  await page.locator('.hv-compass').scrollIntoViewIfNeeded(); await shot(page, '15-compass');
+  const before = await page.locator('.hv-tr').count();
+  await page.click('.hv-compass summary');
+  assert.equal(await page.locator('.hv-tr').count(), before, 'the wall does not change');
 });
 
 await t('at any moment: discoveries (several, a tension among them), a question, a disagreement, something growing; facilitator = suggestion', async () => {
@@ -255,8 +272,25 @@ await t('at any moment: discoveries (several, a tension among them), a question,
   await add('+ שאלה', 'מי עוד לא כאן?');
   await add('+ מחלוקת', 'האם הספסל שייך לכולם?');
   await add('+ משהו שמתחיל לצמוח', 'ארוחת רחוב', { type: 'משהו שנרצה לעשות' });
+  assert.equal(await page.locator('.hv-compass[open]').count(), 0, 'the whole harvest so far without the compass');
+  // one discovery touches two movements; nothing is chosen by default
+  await page.click('.hv-cap-b:has-text("+ תגלית")');
+  assert.equal(await page.locator('.hv-capp > .hv-mvpick .opt.on').count(), 0);
+  await page.click('.hv-capp > .hv-mvpick summary');
+  await page.click('.hv-capp > .hv-mvpick .opt:has-text("קשב")'); await page.click('.hv-capp > .hv-mvpick .opt:has-text("הבחנה")');
+  await page.fill('#cap-t', 'מה ששמענו זה מזה שינה את מה שראינו'); await shot(page, '16-capture-moves'); await page.click('.hv-capp .btn.primary');
+  assert.equal(await page.locator('.hv-capp > .hv-mvpick .opt.on').count(), 0, 'reset after adding');
+  await page.click('.hv-side-x');
   await page.click('.hv-tool:has-text("מה נוצר")');
-  assert.deepEqual(await page.locator('.hv-made .hv-mini').allTextContents(), ['מה נעשה גלוי (3)', 'מה מתחיל לצמוח (1)', 'מה נשאר פתוח (2)']);
+  assert.equal(await page.locator('.hv-made .hv-item:has-text("ארוחת רחוב") .hv-mvtag').count(), 0, 'no movement by default');
+  assert.equal(await page.locator('.hv-made .hv-item:has-text("מה ששמענו") .hv-mvtag').textContent(), 'קשב · הבחנה');
+  // a movement can be added later, or taken away
+  const it = page.locator('.hv-made .hv-item:has-text("הספסל הוא הכיכר")');
+  await it.locator('.hv-mvpick summary').click(); await it.locator('.hv-mvchips .opt:has-text("חגיגה")').click();
+  assert.equal(await page.locator('.hv-made .hv-item:has-text("הספסל הוא הכיכר") .hv-mvtag').textContent(), 'חגיגה');
+  await page.locator('.hv-made .hv-item:has-text("הספסל הוא הכיכר") .hv-mvchips .opt:has-text("חגיגה")').click();
+  assert.equal(await page.locator('.hv-made .hv-item:has-text("הספסל הוא הכיכר") .hv-mvtag').count(), 0);
+  assert.deepEqual(await page.locator('.hv-made .hv-mini').allTextContents(), ['מה נעשה גלוי (4)', 'מה מתחיל לצמוח (1)', 'מה נשאר פתוח (2)']);
   const sug = page.locator('.hv-made .hv-item:has-text("שכנות נבנית מאוכל")');
   assert.match(await sug.textContent(), /הצעה/);
   await sug.locator('text=הקבוצה מאשרת: שלנו').click();
@@ -288,8 +322,9 @@ await t('final map: several equal discoveries, unconnected traces kept, an open 
   assert.equal(HF.relations.length, 1); assert.equal(HF.relations[0].kind, 'tension');
   assert.equal(HF.echoes.length, 1); assert.equal(HF.echoes[0].kind, 'surprised');
   assert.ok(HF.traces.every(x => typeof x.x === 'number' && typeof x.y === 'number'));
-  assert.equal(HF.items.filter(i => i.area === 'notice').length, 3);
-  assert.ok(HF.items.every(i => i.mv >= 1 && i.mv <= 6));
+  assert.equal(HF.items.filter(i => i.area === 'notice').length, 4);
+  assert.ok(HF.items.every(i => Array.isArray(i.moves) && !('mv' in i)) && !('mv' in HF));
+  assert.deepEqual(HF.items.filter(i => i.moves.length).map(i => i.moves), [['attention', 'discern']]);
   await page.emulateMedia({ media: 'print' });
   assert.ok(await page.locator('.hv-tools').isHidden()); assert.ok(await page.locator('.hv-record').isVisible());
   const pdf = await page.pdf({ format: 'A4' }); assert.ok(pdf.length > 50000, 'pdf ' + pdf.length);
@@ -329,7 +364,7 @@ await t('tablet: the full wall; a later meeting reopens the harvest file with is
   const ctx = await ctxFor(browser, { ...devices['iPad (gen 7) landscape'] }); const page = await ctx.newPage(); watch(page);
   await page.goto(BASE + '/journey/harvest/'); await page.waitForSelector('#hv-hfile', { state: 'attached' });
   await page.setInputFiles('#hv-hfile', harvestFile);
-  await page.waitForSelector('#hv-wall .hv-tr');
+  await page.waitForSelector('#hv-wall .hv-tr'); await page.waitForSelector('.hv-isl-l'); await page.waitForSelector('.hv-rel-l');
   assert.equal((await page.locator('.hv-bar-q').textContent()).trim(), Q);
   assert.equal(await page.locator('.hv-isl-l').count(), 1); assert.equal(await page.locator('.hv-rel-l').count(), 1);
   assert.match(await page.locator('.hv-tr:has-text("שכנה עם עוגה")').textContent(), /1 הד/);
