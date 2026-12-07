@@ -404,7 +404,7 @@ def p_library_tools(ctx):
              f'<span class="cat-n" data-count="participatory"></span></a>')
     body += W.section('doors', f'<div class="sec-h rv"><p class="kick">שני אוספים</p><h2 id="doors-h">מה אפשר לקחת לדרך</h2>'
                       f'<p class="lead">ארגז הכלים של המשוטט עוזר לצאת אל העולם: להתבונן, לשים לב, לחקור ולגלות, לבד או עם אחרים. הכלים ההשתתפותיים עוזרים למנחים לארח מפגש, להשמיע קולות רבים, ליצור ידע משותף ולפעול יחד.</p>'
-                      f'<p class="quiet">למשל: קהילה יוצאת לשוטט בשכונה עם תרגולים מארגז הכלים, וחוזרת למפגש מונחה שבו קפה עולם עוזר לעבד את הגילויים וליצור ידע משותף.</p></div>'
+                      f'<p class="quiet">למשל: קהילה יוצאת לשוטט בשכונה עם תרגולים מארגז הכלים, וחוזרת למפגש מונחה שבו קפה עולם עוזר לעבד את הגילויים וליצור ידע משותף. את העקבות שהמשתתפים הביאו אפשר לפרוש על קיר אחד ב<a href="../journey/harvest/">קציר המשותף</a>.</p></div>'
                       f'<div class="cards cat-doors">{doors}</div>', label='doors-h')
     c = s.select_one('#journeys')
     ct = [p for p in c.select('p') if len(W.txt(p)) > 60][:2]

@@ -345,3 +345,4 @@
 .gal-tools button:disabled{opacity:.35;cursor:default}
 .gal-cap{width:100%;font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line-2,rgba(255,255,255,.2));background:transparent;color:inherit}
 .gal-acts{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hv-link{border:1px solid var(--gold,#E8B54D);border-radius:16px;padding:14px 16px;margin:18px 0}
