@@ -22,16 +22,30 @@
   var ECHO_KINDS = { touched: 'מה נגע בי?', surprised: 'מה הפתיע אותי?', connected: 'למה התחברתי?', thought: 'איזו מחשבה התעוררה בי?' };
   var REL_KINDS = { connection: 'חיבור', pattern: 'דפוס חוזר', tension: 'מתח', contradiction: 'סתירה', surprise: 'הפתעה' };
   var NOTICE_TYPES = { insight: 'תגלית', tension: 'מתח שהתגלה' };
-  /* the six group movements, free and not linear. The facilitator's questions are the creator's exact wording (approved 07.12);
-     they are optional and shown only when the facilitator asks for them. */
-  var MOVES = [
-    { n: 1, name: 'מה הבאנו?', qs: ['מה בעקבה שהבאתם עדיין מעסיק אתכם עכשיו, אחרי ההליכה?', 'האם יש משהו שפגשתם בדרך ובחרתם שלא להביא לכאן?', 'על איזו עקבה של מישהו אחר הייתם רוצים לשמוע עוד?'] },
-    { n: 2, name: 'מה אנחנו שומעים?', qs: ['מה שמעתם בעקבה של מישהו אחר שלא ראיתם בעצמכם?', 'האם ההקשבה לאחרים שינתה משהו באופן שבו אתם רואים את העקבה שהבאתם?', 'מה נשמע כאן בשקט, או כמעט לא נאמר?'] },
-    { n: 3, name: 'אילו חיבורים מתגלים?', qs: ['מה חוזר אצל כמה מכם, בלי שתיאמתם?', 'אילו עקבות נראות רחוקות, אבל אולי מדברות זו עם זו?', 'האם יש עקבה שנשארת כרגע מחוץ לחיבורים שגילינו? מה כדאי לנו להמשיך לראות בה?'] },
-    { n: 4, name: 'מה נעשה גלוי עכשיו?', qs: ['האם התגלה כאן משהו שלא יכולתם לראות לבד?', 'האם יש כאן דברים שסותרים זה את זה, או שקשה להחזיק אותם יחד?', 'האם משהו השתנה במבט שלכם על העקבה שהבאתם?'] },
-    { n: 5, name: 'מה מתחיל לצמוח?', qs: ['מה מבקש להמשיך מכאן, אפילו בצעד קטן?', 'איך נוכל להמשיך ולחקור את מה שגילינו במרחב עצמו?', 'מה מישהו כאן היה רוצה לנסות, גם אם לא כולם מסכימים?'] },
-    { n: 6, name: 'מה נשאר פתוח?', qs: ['איזו שאלה יוצאת מכאן גדולה יותר ממה שנכנסה?', 'האם יש כאן אי־הסכמה שחשוב לנו לשמור ולא לפתור כרגע?', 'איזה קול נוסף עשוי להרחיב את מה שאנחנו מבינים כאן?'] }
+  /* "שאלות הקציר": six open prompts for the group, in any order, never stages and never numbered. They are the creator's
+     harvest sequence and his exact wording (approved 07.12), optional and shown only when the facilitator opens them. */
+  var HQ = [
+    { k: 'brought', name: 'מה הבאנו?', qs: ['מה בעקבה שהבאתם עדיין מעסיק אתכם עכשיו, אחרי ההליכה?', 'האם יש משהו שפגשתם בדרך ובחרתם שלא להביא לכאן?', 'על איזו עקבה של מישהו אחר הייתם רוצים לשמוע עוד?'] },
+    { k: 'heard', name: 'מה אנחנו שומעים?', qs: ['מה שמעתם בעקבה של מישהו אחר שלא ראיתם בעצמכם?', 'האם ההקשבה לאחרים שינתה משהו באופן שבו אתם רואים את העקבה שהבאתם?', 'מה נשמע כאן בשקט, או כמעט לא נאמר?'] },
+    { k: 'found', name: 'אילו חיבורים מתגלים?', qs: ['מה חוזר אצל כמה מכם, בלי שתיאמתם?', 'אילו עקבות נראות רחוקות, אבל אולי מדברות זו עם זו?', 'האם יש עקבה שנשארת כרגע מחוץ לחיבורים שגילינו? מה כדאי לנו להמשיך לראות בה?'] },
+    { k: 'visible', name: 'מה נעשה גלוי עכשיו?', qs: ['האם התגלה כאן משהו שלא יכולתם לראות לבד?', 'האם יש כאן דברים שסותרים זה את זה, או שקשה להחזיק אותם יחד?', 'האם משהו השתנה במבט שלכם על העקבה שהבאתם?'] },
+    { k: 'growing', name: 'מה מתחיל לצמוח?', qs: ['מה מבקש להמשיך מכאן, אפילו בצעד קטן?', 'איך נוכל להמשיך ולחקור את מה שגילינו במרחב עצמו?', 'מה מישהו כאן היה רוצה לנסות, גם אם לא כולם מסכימים?'] },
+    { k: 'open', name: 'מה נשאר פתוח?', qs: ['איזו שאלה יוצאת מכאן גדולה יותר ממה שנכנסה?', 'האם יש כאן אי־הסכמה שחשוב לנו לשמור ולא לפתור כרגע?', 'איזה קול נוסף עשוי להרחיב את מה שאנחנו מבינים כאן?'] }
   ];
+  /* the seven movements of the approach: a compass for the facilitator, not navigation and not a sequence (ruling 07.12).
+     Names and lines are the site's approved wording (/method/ #moves). Prompts only where the creator gave the wording:
+     Celebration = the four questions he set on 07.11. Release waits for his wording. */
+  var SEVEN = [
+    { k: 'value', name: 'ערך', line: 'מעניק כיוון. מה חשוב לי, או לנו? מה נותן כיוון לשוטטות, בלי לקבוע מראש את התוצאה?', qs: [] },
+    { k: 'release', name: 'שחרור', line: 'משהה את הצורך לשלוט ולמצוא תשובה מיד. היכולת לרפות שליטה, ציפיות והצורך לדעת מראש, ולפנות מקום לאי־ודאות ולגילוי.', qs: [] },
+    { k: 'wander', name: 'שוטטות', line: 'פותחת מפגש עם העולם. נכנסים למפגש פתוח, נעים, חוקרים, ומאפשרים למפגש להתפתח.', qs: [] },
+    { k: 'attention', name: 'קשב', line: 'מאפשר לשים לב: לעצמי, לאחר, למרחב, ולמה שביניהם.', qs: [] },
+    { k: 'discern', name: 'הבחנה', line: 'מבחינה בקשרים ובאפשרויות: יחסים, דפוסים ומתחים שכבר קיימים, ואפשרויות שמתחילות להתהוות.', qs: [] },
+    { k: 'create', name: 'יצירה', line: 'נותנת ביטוי למה שהתגלה, ומאפשרת למשהו חדש לצמוח מתוך המפגש.', qs: [] },
+    { k: 'celebrate', name: 'חגיגה', line: 'תנועה שנשענת על הכרת תודה: הכרה במה שעלה, במה שהתאפשר ובאנשים שתרמו.', qs: ['על מה מודים?', 'מה היה מאתגר?', 'כיצד נוכל לשפר?', 'מהו הצעד הראשון הבא קדימה?'] }
+  ];
+  var SEVEN_K = {}; SEVEN.forEach(function (m) { SEVEN_K[m.k] = m; });
+  var HQ_K = {}; HQ.forEach(function (q) { HQ_K[q.k] = q; });
   var WALL = { w: 2400, h: 1500 };
   var LIM = { relations: 300, echo: 140, echoes: 2000, text: 2000, short: 300, name: 60, traces: 400, people: 80, threads: 400, items: 600, readings: 1200, file: 120 * 1024 * 1024, img: 6 * 1024 * 1024, au: 8 * 1024 * 1024 };
 
@@ -131,7 +145,7 @@
   /* ---------------------------------------------------------------- the harvest */
   function newHarvest(invite) {
     return { kind: 'shotetut-harvest', v: V, id: uid('h'), created: now(), updated: now(), invite: cleanInvite(invite || {}), mode: 'short',
-      people: [], traces: [], threads: [], items: [], readings: [], echoes: [], relations: [], mv: 1 };
+      people: [], traces: [], threads: [], items: [], readings: [], echoes: [], relations: [], q: '' };
   }
   function personLabel(p) { return p.name || ('משוטט/ת ' + p.n); }
   function nextColor(H) {
@@ -267,12 +281,13 @@
     if (area === 'notice') return NOTICE_TYPES[type] ? type : 'insight';
     return area;
   }
-  function okMv(v) { return Number.isInteger(v) && v >= 1 && v <= 6 ? v : 0; }
-  function addItem(H, area, type, text, by, links, mv) {
+  /* a contribution may touch none, one or several movements. Nothing is assigned by default. */
+  function okMoves(a) { return (Array.isArray(a) ? a : []).filter(function (k, i, x) { return typeof k === 'string' && SEVEN_K[k] && x.indexOf(k) === i; }); }
+  function addItem(H, area, type, text, by, links, moves) {
     text = str(text, LIM.text).trim(); if (!text || AREAS.indexOf(area) < 0) return null;
     type = itemType(area, type);
     by = okBy(H, by);
-    var it = { id: uid('n'), area: area, type: type, text: text, by: by, status: statusFor(by), links: cleanLinks(H, links), voices: [], diff: false, mv: okMv(mv) };
+    var it = { id: uid('n'), area: area, type: type, text: text, by: by, status: statusFor(by), links: cleanLinks(H, links), voices: [], diff: false, moves: okMoves(moves) };
     H.items.push(it); touch(H); return it;
   }
   function cleanLinks(H, links) {
@@ -306,7 +321,7 @@
     return H.items.length + H.readings.length + H.threads.length + H.echoes.length + H.relations.length < before;
   }
 
-  /* the shared record follows the six movements. Empty parts are left out. Nothing here ranks or sums up. */
+  /* the shared record follows the six harvest questions. Empty parts are left out. Nothing here ranks or sums up. */
   var SECTIONS = [['brought', 'מה הבאנו'], ['heard', 'מה אנחנו שומעים'], ['found', 'אילו חיבורים מתגלים'], ['visible', 'מה נעשה גלוי עכשיו'], ['growing', 'מה מתחיל לצמוח'], ['open', 'מה נשאר פתוח']];
   function recordSections(H) {
     var S = { brought: [], heard: [], found: [], visible: [], growing: [], open: [] };
@@ -375,7 +390,7 @@
         links: (Array.isArray(it.links) ? it.links : []).filter(function (id, i, a) { return known(id) && a.indexOf(id) === i; }),
         voices: (Array.isArray(it.voices) ? it.voices : []).slice(0, 50).map(function (v) {
           return v && str(v.text, LIM.text).trim() ? { id: okId(v.id) ? v.id : uid('v'), text: str(v.text, LIM.text).trim(), by: by(v.by) } : null; }).filter(Boolean),
-        diff: !!it.diff, mv: okMv(it.mv) });
+        diff: !!it.diff, moves: okMoves(it.moves) });
     });
     (Array.isArray(o.readings) ? o.readings : []).slice(0, LIM.readings).forEach(function (r) {
       if (!r || !okId(r.id) || !(known(r.target) || iids[r.target])) return;
@@ -394,7 +409,7 @@
       if (!r || !okId(r.id) || lids[r.id] || !known(r.a) || !known(r.b) || r.a === r.b || !REL_KINDS[r.kind]) return;
       lids[r.id] = 1; H.relations.push({ id: r.id, a: r.a, b: r.b, kind: r.kind, text: str(r.text, LIM.short).trim(), by: by(r.by) });
     });
-    H.mv = okMv(o.mv) || 1;
+    H.q = typeof o.q === 'string' && HQ_K[o.q] ? o.q : '';
     place(H);
     H.updated = str(o.updated, 40) || H.updated;
     return H;
@@ -518,7 +533,7 @@
 
   var API = { V: V, TERM: TERM, PRINCIPLE: PRINCIPLE, PRIVACY: PRIVACY, NEW_KINDS: NEW_KINDS, KINDS: KINDS, COLORS: COLORS, MARKS: MARKS,
     CREATE_TYPES: CREATE_TYPES, OPEN_TYPES: OPEN_TYPES, SECTIONS: SECTIONS, LIM: LIM,
-    ECHO_KINDS: ECHO_KINDS, REL_KINDS: REL_KINDS, NOTICE_TYPES: NOTICE_TYPES, MOVES: MOVES, WALL: WALL,
+    ECHO_KINDS: ECHO_KINDS, REL_KINDS: REL_KINDS, NOTICE_TYPES: NOTICE_TYPES, HQ: HQ, SEVEN: SEVEN, okMoves: okMoves, WALL: WALL,
     setPos: setPos, place: place, canEcho: canEcho, addRelation: addRelation, islandAdd: islandAdd, islandDrop: islandDrop, alone: alone,
     uid: uid, str: str, safeImage: safeImage, safeAudio: safeAudio,
     cleanInvite: cleanInvite, encodeInvite: encodeInvite, decodeInvite: decodeInvite, inviteFromHash: inviteFromHash,

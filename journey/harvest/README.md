@@ -12,7 +12,7 @@ interprets, sorts, ranks or connects anything by itself.
 | Invite the group (link + QR) | facilitator's space, "משתתפים והזמנה" or the start screen | `journey/harvest/harvest.js` (`inviteBlock`) |
 | Participant's collection space | `/journey/collect/#invite=…` | `journey/collect/collect.js` |
 | Facilitator's harvest space | `/journey/harvest/#harvest=…` (or `/journey/harvest/` alone) | `journey/harvest/harvest.js` |
-| Shared core (link, files, checks, echoes, relations, islands, movements, local saving) | both pages | `journey/harvest-core.js` |
+| Shared core (link, files, checks, echoes, relations, islands, harvest questions, the seven-movement compass, local saving) | both pages | `journey/harvest-core.js` |
 | Styles | both pages | `journey/harvest.css` |
 | QR code | drawn in the page from a local copy | `journey/vendor/qrcode.js` (Kazuhiko Arase, MIT, unchanged) |
 
@@ -38,7 +38,9 @@ it does not load or depend on any harvest code. Its only change is the term "ש�
 - **Echoes:** a trace opens large. The person who answers picks their own name and writes their own echo
   (מה נגע בי? / מה הפתיע אותי? / למה התחברתי? / איזו מחשבה התעוררה בי?, up to 140 characters). The trace's author
   is not offered. Nothing requires an echo for every trace. The facilitator never writes for anyone.
-- **Six movements:** free order. Each shows its three questions only when the facilitator asks for them.
+- **Harvest questions ("שאלות הקציר"):** six open prompts, unnumbered, in any order, never stages. Each shows its three questions only when the facilitator opens it; nothing is open at the start.
+- **Compass of the seven movements (ערך, שחרור, שוטטות, קשב, הבחנה, יצירה, חגיגה):** folded by default, a reference for the facilitator, not navigation or a sequence. It says wandering continues in the harvest, among traces, perspectives and emerging meanings. Celebration carries the four questions set on 07.11 as optional prompts; Release has no prompts until the creator gives the wording.
+- **Movements on contributions are optional:** a discovery, question, disagreement or something growing can touch none, one or several movements; nothing is assigned by default and the choice can change later. Traces, islands, lines and echoes are never classified.
 - **At any moment:** + תגלית (or "מתח שהתגלה") / + שאלה / + מחלוקת / + משהו שמתחיל לצמוח, with who formulated it
   and what it came from. What the facilitator formulates stays "הצעה" until the group accepts it. Other voices are
   kept beside, never instead.

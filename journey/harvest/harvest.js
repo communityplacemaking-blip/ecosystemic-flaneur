@@ -1,8 +1,8 @@
 /* The facilitator's harvest space, Harvest 2.0 (07.12, the creator's approved architecture).
    The group meets its traces on one wall: they move freely, gather into named islands, and lines mark a connection,
    a recurring pattern, a tension, a contradiction or a surprise. Participants answer one another's traces with short
-   echoes, each person writing their own. Six movements, free and not linear, each with optional questions for the
-   facilitator. The final map holds several discoveries side by side, the traces that stayed on their own, and what
+   echoes, each person writing their own. Six open harvest questions ("שאלות הקציר"), unnumbered and in any order, and a
+   small compass of the seven movements for the facilitator: a reference, never a sequence, and nothing is classified by it. The final map holds several discoveries side by side, the traces that stayed on their own, and what
    remains open. The group makes the meaning: nothing here interprets, sorts, ranks or connects by itself.
    Everything runs in this browser. Files are opened locally; nothing is sent. Local saving is opt-in. */
 (function () {
@@ -14,7 +14,7 @@
 
   var H = null;
   var UI = { view: 'wall', side: null, sel: [], rel: null, focus: null, speaker: 'group', echoBy: null, echoKind: 'touched', relKind: 'connection',
-    cap: null, ctype: {}, links: [], draft: {}, qOpen: false, proj: false, zoom: 0, scroll: null, save: false, saveMsg: '', fileMsgs: [], savedList: null, toast: '' };
+    cap: null, ctype: {}, links: [], moves: [], compass: false, draft: {}, qOpen: false, proj: false, zoom: 0, scroll: null, save: false, saveMsg: '', fileMsgs: [], savedList: null, toast: '' };
   var GROUP_C = '#C8963E', FACIL_C = '#8A96A3';
   var ISLAND_C = ['#6E7B4F', '#B5653F', '#4F6D8C', '#C8963E', '#6B4E3A', '#7A5C8E', '#3F7F78', '#A0526B'];
   var REL_STYLE = { connection: ['#14304D', '', 2], pattern: ['#5E6B3F', '', 3], tension: ['#B5653F', '10 7', 2.5], contradiction: ['#8E3B22', '16 5 3 5', 2.5], surprise: ['#4F6D8C', '2 6', 3] };
@@ -62,7 +62,40 @@
     if (/^(סיפור|סיפור או מפגש|משהו ששמעתי|מילה ששמעתי)$/.test(t.k)) return 'story';
     return 'note';
   }
-  function moveName(n) { var m = HV.MOVES[n - 1]; return m ? m.name : ''; }
+  function moveNames(ks) { return HV.okMoves(ks).map(function (k) { return HV.SEVEN.filter(function (m) { return m.k === k; })[0].name; }); }
+  /* optional: a contribution may touch none, one or several of the seven movements. Nothing is chosen by default. */
+  function moveChips(cur, onToggle) {
+    return h('div', { 'class': 'chips hv-mvchips', role: 'group', 'aria-label': 'תנועות (לא חובה)' }, HV.SEVEN.map(function (m) {
+      var on = cur.indexOf(m.k) > -1;
+      return h('button', { type: 'button', 'class': 'opt' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: function () { onToggle(m.k); } }, [m.name]);
+    }));
+  }
+  function flip(arr, k) { var i = arr.indexOf(k); if (i > -1) arr.splice(i, 1); else arr.push(k); return arr; }
+  /* the six harvest questions: open prompts, unnumbered, none chosen until the facilitator opens one */
+  function harvestQs(cls) {
+    var box = h('div', { 'class': 'hv-hq ' + (cls || '') }, [h('p', { 'class': 'hv-rail-k', text: 'שאלות הקציר' }),
+      h('p', { 'class': 'small quiet hv-hq-note', text: 'שאלות פתוחות, בכל סדר ולפי הצורך. לא שלבים.' })]);
+    HV.HQ.forEach(function (q) {
+      var on = H.q === q.k;
+      box.appendChild(h('button', { type: 'button', 'class': 'hv-mv' + (on ? ' on' : ''), 'aria-expanded': on ? 'true' : 'false', onclick: function () { H.q = on ? '' : q.k; changed(); } }, [h('span', { text: q.name })]));
+      if (on) box.appendChild(h('div', { 'class': 'hv-qs' }, [h('ul', {}, q.qs.map(function (x) { return h('li', { text: x }); })),
+        h('p', { 'class': 'small quiet', text: 'לא חובה. המנחה בוחר אם ומתי לשאול.' })]));
+    });
+    return box;
+  }
+  /* the compass of the seven movements: an optional reference for the facilitator, folded by default */
+  function compass() {
+    var d = h('details', { 'class': 'hv-compass', open: UI.compass ? true : null }, [h('summary', { text: 'מצפן שבע התנועות, למנחה' })]);
+    d.addEventListener('toggle', function () { UI.compass = d.open; });
+    d.appendChild(h('p', { 'class': 'small', text: 'שפת הגישה, לא ניווט ולא רצף. אין חובה להשתמש בו, ואין חובה לשייך שום דבר לתנועה.' }));
+    d.appendChild(h('p', { 'class': 'small hv-cmp-w', text: 'השוטטות ממשיכה גם בקציר: עכשיו בין עקבות, נקודות מבט ומשמעויות שמתהוות.' }));
+    d.appendChild(h('ul', { 'class': 'hv-cmp' }, HV.SEVEN.map(function (m) {
+      return h('li', { 'class': 'cmp-' + m.k }, [h('b', { text: m.name }), h('span', { 'class': 'small', text: ' ' + m.line }),
+        m.qs.length ? h('ul', { 'class': 'hv-cmp-q small' }, m.qs.map(function (x) { return h('li', { text: x }); })) : null]);
+    })));
+    d.appendChild(h('p', { 'class': 'small quiet', text: 'השאלות כאן אופציונליות, ואינן שלב חובה.' }));
+    return d;
+  }
   function setSel(ids) { UI.sel = ids; UI.rel = null; if (UI.side !== 'capture') UI.side = ids.length ? 'sel' : (UI.side === 'sel' ? null : UI.side); }
   function toggleSel(id) { var i = UI.sel.indexOf(id), s = UI.sel.slice(); if (i > -1) s.splice(i, 1); else s.push(id); setSel(s); }
   function announce(t) { UI.toast = t; var m = $('#hv-toast'); if (m) m.textContent = t; }
@@ -256,7 +289,7 @@
 
   /* ---------------------------------------------------------------- the stage: movements, the wall, the side panel */
   function stage() {
-    var st = h('div', { 'class': 'hv-stage mv-' + H.mv });
+    var st = h('div', { 'class': 'hv-stage' });
     st.appendChild(rail());
     st.appendChild(wallBox());
     var sp = sidePanel();
@@ -265,18 +298,9 @@
     return st;
   }
   function rail() {
-    var r = h('nav', { 'class': 'hv-rail', 'aria-label': 'שש התנועות' }, [h('p', { 'class': 'hv-rail-k', text: 'שש תנועות, בכל סדר' })]);
-    HV.MOVES.forEach(function (m) {
-      var on = H.mv === m.n;
-      r.appendChild(h('button', { type: 'button', 'class': 'hv-mv' + (on ? ' on' : '') + (m.n === 6 ? ' open' : ''), 'aria-current': on ? 'step' : null, onclick: function () { H.mv = m.n; changed(); } },
-        [h('span', { 'class': 'hv-mv-n', 'aria-hidden': 'true', text: String(m.n) }), h('span', { text: m.name })]));
-      if (on) {
-        r.appendChild(h('button', { type: 'button', 'class': 'linkish hv-qs-b', 'aria-expanded': UI.qOpen ? 'true' : null, onclick: function () { UI.qOpen = !UI.qOpen; render(); } },
-          [UI.qOpen ? 'להסתיר את השאלות' : 'שאלות למנחה, לפי הצורך']));
-        if (UI.qOpen) r.appendChild(h('div', { 'class': 'hv-qs' }, [h('ul', {}, m.qs.map(function (q) { return h('li', { text: q }); })),
-          h('p', { 'class': 'small quiet', text: 'לא חובה. המנחה בוחר אם ומתי לשאול.' })]));
-      }
-    });
+    var r = h('nav', { 'class': 'hv-rail', 'aria-label': 'שאלות הקציר ומצפן התנועות' });
+    r.appendChild(harvestQs());
+    r.appendChild(compass());
     if (H.people.length) r.appendChild(h('ul', { 'class': 'hv-legend', 'aria-label': 'מי הביא מה' }, H.people.map(function (p) {
       var n = H.traces.filter(function (t) { return t.pid === p.id; }).length;
       return colorize(h('li', {}, [h('i', { 'class': 'dot', 'aria-hidden': 'true' }), HV.personLabel(p) + ' · ' + n]), p.color);
@@ -577,7 +601,7 @@
     var c = CAPTURE[UI.cap], k = UI.cap;
     var area = k === 'notice' ? 'notice' : k === 'growing' ? 'create' : 'open';
     var types = c[2], cur = UI.ctype[k] || c[3];
-    var box = h('div', { 'class': 'hv-capp' }, [h('h2', { 'class': 'hv-sub', text: c[1] }), h('p', { 'class': 'small quiet', text: 'בתנועה: ' + moveName(H.mv) })]);
+    var box = h('div', { 'class': 'hv-capp' }, [h('h2', { 'class': 'hv-sub', text: c[1] })]);
     if (types) box.appendChild(h('div', { 'class': 'chips', role: 'group', 'aria-label': 'סוג' }, Object.keys(types).map(function (t) {
       var on = cur === t;
       return h('button', { type: 'button', 'class': 'opt' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: function () { UI.ctype[k] = t; render(); } }, [types[t]]);
@@ -590,10 +614,13 @@
     if (H.threads.length) d.appendChild(h('div', { 'class': 'hv-board small' }, H.threads.map(function (th) { return chipFor(th.id, function () { tog(th.id); }, UI.links.indexOf(th.id) > -1); })));
     d.appendChild(h('div', { 'class': 'hv-board small' }, ordered().map(function (t) { return chipFor(t.id, function () { tog(t.id); }, UI.links.indexOf(t.id) > -1); })));
     box.appendChild(d);
+    box.appendChild(h('details', { 'class': 'hv-linker hv-mvpick', open: UI.moves.length ? true : null }, [h('summary', { text: 'נוגע בתנועות (לא חובה)' + (UI.moves.length ? ': ' + moveNames(UI.moves).join(', ') : '') }),
+      h('p', { 'class': 'small quiet', text: 'אפשר לבחור כמה, או אף אחת. תגלית יכולה לצמוח מכמה תנועות יחד.' }),
+      moveChips(UI.moves, function (k) { flip(UI.moves, k); render(); })]));
     box.appendChild(h('button', { type: 'button', 'class': 'btn primary', onclick: function () {
       var type = k === 'question' ? 'question' : k === 'disagreement' ? 'disagreement' : cur;
-      var it = HV.addItem(H, area, type, ta.value, UI.speaker, UI.links, H.mv);
-      if (it) { clearDraft('cap:' + k); UI.links = []; announce('נוסף: ' + shortText(it.text, 40)); changed(); var f = $('#cap-t'); if (f) f.focus(); }
+      var it = HV.addItem(H, area, type, ta.value, UI.speaker, UI.links, UI.moves);
+      if (it) { clearDraft('cap:' + k); UI.links = []; UI.moves = []; announce('נוסף: ' + shortText(it.text, 40)); changed(); var f = $('#cap-t'); if (f) f.focus(); }
       else ta.focus();
     } }, ['להוסיף (' + whoLabel(UI.speaker) + ')']));
     var mine = H.items.filter(function (it) { return it.area === area && (k === 'question' ? it.type !== 'disagreement' : k === 'disagreement' ? it.type === 'disagreement' : true); });
@@ -614,7 +641,7 @@
     var li = colorize(h('li', { 'class': 'hv-item st-' + it.status + (it.diff ? ' diff' : '') }, [
       h('p', { 'class': 'hv-item-h' }, [h('span', { 'class': 'hv-type', text: itemTypeLabel(it) }), h('span', { 'class': 'hv-by', text: whoLabel(it.by) }),
         h('span', { 'class': 'hv-st', text: statusLabel(it) }), it.diff ? h('span', { 'class': 'hv-st diff', text: 'קולות שונים' }) : null,
-        it.mv ? h('span', { 'class': 'hv-mvtag', text: moveName(it.mv) }) : null]),
+        it.moves && it.moves.length ? h('span', { 'class': 'hv-mvtag', text: moveNames(it.moves).join(' · ') }) : null]),
       h('p', { 'class': 'hv-item-t', text: it.text }),
       it.links.length ? h('p', { 'class': 'hv-links' }, [h('span', { 'class': 'small quiet', text: 'נולד מתוך: ' })].concat(it.links.map(function (id) { return chipFor(id); }))) : null]), whoColor(it.by));
     if (it.voices.length) li.appendChild(h('ul', { 'class': 'hv-voices', 'aria-label': 'קולות נוספים' }, it.voices.map(function (v) {
@@ -626,6 +653,10 @@
       h('button', { type: 'button', 'class': 'linkish', onclick: function () { UI.voiceFor = it.id; render(); } }, ['להוסיף קול אחר']),
       h('button', { type: 'button', 'class': 'linkish', 'aria-pressed': it.diff ? 'true' : 'false', onclick: function () { HV.markDiff(H, it.id, !it.diff); changed(); } }, [it.diff ? 'לא לסמן כקולות שונים' : 'לסמן: קולות שונים']),
       twoTap('למחוק', 'למחוק? רק לתיקון טעות, לא כדי ליישב מחלוקת. לגעת שוב', function () { HV.remove(H, it.id); changed(); })]));
+    var mp = h('details', { 'class': 'hv-mvpick small', open: UI.mvOpen === it.id ? true : null }, [h('summary', { text: 'תנועות (לא חובה)' }),
+      moveChips(it.moves || [], function (k) { UI.mvOpen = it.id; it.moves = HV.okMoves(flip((it.moves || []).slice(), k)); changed(); })]);
+    mp.addEventListener('toggle', function () { if (mp.open) UI.mvOpen = it.id; else if (UI.mvOpen === it.id) UI.mvOpen = null; });
+    li.appendChild(mp);
     if (UI.voiceFor === it.id) li.appendChild(voiceForm(it));
     return li;
   }
@@ -724,9 +755,8 @@
   /* ---------------------------------------------------------------- the phone: islands as a list, traces open to their echoes */
   function phoneView() {
     var box = h('div', { 'class': 'hv-phone' });
-    box.appendChild(h('details', { 'class': 'hv-ph-mv' }, [h('summary', { text: 'תנועה ' + H.mv + ': ' + moveName(H.mv) }),
-      h('div', { 'class': 'chips' }, HV.MOVES.map(function (m) { var on = H.mv === m.n; return h('button', { type: 'button', 'class': 'opt' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: function () { H.mv = m.n; changed(); } }, [m.n + '. ' + m.name]); })),
-      h('ul', { 'class': 'hv-qs small' }, HV.MOVES[H.mv - 1].qs.map(function (q) { return h('li', { text: q }); }))]));
+    box.appendChild(h('details', { 'class': 'hv-ph-mv' }, [h('summary', { text: 'שאלות הקציר' }), harvestQs('ph')]));
+    box.appendChild(compass());
     var card = function (t) {
       var p = person(t.pid), ne = echoesOf(t.id).length;
       return colorize(h('li', {}, [h('button', { type: 'button', 'class': 'hv-ph-tr', onclick: function () { openEcho(t.id); } }, [

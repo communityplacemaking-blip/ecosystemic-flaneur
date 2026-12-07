@@ -222,11 +222,7 @@ body.hv-active .jr-hero{display:none}
 .hv-rail{position:sticky;top:calc(var(--hdr,62px) + 120px);display:grid;gap:4px;font-size:.92rem}
 .hv-rail-k{margin:0 0 4px;font-size:.8rem;color:var(--muted)}
 .hv-mv{font:inherit;display:flex;gap:8px;align-items:center;text-align:start;padding:7px 10px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--ink-2);cursor:pointer}
-.hv-mv-n{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.8rem;border:1px solid var(--line)}
 .hv-mv.on{border-color:var(--gold);color:var(--ink);background:color-mix(in srgb,var(--gold) 12%,transparent);font-weight:500}
-.hv-mv.on .hv-mv-n{background:var(--gold);color:#0F2D4A;border-color:var(--gold)}
-.hv-mv.open .hv-mv-n{border-style:dashed}
-.hv-qs-b{font-size:.85rem;justify-self:start;margin:2px 34px 4px 0}
 .hv-qs{margin:0 0 6px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
 .hv-qs ul{margin:0;padding-inline-start:16px;display:grid;gap:6px;font-size:.88rem;line-height:1.45}
 .hv-qs p{margin:6px 0 0}
@@ -374,3 +370,22 @@ body.hv-echoing{overflow:hidden}
 .cl-pocket{padding:12px}
 .cl-kinds{gap:8px}
 .cl-row .btn{font-size:.92rem}
+
+/* harvest questions + the facilitator's compass of the seven movements (07.12): open prompts, never stages */
+.hv-rail{max-height:calc(100vh - var(--hdr,62px) - 140px);overflow:auto}
+.hv-hq{display:grid;gap:4px}
+.hv-hq-note{margin:0 0 4px;font-size:.78rem}
+.hv-compass{margin-top:10px;padding:8px 10px;border-radius:12px;border:1px dashed var(--line);font-size:.88rem}
+.hv-compass summary{cursor:pointer;font-weight:500;color:var(--gold)}
+.hv-compass p{margin:6px 0}
+.hv-cmp-w{font-style:italic}
+.hv-cmp{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.hv-cmp li b{color:var(--ink)}
+.hv-cmp-q{margin:4px 0 0;padding-inline-start:16px;display:grid;gap:3px}
+.hv-mvpick summary{cursor:pointer;color:var(--muted)}
+.hv-mvchips .opt{font-size:.82rem;padding:4px 10px}
+.hv-item .hv-mvpick{margin-top:4px}
+.hv-phone .hv-compass{margin:0 0 12px}
+@media (max-width:900px){.hv-rail{max-height:none;overflow:visible}.hv-hq,.hv-compass{flex-basis:100%}}
+.hv-hq.ph .hv-rail-k{display:none}
+body.hv-proj .hv-compass,body.hv-proj .hv-mvpick{display:none}

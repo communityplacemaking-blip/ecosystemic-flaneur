@@ -121,13 +121,30 @@ t('record: follows the six movements, empty parts left out', () => {
   HV.addThread(H, [H.traces[0].id, H.traces[2].id], 'הספסל');
   assert.deepEqual(HV.recordSections(H).map(s => s.key), ['brought', 'heard', 'found', 'visible', 'growing', 'open']);
 });
-t('the six movements and the 18 questions are the approved wording, word for word', () => {
-  assert.deepEqual(HV.MOVES.map(m => m.name), ['מה הבאנו?', 'מה אנחנו שומעים?', 'אילו חיבורים מתגלים?', 'מה נעשה גלוי עכשיו?', 'מה מתחיל לצמוח?', 'מה נשאר פתוח?']);
-  assert.ok(HV.MOVES.every(m => m.qs.length === 3));
-  assert.equal(HV.MOVES[0].qs[1], 'האם יש משהו שפגשתם בדרך ובחרתם שלא להביא לכאן?');
-  assert.equal(HV.MOVES[2].qs[2], 'האם יש עקבה שנשארת כרגע מחוץ לחיבורים שגילינו? מה כדאי לנו להמשיך לראות בה?');
-  assert.equal(HV.MOVES[5].qs[1], 'האם יש כאן אי־הסכמה שחשוב לנו לשמור ולא לפתור כרגע?');
-  assert.ok(HV.MOVES.every(m => m.qs.every(q => !q.includes('/'))), 'no slash gender forms');
+t('the six harvest questions and the 18 prompts are the approved wording, word for word, keyed and never numbered', () => {
+  assert.deepEqual(HV.HQ.map(m => m.name), ['מה הבאנו?', 'מה אנחנו שומעים?', 'אילו חיבורים מתגלים?', 'מה נעשה גלוי עכשיו?', 'מה מתחיל לצמוח?', 'מה נשאר פתוח?']);
+  assert.ok(HV.HQ.every(m => m.qs.length === 3 && typeof m.k === 'string' && !('n' in m)));
+  assert.equal(HV.HQ[0].qs[1], 'האם יש משהו שפגשתם בדרך ובחרתם שלא להביא לכאן?');
+  assert.equal(HV.HQ[2].qs[2], 'האם יש עקבה שנשארת כרגע מחוץ לחיבורים שגילינו? מה כדאי לנו להמשיך לראות בה?');
+  assert.equal(HV.HQ[5].qs[1], 'האם יש כאן אי־הסכמה שחשוב לנו לשמור ולא לפתור כרגע?');
+  assert.ok(HV.HQ.every(m => m.qs.every(q => !q.includes('/'))), 'no slash gender forms');
+  assert.equal(HV.MOVES, undefined, 'the old "six movements" are gone');
+});
+t('the compass holds all seven movements of the approach; Celebration keeps the 07.11 questions; Release has none invented', () => {
+  assert.deepEqual(HV.SEVEN.map(m => m.name), ['ערך', 'שחרור', 'שוטטות', 'קשב', 'הבחנה', 'יצירה', 'חגיגה']);
+  assert.deepEqual(HV.SEVEN[6].qs, ['על מה מודים?', 'מה היה מאתגר?', 'כיצד נוכל לשפר?', 'מהו הצעד הראשון הבא קדימה?']);
+  assert.deepEqual(HV.SEVEN[1].qs, []);
+});
+t('movements are optional on contributions: none by default, several allowed, junk dropped; nothing else is classified', () => {
+  const { H } = sample();
+  const a = HV.addItem(H, 'notice', 'insight', 'בלי תנועה', 'group', []);
+  const b = HV.addItem(H, 'notice', 'insight', 'כמה תנועות', 'group', [], ['attention', 'discern', 'attention', 'nope', 3]);
+  assert.deepEqual(a.moves, []); assert.deepEqual(b.moves, ['attention', 'discern']);
+  assert.equal(H.q, '', 'no harvest question is chosen at the start');
+  const th = HV.addThread(H, [H.traces[0].id, H.traces[2].id], 'x');
+  const r = HV.addRelation(H, H.traces[0].id, H.traces[3].id, 'tension', '', 'group');
+  HV.addEcho(H, H.traces[2].id, 'touched', 'x', 'p:' + H.people[0].id);
+  [th, r, H.echoes[0]].concat(H.traces).forEach(x => { assert.ok(!('moves' in x) && !('mv' in x), 'unclassified'); });
 });
 t('echoes: a participant writes their own; never the group, the facilitator, or the trace\'s author', () => {
   const { H } = sample();
@@ -179,20 +196,20 @@ t('wall: every opened trace gets a place; moving clamps to the wall; places surv
   const R = HV.parseHarvestFile(JSON.stringify(HV.harvestFile(H)));
   assert.deepEqual([R.traces[1].x, R.traces[1].y], [700, 400]);
 });
-t('harvest file: echoes, relations, movements and item movement survive; hostile ones are dropped', () => {
+t('harvest file: echoes, relations, the open question and optional movements survive; hostile ones are dropped', () => {
   const { H } = sample();
   const dana = 'p:' + H.people[0].id;
   HV.addEcho(H, H.traces[2].id, 'connected', 'סבתא שלי', dana);
   HV.addRelation(H, H.traces[0].id, H.traces[3].id, 'tension', 'קרוב ורחוק', 'group');
-  HV.addItem(H, 'notice', 'tension', 'אפשר להיות מוכרים ובכל זאת זרים', dana, [H.traces[3].id], 4);
-  H.mv = 3;
+  HV.addItem(H, 'notice', 'tension', 'אפשר להיות מוכרים ובכל זאת זרים', dana, [H.traces[3].id], ['discern', 'celebrate']);
+  H.q = 'found';
   const o = HV.harvestFile(H);
   o.echoes.push({ id: 'e1', tid: H.traces[0].id, kind: 'touched', text: 'self', by: dana });       // own trace
   o.echoes.push({ id: 'e2', tid: H.traces[2].id, kind: 'touched', text: 'facil', by: 'facil' });
   o.relations.push({ id: 'l1', a: H.traces[0].id, b: 'ghost', kind: 'tension' });
   const R = HV.parseHarvestFile(JSON.stringify(o));
   assert.deepEqual(R.echoes, H.echoes); assert.deepEqual(R.relations, H.relations);
-  assert.equal(R.mv, 3); assert.equal(R.items[0].mv, 4); assert.equal(R.items[0].type, 'tension');
+  assert.equal(R.q, 'found'); assert.deepEqual(R.items[0].moves, ['discern', 'celebrate']); assert.equal(R.items[0].type, 'tension');
 });
 t('removing a participant removes only their traces, and links to them', () => {
   const { H } = sample();
@@ -226,5 +243,12 @@ t('harvest file: hostile content is reduced to safe data', () => {
   assert.equal(R.threads.length, 0);                        // a thread left with one trace is not a thread
   assert.deepEqual(R.items.map(i => [i.id, i.by, i.status]), [['n2', 'group', 'ours']]);
   assert.equal(R.readings.length, 0);
+});
+t('an older harvest file (numbered movement on items) opens with no movement assigned', () => {
+  const { H } = sample();
+  HV.addItem(H, 'notice', 'insight', 'ישן', 'group', []);
+  const o = HV.harvestFile(H); o.mv = 4; o.items[0].mv = 4; delete o.items[0].moves; delete o.q;
+  const R = HV.parseHarvestFile(JSON.stringify(o));
+  assert.deepEqual(R.items[0].moves, []); assert.equal(R.q, ''); assert.ok(!('mv' in R) && !('mv' in R.items[0]));
 });
 console.log(n + ' tests pass');
