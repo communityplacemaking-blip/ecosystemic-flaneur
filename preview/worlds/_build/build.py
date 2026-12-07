@@ -299,6 +299,15 @@ def threshold(ctx):
 
 
 # ---------------------------------------------------------------- pages
+def _home_views_door(ctx, m):
+    """06.12: the home page no longer carries EGO-ECO, chaos-order and the five insights; one link to the approach page."""
+    d = m.select_one('.echo-door a')
+    if d is None:
+        return ''
+    t = translate(d, ctx, '')
+    return f'<p class="echo-door rv" style="margin-top:clamp(36px,5vw,60px)"><a class="more" href="{ctx.link(d["href"], "")}">{txt(t)}</a></p>'
+
+
 def p_home(ctx):
     s = soup('index.html')
     h = s.select_one('.h-hero')
@@ -353,13 +362,7 @@ def p_home(ctx):
 <div class="cards" style="margin-top:clamp(36px,5vw,60px)">{modes}</div>
 <p class="quiet small" style="margin-top:12px">{inner(m.select_one(".modes2 + p"))}</p>
 <div class="card rv" style="margin-top:28px"><div class="split top">{inner(mech_t)}</div></div>
-<h3 class="big rv" style="margin:clamp(48px,6vw,80px) 0 22px">{txt(m.select("h3.roots-h")[0])}</h3>
-<div class="split top">{ill.split("</figure>")[0]}</figure>{ill.split("</figure>")[1]}</figure></div>
-{''.join('<div class="rbridge rv">' + ''.join('<p>' + inner(p) + '</p>' for p in b.select('p')) + '</div>' for b in m.select('.views + .rbridge'))}
-<div style="margin-top:28px;max-width:900px">{ill.split("</figure>")[2]}</figure></div>
-<h3 class="big rv" style="margin:clamp(48px,6vw,80px) 0 10px">{txt(m.select("h3.roots-h")[1])}</h3>
-<p class="quiet prose rv">{note5}</p>
-{five_block(ins)}''', cls='alt', label='method-h')
+{_home_views_door(ctx, m)}''', cls='alt', label='method-h')
 
     w = s.select_one('#work')
     offers = ''.join(f'<article class="card rv"><h3>{txt(a.select_one("h3"))}</h3><p>{inner(a.select_one("p"))}</p></article>' for a in w.select('.offer'))
