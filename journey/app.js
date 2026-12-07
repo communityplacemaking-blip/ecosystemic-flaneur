@@ -406,7 +406,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   }
 
   function renderJourney() {
-    var J = S.journey; out.innerHTML = ''; out.hidden = false;
+    var J = S.journey; [].forEach.call(out.querySelectorAll('.wf-svg'), function (o) { if (o._off) o._off(); }); out.innerHTML = ''; out.hidden = false;
     var lv = J.level, g = J.mode === 'group';
     var head = h('header', { 'class': 'j-head' }, [
       h('p', { 'class': 'kicker', text: (g ? 'שוטטות בדיאלוג משתתף' : 'מסע שוטטות אישי') + ' · אב-טיפוס' }),
@@ -628,7 +628,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       S.fruits.filter(function (f) { return f.at === i; }).forEach(function (f, j) {
         /* a fruit sits where it was gathered; the wanderer can drag it anywhere, pinch it, or tap to open it (05.12) */
         if (f.x == null) { f.x = (q.x > 300 ? 140 : 460) + (j % 2 ? 30 : 0); f.y = q.y - 40 + j * 84; }
-        var fi = S.fruits.indexOf(f), sc = f.s || 1, R = f.img ? 30 : 20;
+        var fi = S.fruits.indexOf(f), sc = f.s || 1, R = f.img ? 42 : 22;
         var fg = sv('g', { 'class': 'wf-fr', 'data-f': fi, tabindex: '0', role: 'button', 'aria-label': (f.k + ' ' + (f.w || '')).trim() + '. לגרור כדי להזיז, לגעת כדי לפתוח', transform: 'translate(' + f.x + ' ' + f.y + ') scale(' + sc + ')' });
         if (f.k === 'אה אה!' || f.k === 'וואלה!') {
           var ml = wrapTxt(f.w || f.k, 16), mh = 30 + ml.length * 24;
@@ -645,28 +645,53 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       });
     });
     svg.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('.wf-pt'); if (t) openPoint(+t.getAttribute('data-i')); });
-    var ptrs = {}, drag = null;
-    function svgPt(e) { var m = svg.getScreenCTM().inverse(), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m); }
+    /* 07.12: moving and resizing what was gathered. On a phone, touch events are handled directly and the browser's own
+       scrolling and zoom are stopped while a finger holds a fruit (touch-action is not honoured inside SVG on Android).
+       One finger drags; a second finger anywhere on the screen pinches to resize. A short tap opens the fruit. */
+    var drag = null;
+    function svgPt(x, y) { var m = svg.getScreenCTM().inverse(), p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(m); }
     function place(el, f) { el.setAttribute('transform', 'translate(' + f.x + ' ' + f.y + ') scale(' + (f.s || 1) + ')'); }
+    function grab(t, x, y, id) { var f = S.fruits[+t.getAttribute('data-f')]; if (!f) return false; var p0 = svgPt(x, y); drag = { el: t, f: f, id: id, dx: f.x - p0.x, dy: f.y - p0.y, sx: x, sy: y, moved: false, d0: null }; t.classList.add('held'); return true; }
+    function moveTo(x, y) { var f = drag.f, p = svgPt(x, y); if (Math.abs(x - drag.sx) + Math.abs(y - drag.sy) > 6) drag.moved = true; if (!drag.moved) return; f.x = Math.max(20, Math.min(W - 20, p.x + drag.dx)); f.y = Math.max(20, Math.min(H - 20, p.y + drag.dy)); place(drag.el, f); }
+    function pinch(d) { if (!drag.d0) { drag.d0 = d || 1; drag.s0 = drag.f.s || 1; drag.moved = true; return; } drag.f.s = Math.max(.6, Math.min(5, drag.s0 * d / drag.d0)); place(drag.el, drag.f); }
+    function rebase(x, y) { var p = svgPt(x, y); drag.dx = drag.f.x - p.x; drag.dy = drag.f.y - p.y; drag.sx = x; drag.sy = y; }
+    function release() { var d = drag; drag = null; if (!d) return; d.el.classList.remove('held'); if (!d.moved) openFruit(S.fruits.indexOf(d.f)); }
+    function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i]; return null; }
+    svg.addEventListener('touchstart', function (e) {
+      var t = e.target.closest && e.target.closest('.wf-fr'); if (!t || drag) return;
+      var tc = e.changedTouches[0]; if (grab(t, tc.clientX, tc.clientY, tc.identifier)) e.preventDefault();
+    }, { passive: false });
+    function tStart(e) { if (!svg.isConnected) { svg._off(); return; } if (!drag) return; e.preventDefault(); if (e.touches.length >= 2) { var a = e.touches[0], b = e.touches[1]; drag.d0 = null; pinch(Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)); } }
+    function tMove(e) {
+      if (!svg.isConnected) { svg._off(); return; } if (!drag) return; e.preventDefault();
+      if (e.touches.length >= 2) { var a = e.touches[0], b = e.touches[1]; pinch(Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)); return; }
+      var tc = byId(e.touches, drag.id) || e.touches[0]; if (!tc) return;
+      if (tc.identifier !== drag.id) { drag.id = tc.identifier; rebase(tc.clientX, tc.clientY); }
+      moveTo(tc.clientX, tc.clientY);
+    }
+    function tEnd(e) {
+      if (!svg.isConnected) { svg._off(); return; } if (!drag) return; e.preventDefault();
+      if (!e.touches.length) { release(); return; }
+      drag.d0 = null; var tc = byId(e.touches, drag.id) || e.touches[0]; drag.id = tc.identifier; rebase(tc.clientX, tc.clientY); drag.moved = true;
+    }
+    /* listeners stay on the document only while this illustration is on the page */
+    document.addEventListener('touchstart', tStart, { passive: false });
+    document.addEventListener('touchmove', tMove, { passive: false });
+    document.addEventListener('touchend', tEnd, { passive: false });
+    document.addEventListener('touchcancel', tEnd, { passive: false });
+    svg._off = function () { ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (n, i) { document.removeEventListener(n, [tStart, tMove, tEnd, tEnd][i]); }); };
+    /* mouse and pen keep the pointer route */
+    var mptr = {};
     svg.addEventListener('pointerdown', function (e) {
-      var t = e.target.closest && e.target.closest('.wf-fr'); if (!t) return;
-      var f = S.fruits[+t.getAttribute('data-f')]; if (!f) return;
+      if (e.pointerType === 'touch') return;
+      var t = e.target.closest && e.target.closest('.wf-fr'); if (!t || drag) return;
       e.preventDefault(); try { t.setPointerCapture(e.pointerId); } catch (er) {}
-      ptrs[e.pointerId] = svgPt(e);
-      var ids = Object.keys(ptrs);
-      if (ids.length === 1) { var p0 = ptrs[ids[0]]; drag = { el: t, f: f, dx: f.x - p0.x, dy: f.y - p0.y, moved: false, sx: e.clientX, sy: e.clientY }; }
-      else if (drag && ids.length === 2) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; drag.d0 = Math.hypot(a.x - b.x, a.y - b.y) || 1; drag.s0 = f.s || 1; drag.moved = true; }
+      grab(t, e.clientX, e.clientY, e.pointerId); mptr[e.pointerId] = 1;
     });
-    svg.addEventListener('pointermove', function (e) {
-      if (!drag || !ptrs[e.pointerId]) return;
-      ptrs[e.pointerId] = svgPt(e); var ids = Object.keys(ptrs), f = drag.f;
-      if (ids.length >= 2 && drag.d0) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; f.s = Math.max(.6, Math.min(4, drag.s0 * Math.hypot(a.x - b.x, a.y - b.y) / drag.d0)); }
-      else { if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) drag.moved = true; if (drag.moved) { var p = ptrs[e.pointerId]; f.x = Math.max(20, Math.min(W - 20, p.x + drag.dx)); f.y = Math.max(20, Math.min(H - 20, p.y + drag.dy)); } }
-      place(drag.el, f);
-    });
-    function up(e) { if (!ptrs[e.pointerId]) return; delete ptrs[e.pointerId];
-      if (drag && !Object.keys(ptrs).length) { var d = drag; drag = null; if (!d.moved) openFruit(S.fruits.indexOf(d.f)); } else if (drag && Object.keys(ptrs).length === 1) { var k = Object.keys(ptrs)[0], p = ptrs[k]; drag.dx = drag.f.x - p.x; drag.dy = drag.f.y - p.y; drag.d0 = null; } }
+    svg.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' || !drag || !mptr[e.pointerId]) return; moveTo(e.clientX, e.clientY); });
+    function up(e) { if (e.pointerType === 'touch' || !mptr[e.pointerId]) return; delete mptr[e.pointerId]; release(); }
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    svg.addEventListener('wheel', function (e) { var t = e.target.closest && e.target.closest('.wf-fr'); if (!t || !e.ctrlKey && !e.altKey) return; e.preventDefault(); var f = S.fruits[+t.getAttribute('data-f')]; if (!f) return; f.s = Math.max(.6, Math.min(5, (f.s || 1) * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); place(t, f); }, { passive: false });
     svg.addEventListener('keydown', function (e) { var t = e.target.closest && e.target.closest('.wf-fr'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openFruit(+t.getAttribute('data-f')); } });
     svg.addEventListener('keydown', function (e) { var t = e.target.closest && e.target.closest('.wf-pt'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPoint(+t.getAttribute('data-i')); } });
     return svg;
@@ -691,7 +716,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     var prev = document.activeElement;
     var ta = h('textarea', { 'class': 'ans', rows: 2, placeholder: 'מילה או משפט', 'aria-label': 'מה כתוב ליד הפרי' }); ta.value = f.w || '';
     ta.addEventListener('input', function () { f.w = ta.value; });
-    var size = function (d) { f.s = Math.max(.6, Math.min(4, (f.s || 1) * d)); };
+    var size = function (d) { f.s = Math.max(.6, Math.min(5, (f.s || 1) * d)); };
     var dlg = h('div', { 'class': 'wf-full', role: 'dialog', 'aria-modal': 'true', 'aria-label': f.k }, [
       h('div', { 'class': 'wf-full-in' }, [
         f.big || f.img ? h('img', { src: f.big || f.img, alt: '', 'class': 'wf-big' }) : null,
@@ -784,16 +809,18 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     }
     var recB = h('button', { type: 'button', onclick: recToggle }, ['קול']);
     var P = flowPoints(S.journey), at = S.flowAt == null ? 0 : S.flowAt;
-    return h('div', { 'class': 'wf-pocket' }, [
-      h('p', { 'class': 'wf-here' }, ['ליקוט כיס · ', h('b', { text: 'אני ליד: ' + (P[at] ? P[at].name : 'תחילת הדרך') })]),
+    /* 07.12 (creator): the tools are a slim strip at the bottom of the screen that travels with the illustration,
+       never a panel covering half of it. Word and observation open just above the strip, only when asked. */
+    return h('div', { 'class': 'wf-pocket', 'aria-label': 'ליקוט כיס', role: 'group' }, [
+      word, obs, msg,
       h('div', { 'class': 'wf-btns' }, [
         h('button', { type: 'button', onclick: function () { file.click(); } }, ['צילום']), recB,
         h('button', { type: 'button', onclick: function () { S.wordOpen = !S.wordOpen; word.hidden = !S.wordOpen; if (S.wordOpen) word.focus(); } }, ['מילה']),
         h('button', { type: 'button', onclick: function () { S.obsOpen = !S.obsOpen; obs.hidden = !S.obsOpen; if (S.obsOpen) obs.querySelector('textarea').focus(); } }, ['תצפית']),
         h('button', { type: 'button', 'class': 'aha', style: 'border-color:' + HACC[hatFor(S.journey)] + ';color:#F7F2E8;background:' + HACC[hatFor(S.journey)] + '55', onclick: function () { pocketAdd({ k: 'אה אה!', w: '' }); } }, ['אה אה!']),
         h('button', { type: 'button', 'class': 'wow', style: 'border-color:' + HACC[hatFor(S.journey)] + ';color:#F7F2E8;background:' + HACC[hatFor(S.journey)] + '55', onclick: function () { pocketAdd({ k: 'וואלה!', w: '' }); } }, ['וואלה!'])]),
-      word, obs, file, msg,
-      h('p', { 'class': 'small quiet wf-count', tabindex: '-1', text: (S.fruits.length ? 'בכיס ' + S.fruits.length + ' · ' : '') + 'נשמר בדף הזה בלבד.' })]);
+      file,
+      h('p', { 'class': 'wf-count sr', tabindex: '-1', text: (S.fruits.length ? 'בכיס ' + S.fruits.length + '. ' : '') + 'אני ליד: ' + (P[at] ? P[at].name : 'תחילת הדרך') })]);
   }
   /* zoom the illustration inside its own frame: + / − and free panning in every direction (06.12) */
   var ZS = [1, 1.5, 2, 3];
@@ -1012,7 +1039,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     if (!P.length) return null;
     var box = h('section', { 'class': 'wf', 'aria-labelledby': 'wf-h' }, [
       h('h3', { id: 'wf-h', 'class': 'j-sec', text: 'פלואו השוטטות' }),
-      h('p', { 'class': 'small', text: 'נוגעים בנקודה כדי לפתוח את הכלי.' }),
+      h('p', { 'class': 'small', text: 'נוגעים בנקודה כדי לפתוח את הכלי. מה שאוספים בדרך נשמר בדף הזה בלבד; אפשר לגרור אותו על האיור ולהגדיל או להקטין בשתי אצבעות.' }),
       zoomPaper(flowSvg(J, P)), pocket()]);
     if (S.fruits.some(function (f) { return f.au || f.w; })) box.appendChild(h('ul', { 'class': 'fr-list wf-list' }, S.fruits.map(function (f) {
       return h('li', {}, [h('b', { text: f.k }), ' ', f.w || '', f.au ? h('audio', { controls: true, preload: 'none', src: f.au }) : null, h('small', { text: ' ' + f.t + ' · ' + (P[f.at] ? P[f.at].name : '') })]); })));

@@ -346,3 +346,15 @@
 .gal-cap{width:100%;font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line-2,rgba(255,255,255,.2));background:transparent;color:inherit}
 .gal-acts{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .hv-link{border:1px solid var(--gold,#E8B54D);border-radius:16px;padding:14px 16px;margin:18px 0}
+/* 07.12 (creator): the pocket is a slim strip at the bottom of the screen, travelling with the illustration while it is
+   on screen. One row of small buttons, see-through, so the illustration stays the main thing. */
+.wf-pocket{position:sticky;bottom:max(6px,env(safe-area-inset-bottom));padding:6px;gap:6px;border-radius:16px;background:rgba(15,45,74,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.wf-pocket .wf-btns{display:flex;gap:4px}
+.wf-pocket .wf-btns button,.wf-pocket .wf-btns button.aha,.wf-pocket .wf-btns button.wow{flex:1 1 0;min-width:0;min-height:38px;padding:0 2px;font-size:.8rem;font-weight:700;border-width:1.5px;border-radius:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wf-pocket .wf-msg:empty{display:none}
+.wf-pocket .wf-msg{font-size:.82rem;padding:0 4px}
+.wf-pocket .wf-obs{margin-top:0}
+.wf-count.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wf-fr.held{cursor:grabbing}
+.wf-fr.held circle{stroke:#E3A857;stroke-width:3}
+.wf-scroll.on{max-height:72svh}
