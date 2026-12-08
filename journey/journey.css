@@ -358,3 +358,12 @@
 .wf-fr.held{cursor:grabbing}
 .wf-fr.held circle{stroke:#E3A857;stroke-width:3}
 .wf-scroll.on{max-height:72svh}
+/* typo check (08.12): a quiet line under the answer, never in the way */
+.typo{margin-top:8px}
+.typo[hidden]{display:none}
+.typo-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;margin:4px 0;font-size:.92rem}
+.typo-line q{font-style:normal;opacity:.85}
+.typo-line .typo-fix{padding:3px 12px;font-size:.92rem}
+.typo-line .linkish{font-size:.85rem;opacity:.8}
+.typo-all{background:color-mix(in srgb,var(--teal) 7%,transparent);border-inline-start:3px solid var(--teal);padding:6px 12px;border-radius:4px;margin:12px 0}
+.typo-all > p.small{margin:2px 0 4px}

@@ -876,6 +876,9 @@ def main():
             k = f'<script src="{ctx.root}journey/knowledge.js"></script>'
             assert k in html
             html = html.replace(k, ''.join(f'<script src="{ctx.root}{f}"></script>\n' for f in CATALOG_JS[1:]) + k, 1)
+            k = f'<script src="{ctx.root}journey/engine.js"></script>'  # a gentle "did you mean …?" under the answers (08.12); its word list loads after the page
+            assert k in html
+            html = html.replace(k, k + f'\n<script src="{ctx.root}journey/spell.js"></script>', 1)
         html = re.sub(r'(<script src="([^"]*)worlds\.js"></script>)', r'\1\n<script src="\2drift.js"></script>', html, count=1)  # still, twinkling stars on every page
         html = re.sub(r'((?:field|drift)\.js)(?=")', r'\1?v=still', html)  # no moving stars (creator 15.11): a fresh address so no browser keeps an old drifting copy
         html = live_head(html, key) if LIVE_BUILD else html.replace(MARK, '')
