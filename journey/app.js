@@ -31,7 +31,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     step: 'mode', back: [], ret: null, path: null, level: null, mode: null, intro: 0,
     a: { place: '', placeType: '', magic: '', challenge: '', curiosity: '', value: '', minutes: 45, boundaries: '',
       gvalue: '', call: '', people: '', groupSize: '', forces: '', purposes: [], purpose: '', done: '', meetings: 2, meetingMinutes: 90 },
-    themes: null, journey: null, fruits: [], swaps: {}, flowAt: null
+    themes: null, journey: null, fruits: [], swaps: {}, flowAt: null,
+    keep: []   // words the person chose to keep as written (typo check, 08.12)
   };
 
   var panel = $('#panel'), trail = $('#trail'), out = $('#out'), center = $('#f-center');
@@ -66,6 +67,39 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     if (S.level === 'l1') return h('p', { 'class': 'q-help' }, [text]);
     if (S.level === 'l2') return h('details', { 'class': 'q-more' }, [h('summary', { text: 'דוגמה' }), h('p', { text: text })]);
     return null;
+  }
+
+  /* -------- typo check (08.12): a gentle "did you mean …?". Never changes a word by itself; the person decides. -------- */
+  var SP = window.EF_SPELL, spellNow = null;
+  document.addEventListener('ef-spell-ready', function () { if (spellNow) spellNow(); });
+  function typoLine(item, onFix, onKeep) {
+    var keepBtn = h('button', { type: 'button', 'class': 'linkish', onmousedown: function (e) { e.preventDefault(); },
+      onclick: function () { S.keep.push(item.word); onKeep(); } }, ['להשאיר כך']);
+    var opts = item.options.map(function (o) {
+      return h('button', { type: 'button', 'class': 'opt typo-fix', onmousedown: function (e) { e.preventDefault(); },
+        onclick: function () { onFix(item, o); } }, [o]);
+    });
+    return h('p', { 'class': 'typo-line' }, [h('span', { text: 'אולי' }), h('q', { text: item.word }), h('span', { text: 'הוא' })].concat(opts, [h('span', { text: '?' }), keepBtn]));
+  }
+  function spellFor(input, key, box) {
+    var tip = h('div', { 'class': 'typo', 'aria-live': 'polite' }), timer = null;
+    function show(full) {
+      if (!SP) return;
+      var v = input.value, list = (full ? SP.check : SP.checkTyping)(v, S.keep).slice(0, 2);
+      tip.innerHTML = '';
+      list.forEach(function (it) {
+        tip.appendChild(typoLine(it, function (item, o) {
+          input.value = SP.apply(input.value, item.at, item.word, o); S.a[key] = input.value; input.focus(); show(true);
+        }, function () { show(true); }));
+      });
+      tip.hidden = !list.length;
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { show(false); }, 600); });
+    input.addEventListener('blur', function () { clearTimeout(timer); show(true); });
+    spellNow = function () { if (input.isConnected) show(true); };
+    tip.hidden = true;
+    box.appendChild(tip);
+    if (input.value) show(true);
   }
 
   function ask(o) {
@@ -104,6 +138,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         input.removeAttribute('aria-labelledby');
         box.appendChild(h('div', { 'class': 'stemmed' }, [h('span', { 'class': 'stem', 'aria-hidden': 'true', text: o.stem }), input]));
       } else box.appendChild(input);
+      input.setAttribute('lang', 'he'); input.setAttribute('spellcheck', 'true');
+      spellFor(input, o.key, box);
       if (o.key2) {
         var i2 = h('input', { 'class': 'ans small', type: 'text', placeholder: o.ph2, 'aria-label': o.ph2, autocomplete: 'off' });
         i2.value = S.a[o.key2] || ''; i2.addEventListener('input', function () { S.a[o.key2] = i2.value; });
@@ -347,6 +383,26 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         h('button', { type: 'button', 'class': 'linkish', onclick: function () { S.ret = 'reflect'; go(r[2]); } }, ['לתקן'])]));
     });
     box.appendChild(dl);
+    /* 08.12: a last look for typos in everything that was typed, before the journey is composed from the words */
+    if (SP) {
+      var tq = h('div', { 'class': 'typo typo-all', 'aria-live': 'polite' }), any = 0;
+      rows.forEach(function (r) {
+        var key = r[2] === 'gcall' ? 'call' : r[2] === 'conditions' || r[2] === 'gconditions' ? 'boundaries' : r[2];
+        if (typeof S.a[key] !== 'string') return;
+        SP.check(S.a[key], S.keep).slice(0, 3).forEach(function (it) {
+          any++;
+          tq.appendChild(typoLine(it, function (item, o) {
+            var before = E.understand(S.a).themes.map(function (t) { return t.id; });
+            S.a[key] = SP.apply(S.a[key], item.at, item.word, o);
+            // a theme that the corrected word now points to is added, as if it had been heard the first time
+            E.understand(S.a).themes.forEach(function (t) { if (before.indexOf(t.id) < 0 && S.themes.indexOf(t.id) < 0) S.themes.push(t.id); });
+            render();
+          }, function () { render(); }));
+        });
+      });
+      if (any) { tq.insertBefore(h('p', { 'class': 'small', text: 'ייתכן שנפלו כאן שגיאות הקלדה. תיקון עוזר למשוטט למצוא את מה שמתאים לכם:' }), tq.firstChild); box.appendChild(tq); }
+      spellNow = function () { if (box.isConnected && SP.ready()) render(); spellNow = null; };
+    }
     var th = h('div', { 'class': 'themes' }, [h('p', { 'class': 'small', text: 'נושאים שזיהיתי במילים שלכם:' })]);
     var row = h('div', { 'class': 'chips' });
     K.THEMES.forEach(function (t) {
@@ -1088,7 +1144,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   }
   function back() { var p = S.back.pop(); if (p) { S.step = p; render(true); } }
   function restart() {
-    S.step = 'mode'; S.back = []; S.ret = null; S.path = null; S.level = null; S.levelChosen = false; S.mode = null; S.themes = null; S.journey = null; S.fruits = []; S.flowAt = null; S.insight = ''; S.zoom = 1; S.zpos = null;
+    S.step = 'mode'; S.back = []; S.ret = null; S.path = null; S.level = null; S.levelChosen = false; S.mode = null; S.themes = null; S.journey = null; S.fruits = []; S.flowAt = null; S.insight = ''; S.keep = []; S.zoom = 1; S.zpos = null;
     Object.keys(S.a).forEach(function (k) { S.a[k] = Array.isArray(S.a[k]) ? [] : (k === 'minutes' ? 45 : k === 'meetings' ? 2 : k === 'meetingMinutes' ? 90 : ''); });
     field.reset(); out.hidden = true; render(true);
   }
