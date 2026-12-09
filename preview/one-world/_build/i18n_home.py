@@ -3,6 +3,19 @@ Each Hebrew string of the generated home page maps to its translation. build.py 
 Hebrew home page, so a Hebrew text that changes and is not here stays in Hebrew there: add its translation here."""
 
 HOME = {
+    # 09.12: the invitation to the participation gateway and the gifts gallery
+    "אולי נמשיך לשוטט יחד?": ("Shall we keep wandering together?", "Et si nous continuions à flâner ensemble ?"),
+    "להיות חלק מהשוטטות": ("Be part of the wandering", "Faire partie de la flânerie"),
+    "השוטטות מתרחבת כשאנחנו משתפים, מחברים ומגלים יחד. יש לך רעיון, גילוי או רגע של וואלה מהשוטטות שלך? אנחנו מזמינים אותך להיות חלק מהמסע.": ("Wandering grows when we share, connect and discover together. Do you have an idea, a discovery or a moment of wonder from your own wandering? You are invited to be part of the journey.", "La flânerie s'élargit quand nous partageons, relions et découvrons ensemble. Vous avez une idée, une découverte ou un moment d'émerveillement issu de votre flânerie ? Nous vous invitons à faire partie du voyage."),
+    "רוצה להשתתף": ("Take part", "Participer"),
+    "להישאר קרובים לשביל. להתעדכן במפגשים, סדנאות, רעיונות והזדמנויות לשוטט יחד.": ("Stay close to the path. Hear about gatherings, workshops, ideas and chances to wander together.", "Rester proche du chemin. Être informé des rencontres, ateliers, idées et occasions de flâner ensemble."),
+    "יש לך רעיון לשוטטות, מפגש, חקירה או שיתוף פעולה? נשמח לשמוע.": ("Do you have an idea for a wandering, a gathering, an inquiry or a collaboration? We would love to hear it.", "Vous avez une idée de flânerie, de rencontre, d'enquête ou de collaboration ? Nous serions heureux de l'entendre."),
+    "גילוי מהשוטטות שלך יכול להיות מתנה גם למישהו אחר.": ("A discovery from your wandering can be a gift to someone else too.", "Une découverte de votre flânerie peut devenir un cadeau pour quelqu'un d'autre."),
+    "רגעים קטנים של גילוי שמרחיבים את העולם של כולנו.": ("Small moments of discovery that widen everyone's world.", "De petits moments de découverte qui élargissent le monde de chacun."),
+    "להישאר בקשר": ("Stay in touch", "Rester en contact"),
+    "יש לי רעיון": ("I have an idea", "J'ai une idée"),
+    "יש לי מתנה לשתף": ("I have a gift to share", "J'ai un cadeau à partager"),
+    "גלריית המתנות": ("The gifts gallery (in Hebrew)", "La galerie des cadeaux (en hébreu)"),
     "מתי בפעם האחרונה הלכת לאיבוד?": ("When did you last get lost?", "Quand vous êtes-vous perdu pour la dernière fois ?"),
     "כיצד אפשר לשחרר את המוכר לנו, ולקבל מתנה שעכשיו איננו יכולים לדמיין?": ("How can we let go of the familiar, and receive a gift we cannot yet imagine?", "Comment lâcher le familier, et recevoir un cadeau que nous ne pouvons pas encore imaginer ?"),
     "השוטטות מזמינה אותנו לגלות מתנות שמחכות לנו בעולם שסביבנו ובתוכנו — מתנות שעדיין איננו יודעים לדמיין.": ("Wandering invites us to discover gifts that wait for us in the world around us and within us — gifts we do not yet know how to imagine.", "La flânerie nous invite à découvrir des cadeaux qui nous attendent dans le monde autour de nous et en nous — des cadeaux que nous ne savons pas encore imaginer."),
