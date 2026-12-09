@@ -802,23 +802,13 @@ W.BUILDERS['method'] = p_method_short
 
 
 # ---------------------------------------------------------------- 09.12 the participation gateway and the gifts gallery (participate.py)
-# Two pages outside the six doors (the menu stays as decided): /participate/ and /gifts/. The home page invites to them
-# in one section before its last, and the footer of every page holds one quiet link.
+# Two pages outside the six doors (the menu stays as decided): /participate/ and /gifts/. A small "השתתפות" button in the
+# header (beside the languages) opens the three paths and the gallery; the footer of every page holds one quiet link.
 W.BUILDERS['participate'] = lambda ctx: PT.p_participate(W, ctx)
 W.BUILDERS['gifts'] = lambda ctx: PT.p_gifts(W, ctx, ROOT)
 DOOR_OF.update({'participate': None, 'gifts': None})
 
 
-def p_home_together(ctx):
-    html = p_home_lean(ctx)
-    i = html.index('<section class="sec " id="work"')
-    k = html.rfind('<div class="seam"', 0, i)
-    html = html[:k] + PT.invite_section(W, ctx) + '\n' + html[k:]
-    html = html.replace('</head>', f'<link rel="stylesheet" href="{ctx.assets}participate.css">\n</head>', 1)
-    return html.replace('<a href="#work"><i></i>', f'<a href="#together"><i></i><span>{PT.INVITE_H}</span></a><a href="#work"><i></i>', 1)
-
-
-W.BUILDERS[''] = p_home_together
 _footer_lean = W.footer
 
 
@@ -827,6 +817,15 @@ def footer_together(ctx):
 
 
 W.footer = footer_together
+_header_doors = W.header
+
+
+def header_together(ctx):
+    """09.12 (creator): the invitation lives in the header as a small "השתתפות" button beside the languages, not as a home section."""
+    return _header_doors(ctx).replace('<button class="sky"', PT.header_button(ctx) + '<button class="sky"', 1)
+
+
+W.header = header_together
 
 
 def app_shell(html, ctx, key):

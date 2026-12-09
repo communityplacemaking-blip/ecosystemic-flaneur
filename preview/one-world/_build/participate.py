@@ -187,11 +187,19 @@ def p_gifts(W, ctx, root):
     return W.page(ctx, GALLERY_H, GALLERY_SUB + ' מתנות מהשוטטות: גילויים אישיים והזמנות לגלות.', body, extra_head=head, extra_js=js, body_cls='sub')
 
 
-def invite_section(W, ctx):
-    """The invitation on the home page: one section, before the last one (the page's own closing stays last)."""
-    chips = ''.join(f'<a href="{ctx.to("participate", "#" + k)}">{t}</a>' for k, t, _ in PATHS)
-    return W.seam('together-home') + W.section('together', f'''<div class="pt-invite rv">
-<p class="kick">{INVITE_BTN}</p><h2 id="together-h">{INVITE_H}</h2><p class="lead">{INVITE_LEAD}</p>
-<p class="pt-invite-paths">{chips}</p>
-<div class="btns"><a class="btn go" href="{ctx.to("participate")}">{INVITE_BTN}</a><a class="more" href="{ctx.to("gifts")}">{GALLERY_H}</a></div></div>''',
-                                                  cls='together', label='together-h')
+PART_LABEL = 'רוצה להשתתף'
+PART_JS = ('<script>(function(){var b=document.querySelector(".part-btn"),m=document.getElementById("part-m");if(!b||!m)return;'
+           'function set(o){m.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false")}'
+           'b.addEventListener("click",function(e){e.stopPropagation();set(m.hidden)});'
+           'document.addEventListener("click",function(e){if(!m.hidden&&!m.contains(e.target))set(false)});'
+           'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden){set(false);b.focus()}});'
+           'm.addEventListener("click",function(e){if(e.target.closest("a"))set(false)})})()</script>')
+
+
+def header_button(ctx):
+    """A small "השתתפות" button in the header, beside the languages (creator 09.12): it opens the three paths and the gallery."""
+    here = ' aria-current="true"' if ctx.page in ('participate', 'gifts') else ''
+    rows = ''.join(f'<a href="{ctx.to("participate", "#" + k)}"><b>{t}</b><small>{d}</small></a>' for k, t, d in PATHS)
+    return (f'<div class="part"><button class="part-btn" type="button" aria-expanded="false" aria-controls="part-m"{here}>{PART_LABEL}</button>'
+            f'<div class="part-m" id="part-m" hidden><p class="part-h">{INVITE_H}</p>{rows}'
+            f'<a class="part-g" href="{ctx.to("gifts")}"><b>{GALLERY_H}</b><small>{GALLERY_SUB}</small></a></div></div>' + PART_JS)
