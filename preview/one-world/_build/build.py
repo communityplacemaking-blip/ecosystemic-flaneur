@@ -22,7 +22,7 @@ from echoes import ECHOES, TIES  # noqa: E402
 import participate as PT  # noqa: E402
 
 LIVE_BUILD = '--live' in sys.argv
-PREVIEW_ONLY = ('journey/harvest', 'journey/collect')  # pages built noindex (/try/ approved 1.11). The harvest space is a tool reached from an invitation, not a page to find (06.12)
+PREVIEW_ONLY = ('journey/harvest', 'journey/collect', 'gifts/admin')  # pages built noindex (/try/ approved 1.11). The harvest space is a tool reached from an invitation, not a page to find (06.12)
 SRC = os.path.join(ROOT, '_source')          # the content sources of every page (the live pages are generated)
 MARK = '<meta name="robots" content="noindex" data-source-copy>\n'
 NOINDEX = '<meta name="robots" content="noindex">'
@@ -806,7 +806,8 @@ W.BUILDERS['method'] = p_method_short
 # header (beside the languages) opens the three paths and the gallery; the footer of every page holds one quiet link.
 W.BUILDERS['participate'] = lambda ctx: PT.p_participate(W, ctx)
 W.BUILDERS['gifts'] = lambda ctx: PT.p_gifts(W, ctx, ROOT)
-DOOR_OF.update({'participate': None, 'gifts': None})
+W.BUILDERS['gifts/admin'] = lambda ctx: PT.p_gifts_admin(W, ctx)  # the team's approvals (noindex, unlinked)
+DOOR_OF.update({'participate': None, 'gifts': None, 'gifts/admin': None})
 
 
 _footer_lean = W.footer
@@ -879,7 +880,7 @@ def main():
     import shutil
     os.makedirs(ASSETS, exist_ok=True)
     if LIVE_BUILD:  # the world's scripts and styles are served from /assets/
-        for f in ('field.js', 'circle.js', 'echoes.js', 'worlds.js', 'mech.css', 'b-skin.css', 'site-skin.css', 'app.js', 'try.js', 'drift.js', 'stars.js', 'participate.js', 'participate.css'):
+        for f in ('field.js', 'circle.js', 'echoes.js', 'worlds.js', 'mech.css', 'b-skin.css', 'site-skin.css', 'app.js', 'try.js', 'drift.js', 'stars.js', 'participate.js', 'participate.css', 'gifts-live.js', 'gifts-admin.js'):
             shutil.copy(os.path.join(HERE, '..', 'assets', f), os.path.join(ASSETS, f))
     base = fold(open(os.path.join(ROOT, 'preview', 'worlds', 'assets', 'worlds.css'), encoding='utf-8').read())
     layer = open(os.path.join(HERE, '..', 'assets', 'one.css'), encoding='utf-8').read()
