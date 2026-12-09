@@ -292,7 +292,7 @@ header.top::after { content: ""; position: absolute; left: 0; bottom: 4px; width
 }
 </style>
 <meta name="robots" content="noindex">
-<script>(function(){var h=document.documentElement,s=null;h.setAttribute("data-dir","w");h.setAttribute("data-sky","night");try{s=new URLSearchParams(location.search).get("sky")||localStorage.getItem("ef-sky")}catch(e){}if(s!=="day"&&s!=="night")s="night";h.setAttribute("data-sky",s);h.setAttribute("data-theme",s==="day"?"light":"dark")})()</script>
+<script>(function(){var h=document.documentElement,s=null;h.setAttribute("data-dir","w");h.setAttribute("data-sky","day");try{s=new URLSearchParams(location.search).get("sky")||localStorage.getItem("ef-sky-2")}catch(e){}if(s!=="day"&&s!=="night")s="day";h.setAttribute("data-sky",s);h.setAttribute("data-theme",s==="day"?"light":"dark")})()</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="../assets/chrome.css">
 <link rel="stylesheet" href="../assets/b-skin.css">
@@ -1322,7 +1322,7 @@ $('gate-go').addEventListener('click', toEngine);
 
 <footer class="wf"><div class="wrap"><span class="wf-brand">המשוטט · <span lang="en" dir="ltr">The Ecosystemic Flâneur</span></span><a href="../">דף הבית</a><a href="../the-wanderer/">המשוטט</a><a href="../method/">הגישה</a><a href="../field/">שדה המילים</a><a href="../journey/">לצאת לשוטט</a><a href="../library/">הספרייה</a><a href="../academy/">מחקר ואקדמיה</a><a href="../try/">טעימה ראשונה</a><span>איורים: ליאל</span></div></footer>
 <script src="../assets/field.js?v=still"></script>
-<script src="../assets/worlds.js"></script>
+<script src="../assets/worlds.js?v=day"></script>
 <script src="../assets/drift.js?v=still"></script>
 <script src="../assets/app.js" defer></script>
 </body>
