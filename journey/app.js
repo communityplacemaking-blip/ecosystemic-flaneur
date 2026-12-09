@@ -674,6 +674,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
     ['blue', /לתכנן|תכנון|תהליך|להחליט|החלטה|סדר|צעד|כיוון|לבחור|מבנה|שלבים|לארגן|תוכני|אסטרטג|לתאם|לנהל|יעד/g]];
   var HVEIL = { white: '#fdfbf6', red: '#fcefe9', black: '#f5f4f1', yellow: '#fdf6e2', green: '#eef9f4', blue: '#eef4fb' };
   var HACC = { white: '#9a8d70', red: '#c0603f', black: '#2f3a4a', yellow: '#c9962b', green: '#2f8f83', blue: '#3d6a9a' };
+  /* 09.12 (creator): what sits on a coloured ground adapts to it, so its words stay readable.
+     HINK: ink for words on the light bubble (contrast of at least 4.5:1 on cream); HEDGE: a border that shows on the navy strip. */
+  var HINK = { white: '#5e5236', red: '#9a3f25', black: '#2f3a4a', yellow: '#7a560c', green: '#1d675e', blue: '#2c5582' };
+  var HEDGE = { white: '#d9c48f', red: '#e08a6c', black: '#aab4c2', yellow: '#e3b85a', green: '#5fc1b4', blue: '#7fa6d1' };
   function hatScore(t) {
     var sc = {}; HATS.forEach(function (x) { var m = String(t || '').match(x[1]); sc[x[0]] = m ? m.length : 0; }); return sc;
   }
@@ -720,9 +724,9 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         var fg = sv('g', { 'class': 'wf-fr', 'data-f': fi, tabindex: '0', role: 'button', 'aria-label': (f.k + ' ' + (f.w || '')).trim() + '. לגרור כדי להזיז, לגעת כדי לפתוח', transform: 'translate(' + f.x + ' ' + f.y + ') scale(' + sc + ')' });
         if (f.k === 'אה אה!' || f.k === 'וואלה!') {
           var ml = wrapTxt(f.w || f.k, 16), mh = 30 + ml.length * 24;
-          fg.appendChild(sv('rect', { x: -95, y: -mh / 2, width: 190, height: mh, rx: 16, fill: hc, 'fill-opacity': '.13', stroke: hc, 'stroke-opacity': '.65', 'stroke-width': '2' }));
+          fg.appendChild(sv('rect', { x: -95, y: -mh / 2, width: 190, height: mh, rx: 16, fill: '#fdfbf6', 'fill-opacity': '.94', stroke: hc, 'stroke-width': '2.5' }));
           fg.appendChild(sv('use', { href: '#wf-aha', x: 46, y: -mh / 2 - 26, width: 64, height: 44 }));
-          ml.forEach(function (ln, k) { var mt = sv('text', { y: -mh / 2 + 34 + k * 24, 'text-anchor': 'middle', 'class': 'wf-mo', fill: hc }); mt.textContent = ln; fg.appendChild(mt); });
+          ml.forEach(function (ln, k) { var mt = sv('text', { y: -mh / 2 + 34 + k * 24, 'text-anchor': 'middle', 'class': 'wf-mo', fill: HINK[hatFor(J)] }); mt.textContent = ln; fg.appendChild(mt); });
           svg.appendChild(fg); return;
         }
         fg.appendChild(sv('circle', { r: R + 2, fill: FCOL[f.k] || '#E3A857', opacity: '.95' }));
@@ -905,8 +909,8 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         h('button', { type: 'button', onclick: function () { file.click(); } }, ['צילום']), recB,
         h('button', { type: 'button', onclick: function () { S.wordOpen = !S.wordOpen; word.hidden = !S.wordOpen; if (S.wordOpen) word.focus(); } }, ['מילה']),
         h('button', { type: 'button', onclick: function () { S.obsOpen = !S.obsOpen; obs.hidden = !S.obsOpen; if (S.obsOpen) obs.querySelector('textarea').focus(); } }, ['תצפית']),
-        h('button', { type: 'button', 'class': 'aha', style: 'border-color:' + HACC[hatFor(S.journey)] + ';color:#F7F2E8;background:' + HACC[hatFor(S.journey)] + '55', onclick: function () { pocketAdd({ k: 'אה אה!', w: '' }); } }, ['אה אה!']),
-        h('button', { type: 'button', 'class': 'wow', style: 'border-color:' + HACC[hatFor(S.journey)] + ';color:#F7F2E8;background:' + HACC[hatFor(S.journey)] + '55', onclick: function () { pocketAdd({ k: 'וואלה!', w: '' }); } }, ['וואלה!'])]),
+        h('button', { type: 'button', 'class': 'aha', style: 'border-color:' + HEDGE[hatFor(S.journey)] + ';color:#F7F2E8;background:' + HACC[hatFor(S.journey)] + '80', onclick: function () { pocketAdd({ k: 'אה אה!', w: '' }); } }, ['אה אה!']),
+        h('button', { type: 'button', 'class': 'wow', style: 'border-color:' + HEDGE[hatFor(S.journey)] + ';color:#F7F2E8;background:' + HACC[hatFor(S.journey)] + '80', onclick: function () { pocketAdd({ k: 'וואלה!', w: '' }); } }, ['וואלה!'])]),
       file,
       h('p', { 'class': 'wf-count sr', tabindex: '-1', text: (S.fruits.length ? 'בכיס ' + S.fruits.length + '. ' : '') + 'אני ליד: ' + (P[at] ? P[at].name : 'תחילת הדרך') })]);
   }
