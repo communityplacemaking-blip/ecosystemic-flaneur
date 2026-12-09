@@ -9,4 +9,4 @@ A gift reaches the team by mail from /participate/#gift. Nothing is published au
    `meaning`, `name` (only with "עם השם שבחרתי"), `place` (only if they allowed mentioning the place), `image` (a file in /img/gifts/, no identifiable people without consent) with `image_alt`,
    and `"social": true` only if they also agreed to sharing on the Wanderer's networks.
 3. Run `python3 preview/one-world/_build/build.py --live`, and for share cards `node preview/one-world/_build/gift_cards.js` (writes img/gifts/share/<id>.png, 1080×1350).
-4. Open a pull request. A gift can be taken down at the sender's request by removing its record (and its share card).
+4. Open a pull request. A gift is taken down at the sender's request: remove its record, its image in img/gifts/ and its share card in img/gifts/share/, then rebuild.
