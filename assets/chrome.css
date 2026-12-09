@@ -421,6 +421,13 @@ html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; co
 html.sky-vt::view-transition-old(root), html.sky-vt::view-transition-new(root) { animation-duration: .75s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
 html.sky-fade, html.sky-fade *, html.sky-fade *::before, html.sky-fade *::after { transition: background-color .75s ease, color .75s ease, border-color .75s ease, fill .75s ease, stroke .75s ease, box-shadow .75s ease !important; }
 
+/* by day the writing is stronger: deeper ink and reading weight 400, so cream never washes the text out (creator 09.12) */
+html[data-sky="day"] { --ink: #0A2340; --ink-2: #1A3452; --muted: #3B4C60; }
+html[data-sky="day"] body, html[data-sky="day"] p, html[data-sky="day"] li, html[data-sky="day"] dd, html[data-sky="day"] blockquote,
+html[data-sky="day"] .lead, html[data-sky="day"] .big, html[data-sky="day"] .pull, html[data-sky="day"] figcaption, html[data-sky="day"] .hero-cap,
+html[data-sky="day"] h1, html[data-sky="day"] h1 small, html[data-sky="day"] .brand { font-weight: 400; }
+html[data-sky="day"] h2, html[data-sky="day"] h3 { font-weight: 500; }
+
 
 /* ======================================================================
    ONE WORLD. Day and night are two atmospheres of the same place.
@@ -733,3 +740,10 @@ html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; co
 /* day <-> night as one gentle cross-fade of the same page, no curtain and no empty moment (creator 09.12) */
 html.sky-vt::view-transition-old(root), html.sky-vt::view-transition-new(root) { animation-duration: .75s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
 html.sky-fade, html.sky-fade *, html.sky-fade *::before, html.sky-fade *::after { transition: background-color .75s ease, color .75s ease, border-color .75s ease, fill .75s ease, stroke .75s ease, box-shadow .75s ease !important; }
+
+/* by day the writing is stronger: deeper ink and reading weight 400, so cream never washes the text out (creator 09.12) */
+html[data-sky="day"] { --ink: #0A2340; --ink-2: #1A3452; --muted: #3B4C60; }
+html[data-sky="day"] body, html[data-sky="day"] p, html[data-sky="day"] li, html[data-sky="day"] dd, html[data-sky="day"] blockquote,
+html[data-sky="day"] .lead, html[data-sky="day"] .big, html[data-sky="day"] .pull, html[data-sky="day"] figcaption, html[data-sky="day"] .hero-cap,
+html[data-sky="day"] h1, html[data-sky="day"] h1 small, html[data-sky="day"] .brand { font-weight: 400; }
+html[data-sky="day"] h2, html[data-sky="day"] h3 { font-weight: 500; }

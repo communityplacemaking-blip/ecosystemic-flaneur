@@ -8,7 +8,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var I18N = window.EF_I18N || {};  /* the English and French home pages bring their own words */
   function T(w) { return I18N[w] || w; }
-  var SKY_KEY = 'ef-sky-2';  /* a new key (09.12): visitors left on the old night default open by day once */
+  var SKY_KEY = 'ef-sky-2';  /* the remembered hour (key since 09.12) */
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
   /* ---------- illustrations by night ----------
@@ -75,8 +75,8 @@
       }
     });
   }
-  /* the site opens by day (creator 09.12); a visitor's own choice of hour is kept across pages */
-  setSky(H.getAttribute('data-sky') || 'day', true);
+  /* the site opens by night (creator 09.12, after trying day); a visitor's own choice of hour is kept across pages */
+  setSky(H.getAttribute('data-sky') || 'night', true);
   var fresh = !store(SKY_KEY);  /* a first-time visitor: the way to the other hour glows softly, a few times */
   $$('.sky').forEach(function (b) {
     if (fresh) { b.classList.add('beckon'); b.addEventListener('animationend', function () { b.classList.remove('beckon'); }); }

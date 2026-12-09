@@ -68,7 +68,7 @@ def _threshold_min(ctx):
     return h.replace('aria-labelledby="th-q"', 'aria-label="לשוטט ביום או בלילה"', 1)
 W.threshold = _threshold_min
 W.threshold = lambda ctx: ''  # no entrance screen: the home page opens straight on the statement and the legend (creator 12.11)
-W.DIRS = {'w': {'name': 'עולם אחד', 'en': 'One World', 'sky': 'day'}}  # the site opens by day (creator 09.12; was night since 01.11)
+W.DIRS = {'w': {'name': 'עולם אחד', 'en': 'One World', 'sky': 'night'}}  # the site opens by night (creator 09.12 evening: day was tried for a few hours and was harder to read)
 W.PAGES = W.PAGES + ['try', 'echoes', 'research', 'en/research', 'research/sources', 'en/research/sources'] + ([] if LIVE_BUILD else ['system'])
 OSIM_FONTS = 'https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap'
 OLD_FONTS = 'https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600;700;800&display=swap'
@@ -370,7 +370,7 @@ def wrap_site(key):
     def build(ctx):
         import re
         src = src_open(os.path.join(ROOT, key, 'index.html'), encoding='utf-8').read()
-        inject = (f'<script>(function(){{var h=document.documentElement,s=null;h.setAttribute("data-dir","w");try{{s=new URLSearchParams(location.search).get("sky")||localStorage.getItem("ef-sky")}}catch(e){{}}if(s!=="day"&&s!=="night")s="day";h.setAttribute("data-sky",s);h.setAttribute("data-theme",s==="day"?"light":"dark");h.classList.add("js")}})()</script>\n'
+        inject = (f'<script>(function(){{var h=document.documentElement,s=null;h.setAttribute("data-dir","w");try{{s=new URLSearchParams(location.search).get("sky")||localStorage.getItem("ef-sky")}}catch(e){{}}if(s!=="day"&&s!=="night")s="night";h.setAttribute("data-sky",s);h.setAttribute("data-theme",s==="day"?"light":"dark");h.classList.add("js")}})()</script>\n'
                   f'<link rel="stylesheet" href="{ctx.assets}chrome.css">\n<link rel="stylesheet" href="{ctx.assets}site-skin.css">\n')
         out = src.replace('</head>', inject + '</head>', 1)
         out = re.sub(r'<header class="bar">.*?</header>', lambda m: W.header(ctx), out, count=1, flags=re.S)
@@ -869,8 +869,7 @@ def live_head(html, key):
 
 
 def sky_day(html):
-    """Day is the default hour (creator 09.12). The remembered choice moves to a new key, so visitors left on the old
-    night default open by day once; worlds.js gets a fresh address so no browser keeps the old curtain-style switch."""
+    """The remembered hour lives under a new key since 09.12 (day was the default for a few hours, now night again); worlds.js gets a fresh address so no browser keeps the old curtain-style switch."""
     html = html.replace('localStorage.getItem("ef-sky")', 'localStorage.getItem("ef-sky-2")').replace("localStorage.getItem('ef-sky')", "localStorage.getItem('ef-sky-2')")
     return re.sub(r'worlds\.js(?=")', 'worlds.js?v=day', html)
 
