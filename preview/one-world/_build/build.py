@@ -19,6 +19,7 @@ spec.loader.exec_module(W)
 sys.path.insert(0, HERE)
 from cssfold import fold  # noqa: E402
 from echoes import ECHOES, TIES  # noqa: E402
+import participate as PT  # noqa: E402
 
 LIVE_BUILD = '--live' in sys.argv
 PREVIEW_ONLY = ('journey/harvest', 'journey/collect')  # pages built noindex (/try/ approved 1.11). The harvest space is a tool reached from an invitation, not a page to find (06.12)
@@ -354,6 +355,7 @@ def p_try(ctx):
 <p class="try-close">{appeared}</p>
 <div class="btns"><a class="btn go" href="{ctx.to('journey')}">למסע המלא</a><button type="button" class="btn" id="try-again">לשוטט שוב</button></div>
 <p class="try-next">זו הייתה שוטטות אישית, דיאלוג עם הסביבה. שאלה שעלתה כאן יכולה להוביל גם לחקירה משותפת עם אנשים: <a class="more" href="{ctx.to('journey')}">שוטטות משתתפת</a></p>
+<p class="try-next">משהו שגילית בדרך יכול להיות מתנה גם למישהו אחר: <a class="more" href="{ctx.to('participate', '#gift')}">לשתף מתנה</a></p>
 <p class="try-note">שום דבר מכאן לא נשמר ולא נשלח. מה שכתבתם נשאר רק על המסך הזה.</p>
 </div>
 </div></section>
@@ -799,6 +801,34 @@ def p_method_short(ctx):
 W.BUILDERS['method'] = p_method_short
 
 
+# ---------------------------------------------------------------- 09.12 the participation gateway and the gifts gallery (participate.py)
+# Two pages outside the six doors (the menu stays as decided): /participate/ and /gifts/. The home page invites to them
+# in one section before its last, and the footer of every page holds one quiet link.
+W.BUILDERS['participate'] = lambda ctx: PT.p_participate(W, ctx)
+W.BUILDERS['gifts'] = lambda ctx: PT.p_gifts(W, ctx, ROOT)
+DOOR_OF.update({'participate': None, 'gifts': None})
+
+
+def p_home_together(ctx):
+    html = p_home_lean(ctx)
+    i = html.index('<section class="sec " id="work"')
+    k = html.rfind('<div class="seam"', 0, i)
+    html = html[:k] + PT.invite_section(W, ctx) + '\n' + html[k:]
+    html = html.replace('</head>', f'<link rel="stylesheet" href="{ctx.assets}participate.css">\n</head>', 1)
+    return html.replace('<a href="#work"><i></i>', f'<a href="#together"><i></i><span>{PT.INVITE_H}</span></a><a href="#work"><i></i>', 1)
+
+
+W.BUILDERS[''] = p_home_together
+_footer_lean = W.footer
+
+
+def footer_together(ctx):
+    return _footer_lean(ctx).replace('<span>איורים: ליאל</span>', f'<a class="wf-together" href="{ctx.to("participate")}">{PT.INVITE_BTN}</a><span>איורים: ליאל</span>', 1)
+
+
+W.footer = footer_together
+
+
 def app_shell(html, ctx, key):
     up = '' if key == '' else '../' * (key.count('/') + 1)
     tags = (f'<link rel="icon" href="{up}favicon.ico" sizes="any">\n<link rel="icon" type="image/png" sizes="32x32" href="{up}img/app/favicon-32.png">\n'
@@ -843,7 +873,7 @@ def main():
     import shutil
     os.makedirs(ASSETS, exist_ok=True)
     if LIVE_BUILD:  # the world's scripts and styles are served from /assets/
-        for f in ('field.js', 'circle.js', 'echoes.js', 'worlds.js', 'mech.css', 'b-skin.css', 'site-skin.css', 'app.js', 'try.js', 'drift.js', 'stars.js'):
+        for f in ('field.js', 'circle.js', 'echoes.js', 'worlds.js', 'mech.css', 'b-skin.css', 'site-skin.css', 'app.js', 'try.js', 'drift.js', 'stars.js', 'participate.js', 'participate.css'):
             shutil.copy(os.path.join(HERE, '..', 'assets', f), os.path.join(ASSETS, f))
     base = fold(open(os.path.join(ROOT, 'preview', 'worlds', 'assets', 'worlds.css'), encoding='utf-8').read())
     layer = open(os.path.join(HERE, '..', 'assets', 'one.css'), encoding='utf-8').read()
@@ -881,7 +911,7 @@ def main():
         html = re.sub(r'(<script src="([^"]*)worlds\.js"></script>)', r'\1\n<script src="\2drift.js"></script>', html, count=1)  # still, twinkling stars on every page
         html = re.sub(r'((?:field|drift)\.js)(?=")', r'\1?v=still', html)  # no moving stars (creator 15.11): a fresh address so no browser keeps an old drifting copy
         html = live_head(html, key) if LIVE_BUILD else html.replace(MARK, '')
-        if LIVE_BUILD and key in ('try', 'echoes') and 'rel="canonical"' not in html:  # indexed pages name their own address
+        if LIVE_BUILD and key in ('try', 'echoes', 'participate', 'gifts') and 'rel="canonical"' not in html:  # indexed pages name their own address
             html = html.replace('</title>', f'</title>\n<link rel="canonical" href="https://ecosystemicflaneur.com/{key}/">', 1)
         if LIVE_BUILD:  # every page can be added to the home screen; the mechanism page invites it
             html = app_shell(html, ctx, key)

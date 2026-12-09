@@ -3,6 +3,14 @@ Each Hebrew string of the generated home page maps to its translation. build.py 
 Hebrew home page, so a Hebrew text that changes and is not here stays in Hebrew there: add its translation here."""
 
 HOME = {
+    # 09.12: the invitation to the participation gateway and the gifts gallery
+    "אולי נמשיך לשוטט יחד?": ("Shall we keep wandering together?", "Et si nous continuions à flâner ensemble ?"),
+    "להיות חלק מהשוטטות": ("Be part of the wandering", "Faire partie de la flânerie"),
+    "השוטטות מתרחבת כשאנחנו משתפים, מחברים ומגלים יחד. יש לך רעיון, גילוי או רגע של וואלה מהשוטטות שלך? אנחנו מזמינים אותך להיות חלק מהמסע.": ("Wandering grows when we share, connect and discover together. Do you have an idea, a discovery or a moment of wonder from your own wandering? You are invited to be part of the journey.", "La flânerie s'élargit quand nous partageons, relions et découvrons ensemble. Vous avez une idée, une découverte ou un moment d'émerveillement issu de votre flânerie ? Nous vous invitons à faire partie du voyage."),
+    "להישאר בקשר": ("Stay in touch", "Rester en contact"),
+    "יש לי רעיון": ("I have an idea", "J'ai une idée"),
+    "יש לי מתנה לשתף": ("I have a gift to share", "J'ai un cadeau à partager"),
+    "גלריית המתנות": ("The gifts gallery (in Hebrew)", "La galerie des cadeaux (en hébreu)"),
     "מתי בפעם האחרונה הלכת לאיבוד?": ("When did you last get lost?", "Quand vous êtes-vous perdu pour la dernière fois ?"),
     "כיצד אפשר לשחרר את המוכר לנו, ולקבל מתנה שעכשיו איננו יכולים לדמיין?": ("How can we let go of the familiar, and receive a gift we cannot yet imagine?", "Comment lâcher le familier, et recevoir un cadeau que nous ne pouvons pas encore imaginer ?"),
     "השוטטות מזמינה אותנו לגלות מתנות שמחכות לנו בעולם שסביבנו ובתוכנו — מתנות שעדיין איננו יודעים לדמיין.": ("Wandering invites us to discover gifts that wait for us in the world around us and within us — gifts we do not yet know how to imagine.", "La flânerie nous invite à découvrir des cadeaux qui nous attendent dans le monde autour de nous et en nous — des cadeaux que nous ne savons pas encore imaginer."),
