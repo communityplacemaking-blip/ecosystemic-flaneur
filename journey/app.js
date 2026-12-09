@@ -446,8 +446,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       if (!fb) more.open = true;
       out.appendChild(more);
     } else {
-      var gfb = viewBlock(J);
-      if (gfb) out.appendChild(gfb);
+      /* 09.12 (creator): a process of two meetings or more is shown as a short syllabus for the group, not as a flow on the illustration */
+      var multi = J.meetings.length > 1;
+      if (multi) out.appendChild(syllabusBlock(J));
+      else { var gfb = viewBlock(J); if (gfb) out.appendChild(gfb); }
       out.appendChild(h('div', { 'class': 'prep' }, [
         h('b', { text: 'הכנה עם המנחה' }),
         h('p', { 'class': 'small', text: 'הנושאים: ' + K.PREP.join(', ') + '. מה שכתבתם מופיע כאן במילים שלכם, ונשאר בדף הזה בלבד.' }),
@@ -480,7 +482,7 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
         if (m.harvestAfter) ms.appendChild(h('div', { 'class': 'harvest' }, [h('b', { text: 'קציר משותף' }),
           h('span', { text: 'מה עובר מהמפגש הזה לבא אחריו. עקבה אישית נכנסת לקציר רק אם מי שיצר אותה בחר לשתף.' })]));
       });
-      out.appendChild(ms);
+      if (!multi) out.appendChild(ms);
       out.appendChild(toolBlock(J));
       /* 07.12 (creator): the shared harvest is where the participatory path continues; a link only, nothing passes between the tools */
       out.appendChild(h('div', { 'class': 'stn-card hv-link' }, [
@@ -507,6 +509,10 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       ins,
       h('button', { type: 'button', 'class': 'btn primary', onclick: function () { if (galV) shareCollage(shareMsg); else shareFlow(shareMsg); } }, [galV ? 'לשתף את הקולאז\' כתמונה' : 'לשתף את הפלואו כתמונה']), shareMsg
     ]);
+    if (g && J.meetings.length > 1) end = h('div', { 'class': 'j-end', id: 'j-end' }, [
+      h('p', { 'class': 'j-sec end-k', text: 'הסילבוס' }),
+      h('p', { 'class': 'small quiet', text: 'אפשר לשלוח את הסילבוס כטקסט לצוות או לקבוצה.' }),
+      h('button', { type: 'button', 'class': 'btn primary', onclick: function () { shareSyllabus(shareMsg); } }, ['לשתף את הסילבוס']), shareMsg]);
     if (false) end.appendChild(h('p', { 'class': 'small' }, ['ועוד שאלה לחזרה: מה השתנה בסיפור שלכם על הקסם והאתגר? ', h('span', { 'class': 'verify', text: 'הצעה' })]));
     out.appendChild(end);
 
@@ -514,6 +520,73 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
       h('button', { type: 'button', 'class': 'linkish', onclick: restart }, ['להתחיל מחדש'])
     ]);
     out.appendChild(act);
+  }
+
+  /* -------- the syllabus (09.12, creator): when the facilitator plans two meetings or more, the result is a group process
+     structure, one short card per meeting. Every card keeps the same flow: intention, tools, collection, celebration.
+     Celebration is mainly recognition: what we are grateful for, what was challenging, how to improve, the next first step.
+     Nothing new is invented here: the ideas and tools are the ones the journey already chose. -------- */
+  var CEL_Q = ['על מה אנחנו מודים?', 'מה היה מאתגר?', 'כיצד נוכל להשתפר?', 'מהו הצעד הראשון הבא?'];
+  function curRec(st, key) { var sw = S.swaps[key]; return (sw != null && sw !== -1 ? st.alts[sw] : st).rec; }
+  function sylData(J) {
+    var n = J.meetings.length, call = (S.a.call || '').trim(), val = (S.a.gvalue || '').trim();
+    return J.meetings.map(function (m, mi) {
+      var last = mi === n - 1, first = mi === 0;
+      var tools = m.ideas.map(function (st, i) { var r = curRec(st, 'm' + mi + 'i' + i); return { name: r.name, min: r.min, txt: r.invite, note: r.note }; });
+      var t0 = m.tool.found[0];
+      if (t0) tools.push({ name: t0.name, time: t0.time, txt: t0.essence, href: t0.href, part: true });
+      return {
+        n: m.n, minutes: m.minutes, last: last,
+        intent: first ? (call ? 'יוצאים עם שאלת הקריאה' : 'פותחים את הכוונה של התהליך') + (val ? ', מתוך הערך המכוון' : '')
+          : last ? 'חוזרים אל ' + (val ? 'הערך המכוון' : 'הכוונה') + ', עם ההבנה שהשתנתה בדרך'
+          : 'חוזרים אל ' + (call ? 'שאלת הקריאה' : 'הכוונה') + ', עם מה שנאסף במפגש הקודם',
+        tools: tools,
+        collect: last ? 'פורשים יחד את כל מה שנאסף במפגשים, ומגלים מה עולה ממנו.' : 'קציר משותף: מה עובר מהמפגש הזה לבא אחריו.',
+        cel: last ? CEL_Q : [CEL_Q[0]]
+      };
+    });
+  }
+  function syllabusBlock(J) {
+    var D = sylData(J), call = (S.a.call || '').trim();
+    var box = h('section', { 'class': 'syl', 'aria-labelledby': 'syl-h' }, [
+      h('h3', { id: 'syl-h', 'class': 'j-sec', text: 'מבנה התהליך: ' + D.length + ' מפגשים' }),
+      h('p', { 'class': 'small quiet', text: 'בכל מפגש אותה זרימה: כוונה, כלים, איסוף וחגיגה.' })]);
+    D.forEach(function (m) {
+      var row = function (k, kids) { return h('div', { 'class': 'syl-r' }, [h('dt', { text: k }), h('dd', {}, kids)]); };
+      var tl = h('ul', { 'class': 'syl-tools' }, m.tools.map(function (t) {
+        return h('li', {}, [h('details', {}, [
+          h('summary', {}, [t.name, (t.min || t.time) ? h('small', { text: ' · ' + (t.min ? 'כ-' + t.min + ' דק\'' : t.time) }) : null]),
+          t.txt ? h('p', { text: t.txt }) : null,
+          t.note ? h('p', { 'class': 'note' }, [h('b', { text: 'למנחה: ' }), t.note]) : null,
+          t.href ? h('p', {}, [h('a', { 'class': 'more', href: '../' + t.href, target: '_blank', rel: 'noopener', text: 'לפתוח את הכלי המלא' })]) : null])]);
+      }));
+      box.appendChild(h('article', { 'class': 'syl-m' + (m.last ? ' last' : '') }, [
+        h('header', {}, [h('span', { 'class': 'syl-n', text: m.n }), h('h4', { text: 'מפגש ' + m.n + (m.last ? ': רפלקציה וחגיגה' : '') }),
+          h('span', { 'class': 'quiet small', text: m.minutes + ' דקות' })]),
+        h('dl', {}, [
+          row('כוונה', [m.intent]),
+          row('כלים', [m.tools.length ? tl : h('span', { 'class': 'quiet', text: 'כלי שאתם מכירים, או מהקטלוג' })]),
+          row('איסוף', [m.collect]),
+          row('חגיגה', [m.cel.length > 1 ? h('ul', { 'class': 'syl-cel' }, m.cel.map(function (q) { return h('li', { text: q }); })) : 'רגע של הוקרה: ' + m.cel[0]])])]));
+    });
+    return box;
+  }
+  function syllabusText(J) {
+    var D = sylData(J), L = ['מבנה התהליך' + (J.place ? ': ' + J.place : '') + ' · ' + D.length + ' מפגשים'];
+    if (S.a.gvalue) L.push('הערך המכוון: ' + S.a.gvalue);
+    if (S.a.call) L.push('שאלת הקריאה: ' + S.a.call);
+    D.forEach(function (m) {
+      L.push('', 'מפגש ' + m.n + (m.last ? ': רפלקציה וחגיגה' : '') + ' (' + m.minutes + ' דקות)', 'כוונה: ' + m.intent,
+        'כלים: ' + (m.tools.map(function (t) { return t.name; }).join(', ') || 'כלי שאתם מכירים'), 'איסוף: ' + m.collect,
+        'חגיגה: ' + m.cel.join(' '));
+    });
+    L.push('', location.origin + '/journey/');
+    return L.join('\n');
+  }
+  function shareSyllabus(msg) {
+    var t = syllabusText(S.journey);
+    if (navigator.share) navigator.share({ title: 'מבנה התהליך', text: t }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { msg.textContent = 'הסילבוס הועתק. אפשר להדביק אותו בהודעה.'; });
   }
 
   /* The lenses come before setting out (creator 27.11). A lens is an open invitation, a quality of experience from which a
@@ -566,10 +639,12 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   /* -------- the wandering flow (05.12, creator): our illustration in a white tone, a path of points on it.
      Each point is one tool of this journey; a tap opens it full screen. On the walk, a pocket capture (photo, voice,
      word) lands on the point you are at. Everything stays in this page's memory only, like the rest of the journey. -------- */
-  var GROUNDS = [[/מגוון|זהות|שייכ|תרבו|חגיג|קהיל|שכונ|יחד|ביחד/, 'mosaic'], [/אהב|זוג|יחסים|אבא|אמא|הור|ילד|משפח|שותפ|חבר|קשר/, 'bridge']];
+  var GROUNDS = [[/מגוון|זהות|שייכ|תרבו|חגיג|קהיל|שכונ|יחד|ביחד|שכנ|תושב/, 'mosaic'], [/אהב|זוג|יחסים|אבא|אמא|הור|ילד|משפח|שותפ|חבר|קשר|חיבור|להתחבר|מפגש|לפגוש/, 'bridge']];
+  /* 09.12: the intention of the wanderer (or the group's intention and outgoing question) is read first; the place's story only if it says nothing */
+  function qText(J) { return [J.intention, S.a.curiosity, S.a.purpose, S.a.call].join(' '); }
   function groundFor(J) {
-    var t = [J.intention, S.a.curiosity, S.a.purpose, S.a.magic].join(' ');
-    for (var i = 0; i < GROUNDS.length; i++) if (GROUNDS[i][0].test(t)) return GROUNDS[i][1];
+    var tt = [qText(J) + ' ' + S.a.value + ' ' + S.a.gvalue, S.a.magic];
+    for (var j = 0; j < tt.length; j++) for (var i = 0; i < GROUNDS.length; i++) if (GROUNDS[i][0].test(tt[j])) return GROUNDS[i][1];
     return J.mode === 'group' ? 'mosaic' : 'crossroads';
   }
   function flowPoints(J) {
@@ -589,12 +664,25 @@ if (/[?&]source=app\b/.test(location.search)) location.replace('/?source=app');
   /* 06.12 (creator): no choice for the wanderer. The ground is laid by the temperature of the question:
      hot words (feeling) red, risk and weight black, play and invention green, hope and fulfilment yellow,
      order and decision blue; a question with no temperature stays white, open and observing. */
-  var HATS = [[/מרגיש|רגש|אהב|כאב|געגוע|לב |לבי|כועס|עצב|שמח|פוחד|בודד|מתרגש|נפש/, 'red'], [/חסם|חסמים|סיכון|סכנ|פחד|חשש|מכשול|קשה|תקוע|ביקורת|נכשל/, 'black'],
-    [/ליצור|יצירה|חדש|רעיון|לקפוץ|להמציא|לשחק|לדמיין|להפתיע|לגלות/, 'green'], [/לממש|חלום|הזדמנות|צמיחה|לפרוח|תקווה|חזון|להצליח|לשגשג|אופטימ/, 'yellow'],
-    [/לתכנן|תהליך|להחליט|סדר|צעד|כיוון|לבחור|מבנה|שלבים|לארגן/, 'blue']];
+  /* 09.12: the word lists were too narrow (even our own example "כיצד נוכל להרגיש בבית" stayed white), and the group's
+     outgoing question and value were never read. Now the question is read first, then the value; each temperature gets a
+     score and the strongest one lays the ground. White remains the answer for an open, observing question. */
+  var HATS = [['red', /רגש|הרגיש|מרגיש|תחוש|אהב|אוהב|כאב|געגוע|לב(?![א-ת])|לבי|ליבי|כעס|כועס|עצב|עצוב|שמח|פחד|פוחד|בודד|בדידות|התרגש|מתרגש|נפש|בבית|חמימות|שייכ|קרבה|אכפת|חמלה|אמפתי|נעים|רוגע|שלוה|שלווה|הנאה|ליהנות/g],
+    ['black', /חסם|חסמים|סיכון|סכנ|חשש|מכשול|קשה|קשיים|קושי|תקוע|ביקורת|נכשל|כישלון|בעי|הזנח|מוזנח|קונפליקט|סכסוך|אלימות|מפגע|חוסר|ניכור|מנוכר/g],
+    ['green', /ליצור|יצירה|יצירתי|חדש|רעיון|רעיונות|לקפוץ|להמציא|לשחק|משחק|לדמיין|דמיון|להפתיע|הפתעה|לגלות|נגלה|גילוי|לנסות|ניסוי|אחרת|אפשרוי|לחדש|לשנות|שינוי/g],
+    ['yellow', /לממש|חלום|הזדמנות|צמיחה|לצמוח|לפרוח|תקווה|חזון|להצליח|הצלחה|לשגשג|אופטימ|לחזק|חוזק|כוחות|משאבים|פוטנציאל|להעצים|עוצמ/g],
+    ['blue', /לתכנן|תכנון|תהליך|להחליט|החלטה|סדר|צעד|כיוון|לבחור|מבנה|שלבים|לארגן|תוכני|אסטרטג|לתאם|לנהל|יעד/g]];
   var HVEIL = { white: '#fdfbf6', red: '#fcefe9', black: '#f5f4f1', yellow: '#fdf6e2', green: '#eef9f4', blue: '#eef4fb' };
   var HACC = { white: '#9a8d70', red: '#c0603f', black: '#2f3a4a', yellow: '#c9962b', green: '#2f8f83', blue: '#3d6a9a' };
-  function hatFor(J) { var t = [J.intention, S.a.curiosity, S.a.purpose, S.a.magic, S.a.challenge].join(' '); for (var i = 0; i < HATS.length; i++) if (HATS[i][0].test(t)) return HATS[i][1]; return 'white'; }
+  function hatScore(t) {
+    var sc = {}; HATS.forEach(function (x) { var m = String(t || '').match(x[1]); sc[x[0]] = m ? m.length : 0; }); return sc;
+  }
+  function hatFor(J) {
+    /* the question counts three times, the value twice; the place's magic and challenge never decide the temperature of the question */
+    var q = hatScore(qText(J)), v = hatScore([S.a.value, S.a.gvalue].join(' ')), best = 'white', top = 0;
+    HATS.forEach(function (x) { var n = q[x[0]] * 3 + v[x[0]] * 2; if (n > top) { top = n; best = x[0]; } });
+    return best;
+  }
   var AHA = '<symbol id="wf-aha" viewBox="0 0 64 44"><ellipse cx="32" cy="22" rx="17" ry="15" fill="#e7b544" opacity=".45"/><g fill="#9fc4bb" opacity=".55"><path d="M24 21C17 11 8 11 3 15C8 16 11 18 12 20C7 20 4 23 3 26C8 25 11 25 13 26C10 27 8 29 8 32C13 30 18 28 24 26Z"/><path d="M40 21C47 11 56 11 61 15C56 16 53 18 52 20C57 20 60 23 61 26C56 25 53 25 51 26C54 27 56 29 56 32C51 30 46 28 40 26Z"/></g><g fill="none" stroke="#1b2f4a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M24 21C17 11 8 11 3 15C8 16 11 18 12 20C7 20 4 23 3 26C8 25 11 25 13 26C10 27 8 29 8 32C13 30 18 28 24 26"/><path d="M40 21C47 11 56 11 61 15C56 16 53 18 52 20C57 20 60 23 61 26C56 25 53 25 51 26C54 27 56 29 56 32C51 30 46 28 40 26"/><path d="M12 20l9 3M13 26l9 0M52 20l-9 3M51 26l-9 0"/><path d="M26 27C21 22 22 11 32 10C42 11 43 22 38 27L37 32H27Z" fill="#fbf3df"/><path d="M28 35h8M29 38h6M29 25l3-5 3 5"/></g><g stroke="#e7a23a" stroke-width="1.6" stroke-linecap="round"><path d="M32 3v3M22 6l2 2M42 6l-2 2"/></g></symbol>';
   var NS = 'http://www.w3.org/2000/svg';
   function sv(tag, attrs, kids) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
