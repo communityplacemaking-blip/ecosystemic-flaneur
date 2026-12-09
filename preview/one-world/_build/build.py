@@ -317,6 +317,8 @@ def p_try(ctx):
 <div class="field" data-field="try-w" data-labels="קשב|שאלה|ליקוט" data-anchor=".3,.6" data-density=".6"></div>
 <div class="wrap"><div class="hero-text"><p class="kick">שוטטות של 10 דקות</p>
 <h1>לצאת לשוטט, עכשיו<small>לחדד את הקשב, לנסח שאלה, וללקט מהמרחב.</small></h1>
+<figure class="try-poem"><blockquote><p>אֶפְשָׁר הָיָה לִרְאוֹת אֶת הָעוֹלָם כִּמְשַׁגֵּעַ<br>וְאִלּוּ אֲנִי עָשִׂיתִי בּוֹ שִׁמּוּשׁ יוֹמְיוֹמִי.</p></blockquote>
+<figcaption>ויסלבה שימבורסקה, "הסח הדעת" (מתוך השיר), תרגום: רפי וייכרט</figcaption></figure>
 <p class="lead"><b>ההבטחה שלנו: סרנדיפיות.</b> אי אפשר לדעת מראש מה תמצאו, אבל אפשר לצאת מוכנים להבחין במה שלא חיפשתם. לא צריך הכנה ולא צריך להכיר את הגישה. מספיקים מקום אחד, עשר דקות וסקרנות.</p>
 <details class="try-what"><summary>מהי סרנדיפיות?</summary><p>גילוי של משהו שלא חיפשנו, שקורה כשמקרה פוגש תשומת לב. את המילה טבע הסופר הוראס וולפול ב־1754, בעקבות האגדה "שלושת הנסיכים מסרנדיפ", שגיבוריה "גילו כל הזמן, במקרה ובתבונה, דברים שלא חיפשו". <a href="{ctx.to('method', '#serendipity')}">עוד בעמוד הגישה</a></p></details>
 <div class="btns"><a class="btn go" href="#try">להתחיל</a></div></div>{W.fig(ctx)}</div>
