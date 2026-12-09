@@ -179,7 +179,7 @@ def p_gifts(W, ctx, root):
 
 PART_LABEL = 'רוצה להשתתף'
 PART_JS = ('<script>(function(){var b=document.querySelector(".part-btn"),m=document.getElementById("part-m");if(!b||!m)return;'
-           'function set(o){m.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false")}'
+           'function fit(){m.style.transform="";if(getComputedStyle(m).position==="fixed")return;var r=m.getBoundingClientRect(),d=0;if(r.right>innerWidth-8)d=innerWidth-8-r.right;if(r.left+d<8)d=8-r.left;if(d)m.style.transform="translateX("+d+"px)"}function set(o){m.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false");if(o)fit()}addEventListener("resize",function(){if(!m.hidden)fit()});'
            'b.addEventListener("click",function(e){e.stopPropagation();set(m.hidden)});'
            'document.addEventListener("click",function(e){if(!m.hidden&&!m.contains(e.target))set(false)});'
            'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden){set(false);b.focus()}});'

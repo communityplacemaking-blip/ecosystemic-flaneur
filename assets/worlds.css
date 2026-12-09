@@ -831,7 +831,7 @@ html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; co
   background: var(--surface); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); transition: border-color .25s, box-shadow .25s; }
 .part-btn:hover, .part-btn[aria-expanded="true"], .part-btn[aria-current="true"] { border-color: var(--gold); box-shadow: 0 0 14px -4px var(--gold); }
 .part-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.part-m { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; z-index: 60; width: min(340px, calc(100vw - 24px)); padding: 10px;
+.part-m { position: absolute; top: calc(100% + 10px); inset-inline-start: 0; z-index: 60; width: min(340px, calc(100vw - 24px)); padding: 10px;
   display: grid; gap: 2px; border-radius: var(--r, 14px); background: var(--solid); border: 1px solid var(--line); box-shadow: 0 18px 50px -18px rgba(0, 0, 0, .55); }
 .part-m[hidden] { display: none; }
 .part-h { margin: 6px 10px 8px; font: 500 1rem/1.4 var(--f-sans); color: var(--ink); }
