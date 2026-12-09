@@ -35,6 +35,7 @@ body{width:1080px;height:1350px;font-family:Heebo,sans-serif;color:#F7F2E8;backg
 .kind.invitation{border-color:#6DB8AF;color:#6DB8AF}
 .ph{margin-top:30px;height:470px;border-radius:26px;overflow:hidden;border:1px solid rgba(247,242,232,.18)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
+h1.t{font-weight:300;font-size:${(g.text||'').length > 160 ? 44 : 56}px;line-height:1.45}
 h1{margin-top:${photo ? 34 : 0}px;font-weight:500;font-size:${photo ? 62 : 78}px;line-height:1.18}
 p{margin-top:26px;font-weight:300;font-size:${long ? 32 : 38}px;line-height:1.6;color:rgba(247,242,232,.88);display:-webkit-box;-webkit-line-clamp:${photo ? 4 : 8};-webkit-box-orient:vertical;overflow:hidden}
 .meta{margin-top:22px;font-size:28px;color:rgba(247,242,232,.6)}
@@ -50,8 +51,7 @@ ${Array.from({ length: 70 }, (_, i) => { const r = (i * 7919) % 1000 / 1000, q =
 <span class="kind ${g.kind}">${KINDS[g.kind]}</span>
 <div class="mid">
 ${photo ? `<div class="ph"><img src="${dataUrl(photo)}" alt=""></div>` : ''}
-<h1>${esc(g.title)}</h1>
-<p>${esc(g.text)}</p>
+${g.title ? `<h1>${esc(g.title)}</h1>\n<p>${esc(g.text)}</p>` : `<h1 class="t">${esc(g.text)}</h1>`}
 ${meta ? `<div class="meta">${meta}</div>` : ''}
 </div>
 <div class="foot"><div><b>עוד מתנות מהשוטטות</b><span>ecosystemicflaneur.com/gifts/</span></div><div class="moon"><img src="${dataUrl(fig)}" alt=""></div></div>

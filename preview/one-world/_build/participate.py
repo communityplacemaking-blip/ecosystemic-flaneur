@@ -22,7 +22,7 @@ CONFIG = {
     'to': 'info@osimkehila.co.il',          # the site's existing contact address (home, /academy/, /research/)
     'site': 'המשוטט האקוסיסטמי',
 }
-# a published gift: kind, title and text are required; everything else only if its sender agreed to it
+# a published gift: kind and text are required (a title only if the team gives one); everything else only if its sender agreed to it
 GIFT_FIELDS = ('id', 'kind', 'title', 'text', 'meaning', 'name', 'place', 'image', 'image_alt', 'social')  # social: true only if the sender agreed to the networks too
 KINDS = {'discovery': ('גילוי אישי', 'משהו שפגשתי או הבנתי בשוטטות שלי'),
          'invitation': ('הזמנה לגלות', 'משהו שכדאי שגם אחרים יצאו ויחוו בעצמם')}
@@ -102,27 +102,17 @@ def p_participate(W, ctx):
 <form class="pt-panel card" id="gift" data-path="gift" novalidate aria-labelledby="gift-h">
 <h2 id="gift-h">יש לי מתנה לשתף</h2>
 <p class="lead">קרה לך משהו בשוטטות שפתח לך את העיניים, הפתיע אותך או גרם לך לראות את העולם קצת אחרת? אולי הגילוי שלך יהיה מתנה גם למישהו אחר.</p>
-{triad()}
-<fieldset class="pt-kinds"><legend>איזו מתנה זו?</legend><div>{kinds}</div></fieldset>
-<label class="pt-f"><span>כותרת קצרה לגילוי</span><input name="title" maxlength="90" required></label>
-<label class="pt-f"><span data-k-discovery>מה גילית?</span><span data-k-invitation hidden>מה מחכה שם לגילוי?</span><small>כמה משפטים, במילים שלך.</small><textarea name="story" rows="5" required></textarea></label>
-<label class="pt-f"><span>מה הפך את הרגע הזה למשמעותי או מפתיע עבורך?</span><textarea name="meaning" rows="3"></textarea></label>
-<label class="pt-f"><span>איפה זה קרה? <em>לא חובה</em></span><small>רחוב, שכונה, עיר או מקום בטבע. לא כתובת פרטית.</small><input name="place"></label>
-<label class="pt-check" data-if-place hidden><input type="checkbox" name="place_ok"><span>אפשר להזכיר את המקום בגלריה</span></label>
-<label class="pt-check"><input type="checkbox" name="photo"><span>יש לי תמונה, ואצרף אותה למייל <em>לא חובה</em></span></label>
-<p class="pt-note" data-if-photo hidden>רק תמונה שצילמת בעצמך, ובלי אנשים שאפשר לזהות, אלא אם הם הסכימו.</p>
-<div class="pt-two">
-<label class="pt-f"><span>שם, או שם לתצוגה <em>לא חובה</em></span><input name="name" autocomplete="nickname"></label>
-<label class="pt-f"><span>אימייל <em>לא חובה</em></span><input type="email" name="email" autocomplete="email"></label>
+<label class="pt-f"><span class="sr">מה גילית?</span><textarea name="story" rows="3" required placeholder="מה גילית? במשפט או שניים"></textarea></label>
+<div class="pt-quick">
+<fieldset class="pt-chips pt-kind2"><legend class="sr">איזו מתנה זו?</legend><div>
+<label><input type="radio" name="kind" value="discovery" checked><span>גילוי אישי</span></label>
+<label><input type="radio" name="kind" value="invitation"><span>הזמנה לגלות</span></label></div></fieldset>
+<input name="place" aria-label="איפה? לא חובה" placeholder="איפה? (לא חובה)">
+<input name="name" aria-label="שם לתצוגה, לא חובה" autocomplete="nickname" placeholder="שם לתצוגה (לא חובה)">
 </div>
-<fieldset class="pt-consent"><legend>מה אפשר לעשות עם המתנה?</legend><div>
-<label class="pt-check"><input type="radio" name="consent" value="private" checked><span>לשלוח רק לצוות, בלי פרסום</span></label>
-<label class="pt-check"><input type="radio" name="consent" value="named"><span>אפשר לפרסם בגלריה, עם השם שבחרתי</span></label>
-<label class="pt-check"><input type="radio" name="consent" value="anon"><span>אפשר לפרסם בגלריה, בלי שם</span></label>
-</div>
-<label class="pt-check pt-social" data-if-publish hidden><input type="checkbox" name="social"><span>אפשר לשתף אותה גם ברשתות של המשוטט, ככרטיס עם קישור לגלריה <em>לא חובה, הסכמה נפרדת</em></span></label>
-<p class="pt-note">שום מתנה לא מתפרסמת מעצמה. כל מתנה נקראת לפני שהיא עולה לגלריה, ופרטים אישיים, תמונות של אנשים שאפשר לזהות או מקום רגיש לא יתפרסמו בלי הסכמה. תמיד אפשר לבקש להוריד מתנה שפורסמה, יחד עם התמונה וכרטיס השיתוף שלה.</p>
-</fieldset>
+<label class="pt-check"><input type="checkbox" name="publish"><span>אפשר לפרסם בגלריה</span></label>
+<label class="pt-check pt-social" data-if-publish hidden><input type="checkbox" name="social"><span>וגם לשתף ברשתות של המשוטט</span></label>
+<p class="pt-note">יש תמונה? מצרפים אותה למייל. שום דבר לא מתפרסם לפני שקראנו, ותמיד אפשר לבקש להוריד מתנה, עם התמונה וכרטיס השיתוף שלה.</p>
 {send_block('gift', 'לשלוח את המתנה')}
 </form>
 
@@ -142,7 +132,7 @@ def load_gifts(root):
     for g in gifts:
         bad = set(g) - set(GIFT_FIELDS)
         assert not bad, f'gift {g.get("id")}: unknown fields {bad}'
-        assert g.get('kind') in KINDS and g.get('title') and g.get('text'), f'gift {g.get("id")}: kind, title and text are required'
+        assert g.get('kind') in KINDS and g.get('text'), f'gift {g.get("id")}: kind and text are required'
         assert not g.get('image') or g.get('image_alt'), f'gift {g.get("id")}: an image needs a description'
         assert g.get('id') and all(c.isalnum() or c == '-' for c in g['id']), f'gift {g.get("id")}: id = latin letters, digits and dashes'
     return gifts
@@ -154,7 +144,7 @@ def gift_card(ctx, g):
     meaning = f'<p class="gf-meaning">{E(g["meaning"])}</p>' if g.get('meaning') else ''
     meta = ' · '.join(E(x) for x in (g.get('name'), g.get('place')) if x)
     return (f'<article class="gf-card rv" data-kind="{g["kind"]}" id="{E(g.get("id", ""))}">{img}<div class="gf-in">'
-            f'<span class="gf-kind gf-{g["kind"]}">{t}</span><h3>{E(g["title"])}</h3><p>{E(g["text"])}</p>{meaning}'
+            f'<span class="gf-kind gf-{g["kind"]}">{t}</span>' + (f'<h3>{E(g["title"])}</h3>' if g.get('title') else '') + f'<p>{E(g["text"])}</p>{meaning}'
             + (f'<p class="gf-meta">{meta}</p>' if meta else '') + '</div></article>')
 
 

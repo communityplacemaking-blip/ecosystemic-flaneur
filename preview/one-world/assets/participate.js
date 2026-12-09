@@ -39,7 +39,6 @@
   function checked(f, n) { return [].slice.call(f.querySelectorAll('input[name="' + n + '"]:checked')).map(function (e) { return e.value; }); }
   function on(f, n) { var e = f.elements[n]; return !!(e && e.checked); }
   var KIND = { discovery: 'גילוי אישי', invitation: 'הזמנה לגלות' };
-  var CONSENT = { 'private': 'לשלוח רק לצוות, בלי פרסום', named: 'אפשר לפרסם בגלריה, עם השם שבחרתי', anon: 'אפשר לפרסם בגלריה, בלי שם' };
 
   var DRAFT = {
     stay: function (f) {
@@ -53,15 +52,11 @@
         val(f, 'name') ? 'שם: ' + val(f, 'name') : null, val(f, 'email') ? 'אימייל: ' + val(f, 'email') : null] };
     },
     gift: function (f) {
-      var k = (checked(f, 'kind')[0]) || 'discovery', c = (checked(f, 'consent')[0]) || 'private', pub = c !== 'private';
-      var place = val(f, 'place');
-      return { subject: 'מתנה מהשוטטות: ' + (val(f, 'title') || KIND[k]), lines: ['שלום,', '', 'סוג המתנה: ' + KIND[k], 'כותרת: ' + val(f, 'title'), '',
-        (k === 'invitation' ? 'מה מחכה שם לגילוי:' : 'מה גיליתי:'), val(f, 'story'),
-        val(f, 'meaning') ? '\nמה הפך את הרגע הזה למשמעותי או מפתיע:\n' + val(f, 'meaning') : null, '',
-        place ? 'איפה: ' + place + (on(f, 'place_ok') && pub ? ' (אפשר להזכיר את המקום בגלריה)' : ' (לא להזכיר את המקום בפרסום)') : null,
-        on(f, 'photo') ? 'תמונה: מצורפת למייל הזה' : null,
-        val(f, 'name') ? 'שם לתצוגה: ' + val(f, 'name') : null, val(f, 'email') ? 'אימייל: ' + val(f, 'email') : null, '',
-        'הסכמה: ' + CONSENT[c], pub ? 'שיתוף ברשתות של המשוטט: ' + (on(f, 'social') ? 'כן, ככרטיס עם קישור לגלריה' : 'לא') : null] };
+      var k = (checked(f, 'kind')[0]) || 'discovery', pub = on(f, 'publish'), first = val(f, 'story').split(/[.!?\n]/)[0].slice(0, 60);
+      return { subject: 'מתנה מהשוטטות' + (first ? ': ' + first : ''), lines: ['שלום,', '', 'סוג המתנה: ' + KIND[k], '', val(f, 'story'), '',
+        val(f, 'place') ? 'איפה: ' + val(f, 'place') : null, val(f, 'name') ? 'שם לתצוגה: ' + val(f, 'name') : null, '',
+        'פרסום: ' + (pub ? 'אפשר לפרסם בגלריה' + (val(f, 'name') ? ', עם השם שכתבתי' : ', בלי שם') + (val(f, 'place') ? ', עם המקום' : '') : 'רק לצוות, בלי פרסום'),
+        pub ? 'שיתוף ברשתות של המשוטט: ' + (on(f, 'social') ? 'כן' : 'לא') : null] };
     }
   };
   function text(d) { return d.lines.filter(function (l) { return l !== null; }).join('\n').replace(/\n{3,}/g, '\n\n').trim(); }
@@ -73,24 +68,18 @@
     });
     var em = f.elements.email;
     if (em && em.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())) miss.unshift(em);
-    if (path === 'gift' && (checked(f, 'consent')[0]) === 'named' && !val(f, 'name')) miss.push(f.elements.name);
-    [].slice.call(f.querySelectorAll('.bad')).forEach(function (e) { e.classList.remove('bad'); });
+        [].slice.call(f.querySelectorAll('.bad')).forEach(function (e) { e.classList.remove('bad'); });
     miss.forEach(function (e) { (e.closest('.pt-f') || e).classList.add('bad'); });
     return miss;
   }
-  var NEED = { stay: 'חסרה כתובת אימייל תקינה.', idea: 'חסר הרעיון עצמו, וכדאי לבדוק שכתובת האימייל תקינה.', gift: 'חסרים כותרת או סיפור הגילוי. בפרסום עם שם, צריך גם שם לתצוגה.' };
+  var NEED = { stay: 'חסרה כתובת אימייל תקינה.', idea: 'חסר הרעיון עצמו, וכדאי לבדוק שכתובת האימייל תקינה.', gift: 'חסר הגילוי עצמו: משפט או שניים מספיקים.' };
 
   panels.forEach(function (f) {
     var path = f.getAttribute('data-path'), msg = f.querySelector('[data-msg]'), pre = f.querySelector('[data-draft]');
     function draft() { var d = DRAFT[path](f); var t = text(d); if (pre) pre.textContent = 'אל: ' + C.to + '\nנושא: ' + d.subject + '\n\n' + t; return { d: d, t: t }; }
     function sync() {
       if (path === 'gift') {
-        var k = (checked(f, 'kind')[0]) || 'discovery', pub = ((checked(f, 'consent')[0]) || 'private') !== 'private';
-        f.querySelector('[data-k-discovery]').hidden = k !== 'discovery';
-        f.querySelector('[data-k-invitation]').hidden = k !== 'invitation';
-        f.querySelector('[data-if-place]').hidden = !val(f, 'place') || !pub;
-        f.querySelector('[data-if-photo]').hidden = !on(f, 'photo');
-        var s = f.querySelector('[data-if-publish]'); s.hidden = !pub; if (!pub) f.elements.social.checked = false;
+        var s = f.querySelector('[data-if-publish]'); s.hidden = !on(f, 'publish'); if (!on(f, 'publish')) f.elements.social.checked = false;
       }
       draft();
     }
@@ -102,7 +91,7 @@
       var r = draft();
       location.href = 'mailto:' + C.to + '?subject=' + encodeURIComponent(r.d.subject) + '&body=' + encodeURIComponent(r.t);
       msg.className = 'pt-msg ok';
-      msg.textContent = 'תודה! ההודעה נפתחה בתוכנת המייל, והיא תישלח בלחיצה על "שליחה" שם.' + (path === 'gift' && on(f, 'photo') ? ' זה הרגע לצרף את התמונה.' : '') +
+      msg.textContent = 'תודה! ההודעה נפתחה בתוכנת המייל, והיא תישלח בלחיצה על "שליחה" שם.' + (path === 'gift' ? ' יש תמונה? זה הרגע לצרף אותה.' : '') +
         ' אם שום דבר לא נפתח, אפשר להעתיק את הנוסח ולשלוח אותו אל ' + C.to + '.';
     });
     f.querySelector('[data-copy]').addEventListener('click', function () {

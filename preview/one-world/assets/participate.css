@@ -100,3 +100,9 @@
 .gf-empty-t { font-size: clamp(1.25rem, 2.6vw, 1.6rem); line-height: 1.55; font-weight: 300; margin: 0 0 22px; }
 .gf-empty .btns, .gf-more { justify-content: center; }
 .gf-note { max-width: 640px; margin: 26px auto 0; text-align: center; }
+
+/* the short gift form (09.12): one text, three quick optional details, one consent */
+.pt-quick { display: grid; grid-template-columns: auto 1fr 1fr; gap: 10px; align-items: center; }
+.pt-quick .pt-chips > div { flex-wrap: nowrap; }
+@media (max-width: 640px) { .pt-quick { grid-template-columns: 1fr; } }
+.pt-kind2 input { position: absolute; opacity: 0; pointer-events: none; }
