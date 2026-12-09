@@ -856,6 +856,9 @@ html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; co
 @media (max-width: 430px) { .wb-in { padding-inline: 8px; } }
 @media (max-width: 380px) { .wb-in .part .part-btn { font-size: 12px; padding: 0 6px; } .wb-in .wb-share { display: none !important; } }
 @media (max-width: 1199px) { .wb-nav { display: none; } .sky { margin-inline-start: auto; } }
+/* day <-> night as one gentle cross-fade of the same page, no curtain and no empty moment (creator 09.12) */
+html.sky-vt::view-transition-old(root), html.sky-vt::view-transition-new(root) { animation-duration: .75s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+html.sky-fade, html.sky-fade *, html.sky-fade *::before, html.sky-fade *::after { transition: background-color .75s ease, color .75s ease, border-color .75s ease, fill .75s ease, stroke .75s ease, box-shadow .75s ease !important; }
 
 /* ---------- star map as discovery (the Wanderer page) ---------- */
 .lights.disc .sky-map .route { display: none; }

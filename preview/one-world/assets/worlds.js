@@ -8,28 +8,45 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var I18N = window.EF_I18N || {};  /* the English and French home pages bring their own words */
   function T(w) { return I18N[w] || w; }
+  var SKY_KEY = 'ef-sky-2';  /* a new key (09.12): visitors left on the old night default open by day once */
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
   /* ---------- illustrations by night ----------
      The cream-paper illustrations have a night version (img/night/*.webp): the paper is transparent and the dark ink is lifted,
      so by night the drawing sits on the page itself instead of standing out as a bright card. The drawing does not change. */
   var NIGHT_ILL = /(^|\/)img\/(night\/)?(ego-eco|machine-living|chaordic-original|getting-lost)\.(jpg|webp)(\?.*)?$/;
+  function illWant(im, sky) {
+    var src = im.getAttribute('src') || '', m = src.match(NIGHT_ILL);
+    if (!m) return null;
+    var base = src.slice(0, src.length - m[0].length) + m[1] + 'img/';
+    return sky === 'night' ? base + 'night/' + m[3] + '.webp' : base + m[3] + '.jpg';
+  }
   function nightIll(sky) {
     $$('img').forEach(function (im) {
-      var src = im.getAttribute('src') || '', m = src.match(NIGHT_ILL);
-      if (!m) return;
-      var base = src.slice(0, src.length - m[0].length) + m[1] + 'img/';
-      var want = sky === 'night' ? base + 'night/' + m[3] + '.webp' : base + m[3] + '.jpg';
-      if (src !== want) im.setAttribute('src', want);
+      var want = illWant(im, sky);
+      if (!want) return;
+      if (im.getAttribute('src') !== want) im.setAttribute('src', want);
       im.classList.toggle('ill-night', sky === 'night');
     });
+  }
+  /* the other hour's drawings are loaded before the switch, so no picture is ever blank for a moment */
+  function illReady(sky) {
+    var waits = [];
+    $$('img').forEach(function (im) {
+      var want = illWant(im, sky);
+      if (!want || im.getAttribute('src') === want) return;
+      var pre = new Image(); pre.src = want;
+      waits.push(pre.decode ? pre.decode().catch(function () {}) : new Promise(function (r) { pre.onload = pre.onerror = r; }));
+    });
+    if (!waits.length) return Promise.resolve();
+    return Promise.race([Promise.all(waits), new Promise(function (r) { setTimeout(r, 700); })]);
   }
 
   /* ---------- day / night ---------- */
   function setSky(sky, silent) {
     H.setAttribute('data-sky', sky);
     H.setAttribute('data-theme', sky === 'day' ? 'light' : 'dark');
-    if (!silent) store('ef-sky', sky);
+    if (!silent) store(SKY_KEY, sky);
     nightIll(sky);
     $$('.sky').forEach(function (b) {
       b.setAttribute('aria-pressed', sky === 'night' ? 'true' : 'false');
@@ -38,18 +55,29 @@
     });
     if (!silent) document.dispatchEvent(new CustomEvent('worlds:sky', { detail: sky }));
   }
-  var veil;
+  /* day <-> night: one gentle cross-fade of the same page, never a curtain over an empty screen (creator 09.12) */
+  var crossing = false;
   function crossTo(sky) {
+    if (crossing) return;
     if (reduce) { setSky(sky); return; }
-    if (!veil) { veil = document.createElement('div'); veil.className = 'dusk'; veil.setAttribute('aria-hidden', 'true'); document.body.appendChild(veil); }
-    veil.className = 'dusk ' + (sky === 'night' ? 'to-night' : 'to-day');
-    void veil.offsetWidth;
-    veil.classList.add('on');
-    setTimeout(function () { setSky(sky); veil.classList.add('off'); }, 620);
-    setTimeout(function () { veil.className = 'dusk'; }, 1500);
+    crossing = true;
+    illReady(sky).then(function () {
+      if (document.startViewTransition) {
+        H.classList.add('sky-vt');
+        var t = document.startViewTransition(function () { setSky(sky); });
+        var done = function () { H.classList.remove('sky-vt'); crossing = false; };
+        t.finished.then(done, done);
+      } else {  /* older browsers: the colours themselves flow from one hour to the other */
+        H.classList.add('sky-fade');
+        void H.offsetWidth;
+        setSky(sky);
+        setTimeout(function () { H.classList.remove('sky-fade'); crossing = false; }, 900);
+      }
+    });
   }
-  setSky(H.getAttribute('data-sky') || 'night', true);
-  var fresh = !store('ef-sky');  /* a first-time visitor: the way to the day glows softly, a few times */
+  /* the site opens by day (creator 09.12); a visitor's own choice of hour is kept across pages */
+  setSky(H.getAttribute('data-sky') || 'day', true);
+  var fresh = !store(SKY_KEY);  /* a first-time visitor: the way to the other hour glows softly, a few times */
   $$('.sky').forEach(function (b) {
     if (fresh) { b.classList.add('beckon'); b.addEventListener('animationend', function () { b.classList.remove('beckon'); }); }
     b.addEventListener('click', function () { b.classList.remove('beckon'); crossTo(H.getAttribute('data-sky') === 'day' ? 'night' : 'day'); });
@@ -66,7 +94,7 @@
     function enter(sky) {
       store('ef-sky-chosen', '1');
       th.classList.add('go-' + sky);
-      setSky(sky); store('ef-sky', sky);
+      setSky(sky); store(SKY_KEY, sky);
       setTimeout(function () { th.hidden = true; H.classList.remove('at-threshold'); var h1 = $('h1'); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); } }, reduce ? 0 : 900);
     }
     $$('[data-enter]', th).forEach(function (b) { b.addEventListener('click', function () { enter(b.getAttribute('data-enter')); }); });
