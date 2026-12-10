@@ -82,19 +82,23 @@
 <input name="place" aria-label="איפה? לא חובה" placeholder="איפה? (לא חובה)">
 <input name="name" aria-label="שם לתצוגה, לא חובה" autocomplete="nickname" placeholder="שם לתצוגה (לא חובה)">
 </div>
+<label class="pt-photo if-live"><input type="file" name="image" accept="image/*"><span data-photo-l>להוסיף תמונה <em>לא חובה</em></span></label>
+<p class="pt-note if-live" data-if-photo hidden>רק תמונה שצילמת בעצמך, ובלי אנשים שאפשר לזהות, אלא אם הם הסכימו.</p>
+<input class="pt-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="pt-check"><input type="checkbox" name="publish"><span>אפשר לפרסם בגלריה</span></label>
 <label class="pt-check pt-social" data-if-publish hidden><input type="checkbox" name="social"><span>וגם לשתף ברשתות של המשוטט</span></label>
-<p class="pt-note">יש תמונה? מצרפים אותה למייל. שום דבר לא מתפרסם לפני שקראנו, ותמיד אפשר לבקש להוריד מתנה, עם התמונה וכרטיס השיתוף שלה.</p>
+<p class="pt-note"><span class="if-mail">יש תמונה? מצרפים אותה למייל. </span>שום דבר לא מתפרסם לפני שקראנו, ותמיד אפשר לבקש להוריד מתנה, עם התמונה וכרטיס השיתוף שלה.</p>
 <div class="pt-send"><button type="submit" class="btn go">לשלוח את המתנה</button><button type="button" class="btn" data-copy>להעתיק את הנוסח</button></div><p class="pt-msg" data-msg role="status" aria-live="polite"></p><details class="pt-draft"><summary>מה בדיוק נשלח?</summary><pre data-draft></pre></details>
 </form>
 
 <p class="pt-how quiet small">איך זה עובד: הטופס מנסח הודעה קצרה ופותח אותה בתוכנת המייל שלך, אל info@osimkehila.co.il. היא נשלחת רק בלחיצה על "שליחה" שם. האתר עצמו לא שומר ולא שולח דבר.</p>
 <p class="pt-to-gallery"><a class="more" href="../gifts/">גלריית המתנות</a></p>
 </div></section>
-<script>window.EF_PARTICIPATE={"to": "info@osimkehila.co.il", "site": "המשוטט האקוסיסטמי"};</script>
+<script>window.EF_PARTICIPATE={"to": "info@osimkehila.co.il", "site": "המשוטט האקוסיסטמי", "sb_url": "https://fsgaodntecsxfjzwmssi.supabase.co", "sb_key": "sb_publishable_MBeO0ErZXXLbTgys_kooNw_bP4c4Vjp"};</script>
 </main>
 <footer class="wf"><div class="wrap"><span class="wf-brand">המשוטט · <span lang="en" dir="ltr">The Ecosystemic Flâneur</span></span><a href="../">דף הבית</a><a href="../the-wanderer/">המשוטט</a><a href="../method/">הגישה</a><a href="../field/">שדה המילים</a><a href="../journey/">לצאת לשוטט</a><a href="../library/">הספרייה</a><a href="../academy/">מחקר ואקדמיה</a><a href="../try/">טעימה ראשונה</a><a class="wf-together" href="./">להיות חלק מהשוטטות</a><span>איורים: ליאל</span></div></footer>
 <script src="../assets/field.js?v=still"></script>
+<script src="../assets/gifts-live.js"></script>
 <script src="../assets/participate.js"></script>
 <script src="../assets/worlds.js?v=day"></script>
 <script src="../assets/drift.js?v=still"></script>

@@ -106,3 +106,28 @@
 .pt-quick .pt-chips > div { flex-wrap: nowrap; }
 @media (max-width: 640px) { .pt-quick { grid-template-columns: 1fr; } }
 .pt-kind2 input { position: absolute; opacity: 0; pointer-events: none; }
+
+/* gifts straight to the site (Supabase): a photo field; the mail-only lines hide */
+html:not(.gifts-live) .if-live { display: none !important; }
+html.gifts-live .if-mail { display: none; }
+.pt-hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+.pt-photo { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 12px 14px; border: 1px dashed var(--gold); border-radius: var(--r-sm, 10px); color: var(--ink); }
+.pt-photo::before { content: ""; width: 22px; height: 18px; flex: none; border: 1.5px solid var(--gold); border-radius: 4px;
+  background: radial-gradient(circle at 50% 55%, transparent 4px, var(--gold) 4.5px, transparent 5.5px); }
+.pt-photo input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pt-photo:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pt-photo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* /gifts/admin/ */
+.ga-login { display: grid; gap: 12px; max-width: 460px; padding: 24px; }
+.ga-login input, .ga-title { font: inherit; padding: 10px 13px; border: 1px solid var(--line); border-radius: var(--r-sm, 10px); background: var(--surface); color: var(--ink); width: 100%; box-sizing: border-box; }
+.ga-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.ga-bar .ga-out { margin-inline-start: auto; }
+.ga-list { display: grid; gap: 14px; max-width: 760px; }
+.ga-item { display: grid; gap: 10px; padding: 20px 22px; }
+.ga-top { margin: 0; font-size: .85rem; color: var(--muted); }
+.ga-text { margin: 0; white-space: pre-wrap; line-height: 1.7; }
+.ga-img { max-width: 100%; max-height: 340px; border-radius: 10px; object-fit: contain; justify-self: start; }
+.ga-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ga-del { color: var(--warm, #9A4E2C); }
+html.gifts-live #gift [data-copy], html.gifts-live #gift .pt-draft { display: none; }

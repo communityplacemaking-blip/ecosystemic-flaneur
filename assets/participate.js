@@ -79,6 +79,8 @@
     function draft() { var d = DRAFT[path](f); var t = text(d); if (pre) pre.textContent = 'אל: ' + C.to + '\nנושא: ' + d.subject + '\n\n' + t; return { d: d, t: t }; }
     function sync() {
       if (path === 'gift') {
+        var ph = f.elements.image && f.elements.image.files[0], pl = f.querySelector('[data-photo-l]'), pn = f.querySelector('[data-if-photo]');
+        if (pl) { if (ph) pl.textContent = ph.name; else pl.innerHTML = 'להוסיף תמונה <em>לא חובה</em>'; } if (pn) pn.hidden = !ph;
         var s = f.querySelector('[data-if-publish]'); s.hidden = !on(f, 'publish'); if (!on(f, 'publish')) f.elements.social.checked = false;
       }
       draft();
@@ -88,6 +90,24 @@
       e.preventDefault();
       var miss = check(f, path);
       if (miss.length) { msg.textContent = NEED[path]; msg.className = 'pt-msg warn'; miss[0].focus(); return; }
+      if (path === 'gift' && window.EF_GIFTS) {   // straight to the site, waiting for approval
+        var btn = f.querySelector('button[type=submit]'), file = f.elements.image && f.elements.image.files[0];
+        if (val(f, 'website')) { done(); return; }   // a bot filled the hidden field
+        btn.disabled = true; msg.className = 'pt-msg'; msg.textContent = file ? 'שולחים את המתנה ואת התמונה…' : 'שולחים את המתנה…';
+        window.EF_GIFTS.send({ kind: (checked(f, 'kind')[0]) || 'discovery', text: val(f, 'story'), place: val(f, 'place') || null,
+          name: val(f, 'name') || null, publish: on(f, 'publish'), social: on(f, 'publish') && on(f, 'social') }, file)
+          .then(done, function () {
+            btn.disabled = false; msg.className = 'pt-msg warn';
+            msg.textContent = 'משהו לא הצליח בשליחה. אפשר לנסות שוב בעוד רגע, או לכתוב לנו אל ' + C.to + '.';
+          });
+        function done() {
+          btn.disabled = false; f.reset(); sync();
+          var l = f.querySelector('[data-photo-l]'); if (l) l.innerHTML = 'להוסיף תמונה <em>לא חובה</em>';
+          msg.className = 'pt-msg ok';
+          msg.textContent = 'תודה! המתנה הגיעה אלינו. נקרא אותה, ואם סימנת פרסום, היא תעלה לגלריה אחרי אישור.';
+        }
+        return;
+      }
       var r = draft();
       location.href = 'mailto:' + C.to + '?subject=' + encodeURIComponent(r.d.subject) + '&body=' + encodeURIComponent(r.t);
       msg.className = 'pt-msg ok';

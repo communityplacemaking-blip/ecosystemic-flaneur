@@ -21,7 +21,15 @@ import os
 CONFIG = {
     'to': 'info@osimkehila.co.il',          # the site's existing contact address (home, /academy/, /research/)
     'site': 'המשוטט האקוסיסטמי',
+    # Supabase (09.12, creator approved): with both set, gifts go straight to the site and wait for approval on /gifts/admin/.
+    # The publishable (anon) key is public by design; the rules in supabase/gifts.sql decide what it may do. Never put a secret key here.
+    'sb_url': '',
+    'sb_key': '',
 }
+_SB = os.environ.get('EF_SB_CONFIG') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'supabase', 'config.json')
+if os.path.exists(_SB):
+    _c = json.load(open(_SB, encoding='utf-8'))
+    CONFIG.update(sb_url=_c.get('url', ''), sb_key=_c.get('publishable_key', ''))
 # a published gift: kind and text are required (a title only if the team gives one); everything else only if its sender agreed to it
 GIFT_FIELDS = ('id', 'kind', 'title', 'text', 'meaning', 'name', 'place', 'image', 'image_alt', 'social')  # social: true only if the sender agreed to the networks too
 KINDS = {'discovery': ('גילוי אישי', 'משהו שפגשתי או הבנתי בשוטטות שלי'),
@@ -110,9 +118,12 @@ def p_participate(W, ctx):
 <input name="place" aria-label="איפה? לא חובה" placeholder="איפה? (לא חובה)">
 <input name="name" aria-label="שם לתצוגה, לא חובה" autocomplete="nickname" placeholder="שם לתצוגה (לא חובה)">
 </div>
+<label class="pt-photo if-live"><input type="file" name="image" accept="image/*"><span data-photo-l>להוסיף תמונה <em>לא חובה</em></span></label>
+<p class="pt-note if-live" data-if-photo hidden>רק תמונה שצילמת בעצמך, ובלי אנשים שאפשר לזהות, אלא אם הם הסכימו.</p>
+<input class="pt-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="pt-check"><input type="checkbox" name="publish"><span>אפשר לפרסם בגלריה</span></label>
 <label class="pt-check pt-social" data-if-publish hidden><input type="checkbox" name="social"><span>וגם לשתף ברשתות של המשוטט</span></label>
-<p class="pt-note">יש תמונה? מצרפים אותה למייל. שום דבר לא מתפרסם לפני שקראנו, ותמיד אפשר לבקש להוריד מתנה, עם התמונה וכרטיס השיתוף שלה.</p>
+<p class="pt-note"><span class="if-mail">יש תמונה? מצרפים אותה למייל. </span>שום דבר לא מתפרסם לפני שקראנו, ותמיד אפשר לבקש להוריד מתנה, עם התמונה וכרטיס השיתוף שלה.</p>
 {send_block('gift', 'לשלוח את המתנה')}
 </form>
 
@@ -121,7 +132,7 @@ def p_participate(W, ctx):
 </div></section>
 <script>window.EF_PARTICIPATE={json.dumps(CONFIG, ensure_ascii=False)};</script>'''
     head = f'<link rel="stylesheet" href="{ctx.assets}participate.css">\n'
-    js = f'<script src="{ctx.assets}participate.js"></script>\n'
+    js = f'<script src="{ctx.assets}gifts-live.js"></script>\n<script src="{ctx.assets}participate.js"></script>\n'
     return W.page(ctx, INVITE_BTN, 'הזמנה להיות חלק מרשת המשוטטים: להישאר בקשר, להציע רעיון, או לשתף מתנה, גילוי מהשוטטות שלך.',
                   body, extra_head=head, extra_js=js, body_cls='sub')
 
@@ -173,7 +184,8 @@ def p_gifts(W, ctx, root):
 <p class="gf-note quiet small">כל מתנה כאן נשלחה בהסכמת מי ששיתף אותה, ונקראה לפני שפורסמה. השם והמקום מופיעים רק כשמי ששיתף בחר בכך.</p>
 </div></section>'''
     head = f'<link rel="stylesheet" href="{ctx.assets}participate.css">\n'
-    js = f'<script src="{ctx.assets}participate.js"></script>\n'
+    js = (f'<script>window.EF_PARTICIPATE={json.dumps(CONFIG, ensure_ascii=False)};</script>\n'
+          f'<script src="{ctx.assets}gifts-live.js"></script>\n<script src="{ctx.assets}participate.js"></script>\n')
     return W.page(ctx, GALLERY_H, GALLERY_SUB + ' מתנות מהשוטטות: גילויים אישיים והזמנות לגלות.', body, extra_head=head, extra_js=js, body_cls='sub')
 
 
@@ -193,3 +205,16 @@ def header_button(ctx):
     return (f'<div class="part"><button class="part-btn" type="button" aria-expanded="false" aria-controls="part-m"{here}>{PART_LABEL}</button>'
             f'<div class="part-m" id="part-m" hidden><p class="part-h">{INVITE_H}</p>{rows}'
             f'<a class="part-g" href="{ctx.to("gifts")}"><b>{GALLERY_H}</b><small>{GALLERY_SUB}</small></a></div></div>' + PART_JS)
+
+
+def p_gifts_admin(W, ctx):
+    """/gifts/admin/: the team's page for reading and approving gifts (noindex, unlinked)."""
+    body = f'''<section class="sec ga-sec" id="admin" aria-labelledby="ga-h"><div class="wrap">
+<div class="sec-h"><p class="kick">{GALLERY_H}</p><h1 id="ga-h">מתנות שהגיעו</h1>
+<p class="lead">כל מתנה נשארת כאן עד שמחליטים. רק מתנה שמי ששלח הסכים לפרסם יכולה לעלות לגלריה.</p></div>
+<div id="ga-app"><noscript><p>הדף הזה פועל בתוך הדפדפן, וצריך JavaScript.</p></noscript></div>
+</div></section>
+<script>window.EF_PARTICIPATE={json.dumps(CONFIG, ensure_ascii=False)};</script>'''
+    head = f'<link rel="stylesheet" href="{ctx.assets}participate.css">\n'
+    js = f'<script src="{ctx.assets}gifts-admin.js"></script>\n'
+    return W.page(ctx, 'מתנות שהגיעו', 'דף הצוות של גלריית המתנות.', body, extra_head=head, extra_js=js, body_cls='sub')
