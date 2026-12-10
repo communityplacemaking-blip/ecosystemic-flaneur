@@ -94,7 +94,14 @@
       }).catch(function () {});
   }
 
-  window.EF_GIFTS = { send: send, gallery: gallery };
+  // "להישאר בקשר": the address goes straight to the list. An address already on it counts as joined (409).
+  function join(email, first) {
+    return fetch(URL0 + '/rest/v1/subscribers', { method: 'POST', headers: hdr({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+      body: JSON.stringify({ email: email, first_name: first || null }) })
+      .then(function (r) { if (!r.ok && r.status !== 409) throw new Error('join ' + r.status); });
+  }
+
+  window.EF_GIFTS = { send: send, gallery: gallery, join: join };
   document.documentElement.classList.add('gifts-live');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gallery); else gallery();
 })();
