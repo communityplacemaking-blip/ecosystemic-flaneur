@@ -172,7 +172,7 @@
   if (web) {
     var svg = $('svg.links', web), NS = 'http://www.w3.org/2000/svg';
     var EDGES = [['eco', 'flaneur'], ['eco', 'thesis'], ['eco', 'jester'], ['eco', 'debono'], ['eco', 'aoh'], ['eco', 'theoryu'], ['eco', 'dragon'], ['eco', 'place'], ['eco', 'walks'],
-      ['flaneur', 'thesis'], ['flaneur', 'jester'], ['flaneur', 'walks'], ['thesis', 'walks'], ['jester', 'debono'], ['debono', 'aoh'], ['aoh', 'theoryu'], ['theoryu', 'dragon'], ['aoh', 'dragon'], ['dragon', 'place'], ['place', 'walks'], ['place', 'aoh']];
+      ['flaneur', 'thesis'], ['flaneur', 'jester'], ['flaneur', 'walks'], ['thesis', 'walks'], ['jester', 'debono'], ['jester', 'wonder'], ['eco', 'wonder'], ['wonder', 'walks'], ['debono', 'aoh'], ['aoh', 'theoryu'], ['theoryu', 'dragon'], ['aoh', 'dragon'], ['dragon', 'place'], ['place', 'walks'], ['place', 'aoh']];
     var nodes = {}; $$('.wn', web).forEach(function (b) { nodes[b.dataset.n] = b; });
     var paths = EDGES.map(function (e) { var p = document.createElementNS(NS, 'path'); p.dataset.a = e[0]; p.dataset.b = e[1]; svg.appendChild(p); return p; });
     var seen = {};

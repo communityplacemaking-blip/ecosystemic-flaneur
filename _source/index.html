@@ -163,6 +163,7 @@
           <button class="wn" type="button" data-n="flaneur" style="--x:16%;--y:17%;--mx:22%;--my:7%" aria-pressed="true"><b>הפלאנר</b><small>העיר</small></button>
           <button class="wn" type="button" data-n="thesis" style="--x:9%;--y:47%;--mx:15%;--my:27%" aria-pressed="false"><b>התזה</b><small>מחקר</small></button>
           <button class="wn" type="button" data-n="jester" style="--x:42%;--y:7%;--mx:72%;--my:6%" aria-pressed="false"><b>ליצן החצר</b><small>משחק</small></button>
+          <button class="wn" type="button" data-n="wonder" style="--x:28%;--y:31%;--mx:44%;--my:19%" aria-pressed="false"><b>פליאה</b><small>השל</small></button>
           <button class="wn" type="button" data-n="debono" style="--x:70%;--y:12%;--mx:84%;--my:22%" aria-pressed="false"><b>ששת הכובעים</b><small>דה בונו</small></button>
           <button class="wn" type="button" data-n="aoh" style="--x:89%;--y:36%;--mx:84%;--my:39%" aria-pressed="false"><b>Art of Hosting</b><small>אירוח</small></button>
           <button class="wn" type="button" data-n="theoryu" style="--x:88%;--y:68%;--mx:85%;--my:64%" aria-pressed="false"><b>Theory U</b><small>הקשבה</small></button>
@@ -190,6 +191,12 @@
           <p class="h-sub">משחק · מבט מבחוץ</p>
           <h3>ליצן החצר</h3>
           <p>היכולת לשאול על המוסכמות, לשבש את המבט המוכר, להכניס משחק, ולחשוף את מה שמסתתר לעין כול. ליצן החצר מסתכל על העולם מחוץ למסגרות הרגילות שלו, ומשם הוא רואה את מה שאחרים כבר הפסיקו לראות.</p>
+        </article>
+        <article class="story" id="s-wonder">
+          <p class="h-sub">פליאה · לראות בפעם הראשונה</p>
+          <h3>פליאה</h3>
+          <p>היכולת לעצור מול מה שנראה מובן מאליו ולראות אותו כאילו בפעם הראשונה. אברהם יהושע השל כתב שככל שהציוויליזציה מתקדמת, חוש הפליאה הולך ופוחת. ליצן החצר מעורר אותה כשהוא משבש את המבט המוכר, והסדנאות בשטח נקראו בשמה: "המשוטט – סיורי פליאה".</p>
+          <p><a class="more" href="the-wanderer/#light-7">האור של הפליאה</a></p>
         </article>
         <article class="story" id="s-debono">
           <p class="h-sub">נקודות מבט</p>
@@ -394,7 +401,7 @@
   /* journey network */
   var web=document.getElementById('web'),svg=web.querySelector('svg.links');
   var EDGES=[['eco','flaneur'],['eco','thesis'],['eco','jester'],['eco','debono'],['eco','aoh'],['eco','theoryu'],['eco','dragon'],['eco','place'],['eco','walks'],
-    ['flaneur','thesis'],['flaneur','jester'],['flaneur','walks'],['thesis','walks'],['jester','debono'],['debono','aoh'],['aoh','theoryu'],['theoryu','dragon'],['aoh','dragon'],['dragon','place'],['place','walks'],['place','aoh']];
+    ['flaneur','thesis'],['flaneur','jester'],['flaneur','walks'],['thesis','walks'],['jester','debono'],['jester','wonder'],['eco','wonder'],['wonder','walks'],['debono','aoh'],['aoh','theoryu'],['theoryu','dragon'],['aoh','dragon'],['dragon','place'],['place','walks'],['place','aoh']];
   var nodes={};web.querySelectorAll('.wn').forEach(function(b){nodes[b.dataset.n]=b});
   var NS='http://www.w3.org/2000/svg',paths=[];
   EDGES.forEach(function(e){var p=document.createElementNS(NS,'path');p.dataset.a=e[0];p.dataset.b=e[1];svg.appendChild(p);paths.push(p)});
