@@ -339,7 +339,7 @@ def p_home(ctx):
     crt = translate(cr.select_one('.txt'), ctx, '')
     body += seam('s1') + section('journey', f'''<div class="sec-h rv"><p class="kick">{txt(j.select_one(".kicker"))}</p><h2 id="journey-h">{txt(j.select_one("h2"))}</h2><p class="lead">{inner(j.select_one(".h-lead"))}</p></div>
 <div class="web-wrap"><div><div class="web" id="web"><svg class="links" aria-hidden="true"></svg>{nodes}</div>
-<p class="web-meta"><span>{txt(j.select_one(".web-hint"))}</span><span>ביקרתם ב־<span id="web-count">1 מתוך 10</span></span></p></div>
+<p class="web-meta"><span>{txt(j.select_one(".web-hint"))}</span><span>ביקרתם ב־<span id="web-count">1 מתוך {len(j.select(".wn"))}</span></span></p></div>
 <div class="stories card" aria-live="polite">{stories}</div></div>
 <div class="split top rv" style="margin-top:clamp(40px,6vw,72px)"><div class="hero-fig" style="justify-self:start;width:min(220px,50%)"><img src="{ctx.img}flaneur-figure.png" alt="" width="480" height="415"></div><div class="prose">{inner(crt).replace("<h2", "<h3 class=\"big\"").replace("</h2>", "</h3>").replace("<blockquote>", "<blockquote class=\"pull\">")}</div></div>''', label='journey-h')
 
