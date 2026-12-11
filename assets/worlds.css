@@ -855,7 +855,14 @@ html[data-sky="day"] .mode-b .pick { background: #fff; border-color: #C48F1E; co
 @media (max-width: 560px) { .wb-in, html[dir="ltr"] .wb-in { gap: 4px; } .wb-in .langs a, .wb-in .langs b { padding-inline: 3px !important; } .wb-in .langs { gap: 0 !important; margin: 0 !important; } .wb-in .part .part-btn { padding: 0 7px; } }
 @media (max-width: 430px) { .wb-in { padding-inline: 8px; } }
 @media (max-width: 400px) { .wb-in .part .part-btn { font-size: 12px; padding: 0 6px; } }
-@media (max-width: 380px) { .wb-in .wb-share { display: none !important; } }
+/* 11.12: share is never hidden on phones (it is the only way to share inside the installed app).
+   On the narrowest phones it becomes a slightly smaller round button; if a larger system text size leaves no room,
+   it moves down to the second line beside "נצא לדרך" instead of disappearing. */
+@media (max-width: 380px) {
+  .wb-in .wb-share, .wb-in .wb-app { width: 26px !important; min-height: 26px; }
+  .wb-in .wb-app svg { width: 15px; height: 15px; }
+  .wb-in, html[dir="ltr"] .wb-in { gap: 3px; padding-inline: 8px; }
+}
 @media (max-width: 1199px) { .wb-nav { display: none; } .sky { margin-inline-start: auto; } }
 /* day <-> night as one gentle cross-fade of the same page, no curtain and no empty moment (creator 09.12) */
 html.sky-vt::view-transition-old(root), html.sky-vt::view-transition-new(root) { animation-duration: .75s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
