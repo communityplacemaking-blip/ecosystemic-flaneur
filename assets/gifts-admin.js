@@ -54,13 +54,14 @@
   function load() {
     app.innerHTML = '';
     var bar = el('div', 'ga-bar');
-    var tabs = [['pending', 'ממתינות'], ['approved', 'בגלריה'], ['rejected', 'בארכיון']], cur = location.hash.slice(1) || 'pending';
+    var tabs = [['pending', 'ממתינות'], ['approved', 'בגלריה'], ['rejected', 'בארכיון'], ['subs', 'להישאר בקשר']], cur = location.hash.slice(1) || 'pending';
     if (!tabs.some(function (t) { return t[0] === cur; })) cur = 'pending';
     tabs.forEach(function (t) { var b = button(t[1], t[0] === cur ? 'go' : '', function () { location.hash = t[0]; load(); }); bar.appendChild(b); });
     bar.appendChild(button('יציאה', 'ga-out', function () { try { sessionStorage.removeItem(KEY); } catch (e) {} S = null; login(); }));
     app.appendChild(bar);
     var list = el('div', 'ga-list'); app.appendChild(list);
     list.appendChild(el('p', 'pt-note', 'טוענים…'));
+    if (cur === 'subs') { subs(list); return; }
     api('/rest/v1/gifts?select=*&status=eq.' + cur + '&order=created_at.desc').then(function (gs) {
       list.innerHTML = '';
       if (!gs.length) { list.appendChild(el('p', 'pt-note', cur === 'pending' ? 'אין מתנות שממתינות עכשיו.' : 'אין כאן מתנות.')); return; }
@@ -116,6 +117,45 @@
     a.appendChild(acts); a.appendChild(m);
     return a;
   }
+  // the people who asked for updates: copy the addresses, save them as a file, remove someone who asked to stop
+  function subs(list) {
+    api('/rest/v1/subscribers?select=*&order=created_at.desc').then(function (rs) {
+      list.innerHTML = '';
+      if (!rs.length) { list.appendChild(el('p', 'pt-note', 'עדיין אין כאן אף אחד.')); return; }
+      var head = el('div', 'ga-item card');
+      head.appendChild(el('p', 'ga-top', rs.length === 1 ? 'אדם אחד ביקש עדכונים' : rs.length + ' אנשים ביקשו עדכונים'));
+      var hm = el('p', 'pt-msg'), acts = el('div', 'ga-acts btns');
+      acts.appendChild(button('להעתיק את כל הכתובות', 'go', function () {
+        var t = rs.map(function (r) { return r.email; }).join(', ');
+        function ok() { hm.className = 'pt-msg ok'; hm.textContent = 'הכתובות הועתקו. כדאי להדביק אותן בשדה "עותק מוסתר" (BCC), כדי שאיש לא יראה את הכתובות של האחרים.'; }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { hm.textContent = t; }); else hm.textContent = t;
+      }));
+      acts.appendChild(button('לשמור כקובץ', '', function () {
+        var csv = '\ufeffemail,first_name,joined\n' + rs.map(function (r) {
+          return [r.email, r.first_name || '', r.created_at.slice(0, 10)].map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\n');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'stay-in-touch.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+      }));
+      head.appendChild(acts); head.appendChild(hm); list.appendChild(head);
+      rs.forEach(function (r) {
+        var row = el('div', 'ga-item ga-sub card');
+        row.appendChild(el('p', 'ga-text', r.email));
+        row.appendChild(el('p', 'pt-note', [r.first_name, 'הצטרפו ב־' + new Date(r.created_at).toLocaleDateString('he-IL')].filter(Boolean).join(' · ')));
+        var ra = el('div', 'ga-acts btns'), m = el('p', 'pt-msg');
+        ra.appendChild(button('להסיר מהרשימה', 'ga-del', function () {
+          if (ra.getAttribute('data-sure') !== '1') { ra.setAttribute('data-sure', '1'); m.className = 'pt-msg warn'; m.textContent = 'להסיר את הכתובת? לחיצה נוספת מסירה.'; return; }
+          api('/rest/v1/subscribers?id=eq.' + r.id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }).then(load, function () { m.className = 'pt-msg warn'; m.textContent = 'ההסרה לא הצליחה. כדאי לנסות שוב.'; });
+        }));
+        row.appendChild(ra); row.appendChild(m); list.appendChild(row);
+      });
+    }, function (e) {
+      list.innerHTML = '';
+      list.appendChild(el('p', 'pt-msg warn', String(e.message) === '401' ? 'הכניסה פגה. צריך להיכנס שוב.' : 'אין הרשאה לראות את הרשימה, או שהטבלה עדיין לא הוגדרה ב־Supabase.'));
+      if (String(e.message) === '401') { S = null; setTimeout(login, 1200); }
+    });
+  }
+
   function check(parent, label, on, off) {
     var l = el('label', 'pt-check'), i = el('input'); i.type = 'checkbox'; i.checked = on; i.disabled = off;
     l.appendChild(i); l.appendChild(el('span', '', label)); parent.appendChild(l); return i;

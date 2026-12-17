@@ -91,6 +91,7 @@ def p_participate(W, ctx):
 <label class="pt-f"><span>שם פרטי <em>לא חובה</em></span><input name="first" autocomplete="given-name"></label>
 </div>
 <p class="pt-note">נכתוב מדי פעם, לא יותר. הכתובת משמשת רק לעדכונים על השוטטות, ואפשר לבקש להפסיק בכל רגע.</p>
+<input class="pt-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 {send_block('stay', 'להצטרף')}
 </form>
 
@@ -127,7 +128,8 @@ def p_participate(W, ctx):
 {send_block('gift', 'לשלוח את המתנה')}
 </form>
 
-<p class="pt-how quiet small">איך זה עובד: הטופס מנסח הודעה קצרה ופותח אותה בתוכנת המייל שלך, אל {CONFIG['to']}. היא נשלחת רק בלחיצה על "שליחה" שם. האתר עצמו לא שומר ולא שולח דבר.</p>
+<p class="pt-how quiet small if-mail">איך זה עובד: הטופס מנסח הודעה קצרה ופותח אותה בתוכנת המייל שלך, אל {CONFIG['to']}. היא נשלחת רק בלחיצה על "שליחה" שם. האתר עצמו לא שומר ולא שולח דבר.</p>
+<p class="pt-how quiet small if-live">איך זה עובד: כתובת להצטרפות ומתנה נשמרות ישר במאגר של האתר, וגלויות רק לצוות. מתנה מתפרסמת רק אם סימנת שאפשר, ורק אחרי שקראנו. רעיון נפתח כהודעה בתוכנת המייל שלך, אל {CONFIG['to']}.</p>
 <p class="pt-to-gallery"><a class="more" href="{ctx.to('gifts')}">{GALLERY_H}</a></p>
 </div></section>
 <script>window.EF_PARTICIPATE={json.dumps(CONFIG, ensure_ascii=False)};</script>'''
@@ -211,7 +213,7 @@ def p_gifts_admin(W, ctx):
     """/gifts/admin/: the team's page for reading and approving gifts (noindex, unlinked)."""
     body = f'''<section class="sec ga-sec" id="admin" aria-labelledby="ga-h"><div class="wrap">
 <div class="sec-h"><p class="kick">{GALLERY_H}</p><h1 id="ga-h">מתנות שהגיעו</h1>
-<p class="lead">כל מתנה נשארת כאן עד שמחליטים. רק מתנה שמי ששלח הסכים לפרסם יכולה לעלות לגלריה.</p></div>
+<p class="lead">כל מתנה נשארת כאן עד שמחליטים. רק מתנה שמי ששלח הסכים לפרסם יכולה לעלות לגלריה. בלשונית "להישאר בקשר" נמצאת רשימת מי שביקשו עדכונים.</p></div>
 <div id="ga-app"><noscript><p>הדף הזה פועל בתוך הדפדפן, וצריך JavaScript.</p></noscript></div>
 </div></section>
 <script>window.EF_PARTICIPATE={json.dumps(CONFIG, ensure_ascii=False)};</script>'''

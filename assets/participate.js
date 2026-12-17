@@ -90,6 +90,17 @@
       e.preventDefault();
       var miss = check(f, path);
       if (miss.length) { msg.textContent = NEED[path]; msg.className = 'pt-msg warn'; miss[0].focus(); return; }
+      if (path === 'stay' && window.EF_GIFTS) {   // straight to the list of updates
+        var sb = f.querySelector('button[type=submit]');
+        if (val(f, 'website')) { joined(); return; }
+        sb.disabled = true; msg.className = 'pt-msg'; msg.textContent = 'מצרפים…';
+        window.EF_GIFTS.join(val(f, 'email'), val(f, 'first')).then(joined, function () {
+          sb.disabled = false; msg.className = 'pt-msg warn';
+          msg.textContent = 'משהו לא הצליח בהצטרפות. אפשר לנסות שוב בעוד רגע, או לכתוב לנו אל ' + C.to + '.';
+        });
+        function joined() { sb.disabled = false; f.reset(); sync(); msg.className = 'pt-msg ok'; msg.textContent = 'תודה! הצטרפת לעדכונים. נכתוב מדי פעם, לא יותר.'; }
+        return;
+      }
       if (path === 'gift' && window.EF_GIFTS) {   // straight to the site, waiting for approval
         var btn = f.querySelector('button[type=submit]'), file = f.elements.image && f.elements.image.files[0];
         if (val(f, 'website')) { done(); return; }   // a bot filled the hidden field

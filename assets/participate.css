@@ -130,4 +130,4 @@ html.gifts-live .if-mail { display: none; }
 .ga-img { max-width: 100%; max-height: 340px; border-radius: 10px; object-fit: contain; justify-self: start; }
 .ga-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .ga-del { color: var(--warm, #9A4E2C); }
-html.gifts-live #gift [data-copy], html.gifts-live #gift .pt-draft { display: none; }
+html.gifts-live #gift [data-copy], html.gifts-live #gift .pt-draft, html.gifts-live #stay [data-copy], html.gifts-live #stay .pt-draft { display: none; }
