@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מרחב הפליאה | המשוטט · The Ecosystemic Flâneur</title>
+<meta name="claude:search" content="אזור משחק לפליאה בטלפון: כדור זהוב שנותן הזמנה לשוטטות, ארבעה כלים (מצפן מבולבל, אוזן שנייה, חלון בזמן, צנצנת שאלות), מסך כיס כהה, חזרה עם שלושה כיווני פתיחות והעברת הזמנה למשוטט אחר. שמיים כהים עם כוכבים.">
+<meta name="robots" content="noindex">
+<meta name="description" content="אזור משחק וחשיפה לפליאה: הזמנות קצרות, ארבעה כלים בטלפון, ואז הטלפון לכיס והעולם נפתח.">
+<meta name="theme-color" content="#0A1528">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="wonder.css">
+<link rel="icon" href="../favicon.ico" sizes="any">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="app">
+<div class="top"><a href="../">המשוטט ←</a><button class="me" data-go="mine" type="button">הצנצנת שלי</button></div>
+
+<!-- HOME -->
+<section class="screen on" id="s-home">
+<p class="kick">מרחב הפליאה</p>
+<h1>העולם לא נגמר.<br><em>רק הפסקנו להסתכל.</em></h1>
+<p class="lead">אזור משחק לפליאה. נוגעים בכדור, מקבלים הזמנה, מכניסים את הטלפון לכיס ויוצאים. העולם עושה את השאר.</p>
+
+<div class="orb-wrap">
+<button class="orb" id="orb" type="button" aria-label="לקבל הזמנה לפליאה"></button>
+<p class="orb-hint" id="orb-hint">געו בכדור, או נערו את הטלפון</p>
+</div>
+
+<p class="q">מה מושך אותך היום?</p>
+<div class="chips" id="doors">
+<button class="chip d-know" data-door="know" aria-pressed="false" type="button">ידע<small>לשאול, לגלות</small></button>
+<button class="chip d-feel" data-door="feel" aria-pressed="false" type="button">הרגשה<small>לחוש, להתרגש</small></button>
+<button class="chip d-do" data-door="do" aria-pressed="false" type="button">עשייה<small>ליצור, להיפגש</small></button>
+<button class="chip" data-door="none" aria-pressed="true" type="button">בלי דלת<small>שהמקום יחליט</small></button>
+</div>
+
+<p class="q">עם מי יוצאים?</p>
+<div class="chips" id="who">
+<button class="chip" data-who="solo" aria-pressed="true" type="button">לבד</button>
+<button class="chip" data-who="together" aria-pressed="false" type="button">יחד</button>
+<button class="chip" data-who="kid" aria-pressed="false" type="button">עם ילד או ילדה</button>
+</div>
+
+<p class="q">או לקחת כלי לדרך</p>
+<div class="tools">
+<button class="tool t-compass" data-go="compass" data-doors="none" type="button"><i></i><em class="tag">בלי דלת</em><b>המצפן המבולבל</b><span>מצביע לאן שהוא. לא צפונה.</span></button>
+<button class="tool t-ear" data-go="ear" data-doors="feel" type="button"><i></i><em class="tag">הרגשה</em><b>אוזן שנייה</b><span>לשמוע את מה שהאוזן כבר מסננת.</span></button>
+<button class="tool t-window" data-go="window" data-doors="know do" type="button"><i></i><em class="tag">ידע · עשייה</em><b>חלון בזמן</b><span>תמונה ישנה מעל המקום של היום.</span></button>
+<button class="tool t-jar" data-go="jar" data-doors="know" type="button"><i></i><em class="tag">ידע</em><b>צנצנת השאלות</b><span>שאלה בלי גוגל. היא תחזור אליך.</span></button>
+</div>
+
+<blockquote class="quote">״האנושות לא תאבד מחוסר מידע, אלא רק מחוסר הוקרה.״<small>אברהם יהושע השל, God in Search of Man, 1955, עמ׳ 46 (תרגום שלנו)</small></blockquote>
+<p class="note">הכול נשאר רק בטלפון שלך. אין חשבון, אין לייקים, אין התראות, ושום דבר לא נשלח לשום מקום אלא אם תבחרו לשתף.</p>
+</section>
+
+<!-- INVITATION CARD -->
+<section class="screen" id="s-card">
+<div class="card"><div class="card-in" id="card"></div></div>
+<div class="row">
+<button class="btn" data-pocket type="button">הטלפון לכיס, יוצאים</button>
+<button class="btn ghost sm" id="another" type="button">הזמנה אחרת</button>
+</div>
+<button class="back" data-go="home" type="button">→ חזרה</button>
+</section>
+
+<!-- COMPASS -->
+<section class="screen" id="s-compass">
+<p class="kick">המצפן המבולבל</p>
+<h2>לכו לאן שהחץ מצביע, עד שמשהו ימשוך אתכם יותר ממנו.</h2>
+<p class="lead">אז עזבו את החץ ולכו אחרי מה שמשך. אם שום דבר לא ימשוך, גם זו שוטטות.</p>
+<div class="stage"><canvas id="cmp" width="720" height="720"></canvas></div>
+<p class="status" id="cmp-st">געו במצפן כדי להעיר אותו</p>
+<div class="row">
+<button class="btn" id="pulled" type="button">משהו משך אותי</button>
+<button class="btn ghost sm" id="spin" type="button">כיוון אחר</button>
+</div>
+<button class="back" data-go="home" type="button">→ חזרה</button>
+</section>
+
+<!-- EAR -->
+<section class="screen" id="s-ear">
+<p class="kick">אוזן שנייה</p>
+<h2>שלושים שניות של הקשבה. הטלפון רק מראה, הוא לא מקליט.</h2>
+<div class="stage"><canvas id="ear" width="720" height="720"></canvas></div>
+<p class="big-n" id="ear-n"></p>
+<p class="status" id="ear-st">כל טבעת היא שכבה של צליל: נמוכים בפנים, גבוהים בחוץ.</p>
+<div class="row" id="ear-row">
+<button class="btn" id="ear-go" type="button">להתחיל להקשיב</button>
+</div>
+<button class="back" data-go="home" type="button">→ חזרה</button>
+</section>
+
+<!-- WINDOW -->
+<section class="screen" id="s-window">
+<p class="kick">חלון בזמן</p>
+<h2>עמדו במקום שהשתנה. מה עוד כאן ממה שהיה? ומה לא היה כאן מעולם?</h2>
+<p class="lead">בחרו תמונה ישנה של המקום, מאלבום משפחתי או מסבתא. החזיקו אותה מעל המצלמה עד שהקווים נפגשים.</p>
+<div class="win" id="win"><video id="vid" playsinline muted></video><img id="old" alt=""><div class="ph" id="win-ph">בלי תמונה ישנה? גם אפשר. חפשו סימנים: שלט, עץ ותיק, אבן מפתן שחוקה. ואז שאלו מישהו שיודע.</div></div>
+<input type="range" id="fade" min="0" max="100" value="50" aria-label="בין אז לעכשיו">
+<div class="range-l"><span>עכשיו</span><span>אז</span></div>
+<div class="row">
+<label class="btn sm">תמונה ישנה<input type="file" id="pick" accept="image/*" hidden></label>
+<button class="btn ghost sm" id="cam" type="button">לפתוח מצלמה</button>
+<button class="btn ghost sm" id="snap" type="button" hidden>לשמור את הרגע</button>
+</div>
+<button class="back" data-go="home" type="button">→ חזרה</button>
+</section>
+
+<!-- JAR -->
+<section class="screen" id="s-jar">
+<p class="kick">צנצנת השאלות</p>
+<h2>איזו שאלה המקום הזה מעורר בך?</h2>
+<p class="lead">כתבו אותה וסגרו בצנצנת. בלי לחפש תשובה. בעוד שבוע היא תחזור אליכם, ונראה אם היא עדיין פתוחה.</p>
+<textarea id="q" placeholder="למה... / איך זה ש... / מי..."></textarea>
+<div class="jar" aria-hidden="true"><div class="slip" id="slip"></div>
+<svg viewBox="0 0 150 190"><rect x="45" y="6" width="60" height="16" rx="4" fill="#D4A72C" opacity=".8"/><path d="M40 24 h70 q14 10 14 34 v100 q0 24-24 24 h-50 q-24 0-24-24 v-100 q0-24 14-34z" fill="rgba(63,184,175,.08)" stroke="#3FB8AF" stroke-width="2"/><g id="jar-fill"></g></svg></div>
+<p class="status" id="jar-st"></p>
+<div class="row"><button class="btn" id="seal" type="button">לסגור בצנצנת</button></div>
+<div id="jar-back"></div>
+<button class="back" data-go="home" type="button">→ חזרה</button>
+</section>
+
+<!-- RETURN -->
+<section class="screen" id="s-ret">
+<p class="kick">חזרתם</p>
+<h2>מה קרה שם?</h2>
+<p class="lead">אין חובה לענות. אם בא לך, בחרו כיוון אחד.</p>
+<div class="dirs" id="dirs">
+<button class="dir" data-dir="world" aria-pressed="false" type="button"><b>העולם נפתח</b><span>ראיתי משהו שלא ראיתי קודם</span></button>
+<button class="dir" data-dir="me" aria-pressed="false" type="button"><b>אני נפתח</b><span>משהו זז בי: הפתעה, בלבול, שקט, אי־נוחות</span></button>
+<button class="dir" data-dir="us" aria-pressed="false" type="button"><b>נפתח בינינו</b><span>מפגש עם מישהו שינה לי את המבט</span></button>
+</div>
+<textarea id="ret-t" placeholder="מילה, משפט, או כלום."></textarea>
+<p class="q">ומה יקרה לגילוי?</p>
+<div class="fates">
+<button class="fate" data-fate="keep" type="button">נשאר אצלי<small>נשמר בצנצנת שלך, בטלפון בלבד</small></button>
+<button class="fate" data-fate="tell" type="button">לספר למישהו<small>שולחים במה שנוח לכם</small></button>
+<button class="fate" data-fate="pass" type="button">להפוך להזמנה<small>קישור שפותח את ההזמנה שלך אצל משוטט אחר</small></button>
+<a class="fate" href="../participate/#gift">למתנות<small>לשתף בגלריית המתנות של המשוטט</small></a>
+</div>
+<button class="back" data-go="home" type="button">→ לסיים בלי כלום</button>
+</section>
+
+<!-- PASS ON -->
+<section class="screen" id="s-pass">
+<p class="kick">הפליאה העוברת</p>
+<h2>כתבו הזמנה למי שיבוא אחריכם.</h2>
+<p class="lead">לא מה מצאתם. לאן כדאי להסתכל. בלי שם, בלי כתובת מדויקת.</p>
+<textarea id="pass-t" placeholder="לכו אל... / חפשו את... / עמדו ליד..."></textarea>
+<div class="row"><button class="btn" id="pass-go" type="button">ליצור קישור</button></div>
+<button class="back" data-go="home" type="button">→ חזרה</button>
+</section>
+
+<!-- MINE -->
+<section class="screen" id="s-mine">
+<p class="kick">הצנצנת שלי</p>
+<h2>מה שנשאר אצלך.</h2>
+<p class="lead">שמור רק בטלפון הזה. אף אחד אחר לא רואה.</p>
+<ul class="mine" id="mine"></ul>
+<div class="row"><button class="btn ghost sm" id="wipe" type="button">לרוקן את הצנצנת</button></div>
+<button class="back" data-go="home" type="button">→ חזרה</button>
+</section>
+</div>
+
+<div class="pocket" id="pocket" role="dialog" aria-label="הטלפון בכיס">
+<div class="dot"></div>
+<p>הטלפון בכיס. המסך נח.<br>חזרו כשתרצו.</p>
+<p class="t" id="pk-t"></p>
+<button type="button" id="pk-back">חזרתי</button>
+</div>
+<div class="toast" id="toast"></div>
+<script src="wonder.js"></script>
+</body>
+</html>
